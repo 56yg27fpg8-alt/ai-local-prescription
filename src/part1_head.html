@@ -500,6 +500,93 @@ details:not([open]) > :not(summary){display:none}
 .idx-qmeta{font-size:10.5px; color:var(--muted); line-height:1.4; overflow-wrap:anywhere}
 .idx-q:hover .idx-qtext,.idx-q:focus-visible .idx-qtext{color:var(--forest); text-decoration:underline}
 
+/* =====================================================================
+   3차 업그레이드: 첫 화면 입력폼 최상단(스크롤 없이 업종 선택 → 발급) · 빈 결과 안내 · 지도 검색 링크 · 질문 검색
+   ===================================================================== */
+/* ---------- masthead: 모바일에서는 높이를 줄여 첫 화면 예산을 입력폼에 양보 ---------- */
+.masthead{padding:calc(8px + env(safe-area-inset-top)) 0 8px}
+.brand{gap:10px}
+.brand-mark{flex:0 0 34px; width:34px; height:34px}
+.brand-mark svg{width:21px; height:21px}
+.brand-name{font-size:18px}
+.brand-sub{font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:calc(100vw - 92px)}
+@media(min-width:700px){
+  .masthead{padding:calc(12px + env(safe-area-inset-top)) 0 12px}
+  .brand-mark{flex:0 0 42px; width:42px; height:42px}
+  .brand-mark svg{width:26px; height:26px}
+  .brand-name{font-size:21px}
+  .brand-sub{font-size:12.5px; white-space:normal; max-width:none}
+}
+
+/* ---------- 첫 화면 입력폼: 390×844에서도 업종 선택 → 발급 버튼까지 한 화면에 ---------- */
+#step-input{margin:8px 0 12px; padding:12px 12px 13px; scroll-margin-top:8px}
+@media(min-width:700px){#step-input{margin:14px 0 18px; padding:20px 26px 22px}}
+#step-input .sheet-head{margin-bottom:7px}
+#step-input .kicker{font-size:11px}
+#step-input h1{font-size:21px; margin-top:2px; line-height:1.25}
+@media(min-width:700px){#step-input h1{font-size:28px}}
+#step-input .sheet-desc{font-size:12.5px; margin-top:3px; line-height:1.42}
+@media(min-width:700px){#step-input .sheet-desc{font-size:13.5px}}
+#step-input .q-block{margin-top:7px}
+#step-input .q-block legend{font-size:14px; margin-bottom:4px; gap:6px; line-height:1.3}
+#step-input .hint{font-size:11px}
+@media(min-width:760px){#step-input .q-block{margin-top:11px}}
+
+#step-input .cat-grid{gap:5px; grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(min-width:760px){#step-input .cat-grid{grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px}}
+#step-input .cat-card{min-height:44px; padding:4px 3px 3px; gap:1px; align-items:center; text-align:center; border-radius:8px}
+#step-input .cat-card .ico{width:16px; height:16px}
+#step-input .cat-card .ico svg{width:16px; height:16px}
+#step-input .cat-card .cname{font-size:10.5px; line-height:1.16; letter-spacing:-.02em; white-space:nowrap}
+#step-input .cat-card .cmeta{display:none}
+#step-input .cat-card[aria-checked="true"]::after{top:4px; right:4px; width:7px; height:7px}
+@media(min-width:760px){
+  #step-input .cat-card{min-height:0; padding:4px 7px 4px; gap:0; align-items:flex-start; text-align:left}
+  #step-input .cat-card .ico{width:17px; height:17px}
+  #step-input .cat-card .ico svg{width:17px; height:17px}
+  #step-input .cat-card .cname{font-size:12.5px; white-space:normal}
+  #step-input .cat-card .cmeta{display:inline-block; font-size:9px; padding:0 5px}
+  #step-input .cat-card[aria-checked="true"]::after{top:5px; right:5px; width:8px; height:8px}
+}
+
+#step-input .row2{gap:5px; margin-top:7px}
+@media(min-width:640px){#step-input .row2{gap:12px; margin-top:11px}}
+#step-input .field{gap:2px}
+#step-input .field-label{font-size:13.5px; line-height:1.25}
+#step-input .field-label em{font-size:11px}
+#step-input .field input{min-height:40px; padding:0 11px; border-radius:8px}
+#step-input .chip-row{gap:5px}
+#step-input .chip{min-height:40px; padding:0 11px; font-size:13px; gap:4px; line-height:1.2}
+#step-input .issue-bar{margin-top:7px; padding-top:7px}
+#step-input .btn-issue{min-height:50px; font-size:19px}
+#step-input .issue-hint{margin-top:4px; font-size:11.5px; line-height:1.35}
+
+/* 더 살펴보기 바로가기 (입력폼 아래, 주간 점검표 뒤) */
+.hero-jumps{padding:0 4px; margin-top:2px}
+
+/* ---------- 빈 결과 안내 상태 UI ---------- */
+.empty-state{margin-top:10px; padding:14px 13px; border:1.5px dashed var(--terra); border-radius:10px; background:var(--terra-tint); color:var(--terra-ink); font-size:13.5px; line-height:1.55}
+.empty-state b{display:block; font-family:var(--serif); font-size:15.5px; color:var(--ink); margin-bottom:3px}
+.empty-state p{color:var(--ink); font-size:13px; line-height:1.55}
+.empty-state a{color:var(--forest); font-weight:700; text-decoration:underline; text-underline-offset:2px}
+.empty-state .empty-actions{display:flex; flex-wrap:wrap; gap:6px 8px; margin-top:8px}
+.empty-state button, .empty-state .empty-btn{display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 14px; border-radius:10px; background:var(--forest); color:var(--paper); font-weight:700; font-size:13px; text-decoration:none}
+
+/* ---------- 처방 결과 · 예시: 내 동네 실제 검색 결과 확인(네이버 지도) ---------- */
+.map-check{margin-top:10px}
+.map-link{display:flex; align-items:center; justify-content:center; gap:8px; min-height:50px; padding:8px 14px; border-radius:11px; background:var(--forest); color:var(--paper); font-weight:800; font-size:14px; text-decoration:none; text-align:center; line-height:1.35; word-break:keep-all}
+.map-link svg{width:19px; height:19px; flex:0 0 auto}
+.map-link:active{background:var(--forest-2)}
+.map-note{font-size:11.5px; color:var(--muted); margin-top:5px; line-height:1.45; overflow-wrap:anywhere}
+
+/* ---------- 데이터 색인: 질문 검색 + 빈 결과 안내 ---------- */
+.idx-search{display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin-top:10px; padding:10px; border:1.5px solid var(--line-2); border-radius:10px; background:var(--paper)}
+.idx-search-label{font-family:var(--serif); font-weight:800; font-size:14px; color:var(--forest)}
+.idx-search input{flex:1 1 150px; min-height:44px; border:1.5px solid var(--line-2); border-radius:9px; background:#fff; padding:0 11px; font:inherit; font-size:16px; color:var(--ink)}
+.idx-search input::placeholder{color:#6B746E}
+.idx-reset{min-height:44px; padding:0 13px; border-radius:9px; border:1.5px solid var(--forest); color:var(--forest); font-weight:700; font-size:13px; background:var(--paper-2)}
+.idx-qcount{font-size:11.5px; font-weight:700; color:var(--forest); white-space:nowrap}
+
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms !important; transition-duration:.001ms !important}
 }

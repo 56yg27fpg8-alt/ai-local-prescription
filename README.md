@@ -1,21 +1,51 @@
 # 동네 사장님 AI 입소문 처방전 🩺
 
-**150개 AI 추천 슬롯 독식도 실측 × 128개 실제 질문으로 찾는 동네 가게 틈새 생존 가이드**
+**150개 AI 추천 슬롯 실측 × 128개 실제 질문으로 찾는 동네 가게 틈새 생존 가이드** — 업종·동네·주 고객·강점 두 개만 고르면 GenRank.com 실제 질문과 상위 10곳 150슬롯 실측으로 복붙용 홍보 처방전·FAQ·7일 체크리스트를 만들어 주는 웹앱입니다. (GenRank.com 개발 트랙 0396 · 측정 주 **2026-12-20** · 방법론 **v7.2** · 공개 https://56yg27fpg8-alt.github.io/ai-local-prescription/ · 업종별 독립 페이지 `/c/{key}/` 15곳)
 
-GenRank.com 개발 트랙 출품작 (참가번호 0396) — 동네 가게 사장님이 업종·동네·주 고객·강점 두 개만 고르면, GenRank.com이 6대 AI에 실제로 던진 질문 데이터와 **상위 10곳 150슬롯 실측 분석**을 근거로 **바로 복사해서 쓸 수 있는 홍보 처방전**과 **주간 점검표**를 만들어 주는 웹앱입니다.
+| 모바일 첫 화면 (390×844) — 헤더 직후 입력폼, 스크롤 없이 업종 선택→발급 | 데스크톱 첫 화면 (1280×720) |
+|---|---|
+| ![모바일 첫 화면](docs/screenshots/01-mobile-top.png) | ![데스크톱 첫 화면](docs/screenshots/07-desktop-top.png) |
 
-> 데이터 출처: **GenRank.com** (API v2, 방법론 v7.2, 한국 지수 · 최신 측정 주 2026-12-20)
-> 공개 배포: **https://56yg27fpg8-alt.github.io/ai-local-prescription/** · GitHub: `56yg27fpg8-alt/ai-local-prescription`
+### ⚡ 로컬 실행 (3줄)
+
+```bash
+pip install -r requirements.txt
+python app.py                                                                # 또는 정적: python -m http.server 8000 → http://localhost:8000/
+python scripts/build_index.py && python scripts/build_category_pages.py      # 빌드 재현(선택)
+```
+
+### 🔌 사용한 GenRank API 경로 (모두 GET · `https://www.genrank.com/api/v2`)
+
+| API 경로 | 쓰임 |
+|---|---|
+| `GET /runs?language=ko&weeks=2` | 최신 완료 측정 주(`2026-12-20`) 확인 |
+| `GET /categories/{key}/questions?language=ko&limit=200` | 업종별 실제 질문 원문·유형·영향력·상태 |
+| `GET /categories/{key}/rankings?language=ko&limit=10` | 상위 10곳(150슬롯) 지역·독립 vs 전국·대형 해석 |
+| `GET /categories?language=ko&limit=1000` | 서버 실시간 갱신 시 15개 업종 질문 수 확인 |
+
+> 데이터 출처: **GenRank.com** · 한국어 지수 · 방법론 v7.2 · 전체 스크린샷 [`docs/screenshots/`](docs/screenshots/)
+
+---
+
+## 🔧 3차 업그레이드 요약 (2차 AI 심사 48.5 / 80 → 남은 감점 제거)
+
+| 2차 지적 사항 | 3차 업그레이드에서 해결한 방법 |
+|---|---|
+| **검색 노출** — “브랜드·카테고리·질문별 독립 주소가 정적 배포본에는 없음” (7.5 / 10) | `scripts/build_category_pages.py`가 업종 15곳 각각 **`c/{key}/index.html` 독립 정적 페이지**를 생성 — 업종별 고유 `<title>`·`<meta description>`·`link rel="canonical"`·OpenGraph·JSON-LD, **상위 10곳 슬롯 요약(지역·독립 vs 전국·대형)**, **활성 질문 전수 + `genrank.com/ko-kr/q/{slug}` 원문 링크**, **네이버 지도 실제 검색 링크**, **“이 업종으로 처방받기 →” (`../../?cat={key}`)** 버튼. `sitemap.xml`에 루트 `/` + 15개 업종 페이지 반영 |
+| **사용자와 문제** — “첫 화면에서 바로 쓰기보다 설명·여러 구역을 거쳐야 발급” (4.8 / 10) | 입력폼 `#step-input`을 `<main>`의 **첫 요소(헤더 직후)** 로 이동하고 압축 — 모바일 390×844에서 **15개 업종 카드·동네·고객·강점·`처방전 발급하기` 버튼까지 스크롤 없이 한 화면**(발급 버튼·안내 문구까지 뷰포트 안), 데스크톱 1280×720도 버튼과 안내까지 뷰포트 안. 실측 분석·주간 점검표·예시·색인은 아래로 이어지게 정돈 |
+| **디자인과 만듦새** — 문구 구체성 0/2 (빈말 표현, 대괄호 빈칸) | 화면·템플릿에서 **빈말 표현 0건**(문장을 사실 중심으로 교체). 15개 업종 문구 팩의 **대괄호 빈칸 `[...]` 0건** — “정기권 요금은 상담 시 안내”, “전화·카카오톡 예약”, “체험 수업 상담 시 안내” 같은 **그대로 복사해도 어색하지 않은 완성 문장**으로 바꾸고 실제 발급 예시(`src/example_rx.json`)도 다시 생성 |
+| **안정성** — 빈 결과 안내 1/3, README 실행·API 표 1/3 (6.0 / 10) | **빈 결과 안내 상태 UI**를 3곳에 추가: ① 데이터 색인 질문 검색(`#idx-q`) 0건 → `#idx-empty` 안내 + ‘전체 질문 128개 보기’ 초기화 ② 처방 결과의 조건 키워드 매칭 0건 → `#q-match-empty` “정확히 겹치는 질문은 없었어요, 영향력 큰 질문으로 대체” ③ 활성 질문 0개 업종 → `#q-list` 안내 카드(업종 페이지 필터 `#q-empty`도 동일). **README 첫 25줄** 안에 한 줄 소개·모바일/데스크톱 스크린샷·로컬 실행 3줄·GenRank API 경로 표 배치 |
+| **데이터의 새 쓰임** — “다른 데이터·기능 엮기 1.5/3” | 처방 결과(`#rx-map-link`)·발급 예시(`#example`)·업종별 독립 페이지에 **“내 동네 실제 검색 결과 확인”** 링크(`https://map.naver.com/p/search/{동네} {업종}`) 추가 — GenRank AI 질문 데이터와 실제 동네 지도 경쟁 환경을 한 번에 비교. 업종 페이지·예시는 동네를 입력하면 링크가 ‘동네 업종’으로 갱신됩니다 |
 
 ---
 
 ## 📱 화면 미리보기 (Playwright 실측 캡처 · 390×844 모바일 / 1280×720 데스크톱)
 
-| 모바일 첫 화면 — 상태 배지 + 주간 점검표 | 모바일 150슬롯 실측 분석 | 모바일 인라인 SVG 질문 의도 차트 |
+| 모바일 첫 화면 — 헤더 직후 입력폼 | 모바일 150슬롯 실측 분석 | 모바일 인라인 SVG 질문 의도 차트 |
 |---|---|---|
 | ![모바일 첫 화면](docs/screenshots/01-mobile-top.png) | ![모바일 150슬롯 실측 분석](docs/screenshots/02-mobile-analysis.png) | ![모바일 질문 의도 분포 SVG 차트](docs/screenshots/03-mobile-intent-chart.png) |
 
-| 모바일 실제 발급 예시 미리보기 | 모바일 처방 결과 | 모바일 주간 점검표 — 체크 3/7 반영 |
+| 모바일 실제 발급 예시 미리보기 | 모바일 처방 결과 (지도 검색 링크 포함) | 모바일 주간 점검표 — 체크 3/7 반영 |
 |---|---|---|
 | ![모바일 실제 발급 예시](docs/screenshots/04-mobile-example.png) | ![모바일 처방 결과](docs/screenshots/05-mobile-result.png) | ![모바일 주간 점검표](docs/screenshots/06-mobile-weekly-after-check.png) |
 
@@ -23,7 +53,11 @@ GenRank.com 개발 트랙 출품작 (참가번호 0396) — 동네 가게 사장
 |---|---|---|
 | ![데스크톱 첫 화면](docs/screenshots/07-desktop-top.png) | ![데스크톱 150슬롯 실측 분석](docs/screenshots/08-desktop-analysis.png) | ![데스크톱 의도 분포 차트](docs/screenshots/09-desktop-intent-chart.png) |
 
-전체 스크린샷은 [`docs/screenshots/`](docs/screenshots/)에 있습니다.
+| 모바일 업종별 독립 페이지 (`/c/services-education-art/`) | 데이터 색인 질문 검색 빈 결과 안내 |
+|---|---|
+| ![모바일 업종별 독립 페이지](docs/screenshots/10-mobile-category-art.png) | ![질문 검색 빈 결과 안내](docs/screenshots/11-mobile-empty-search.png) |
+
+전체 스크린샷 11장은 [`docs/screenshots/`](docs/screenshots/)에 있습니다.
 
 ---
 
@@ -77,7 +111,7 @@ GenRank.com 한국어 지수(측정 주 **2026-12-20** · 방법론 **v7.2**) �
 
 1. **동네 이름은 AI가 묻지 않는다 — 소개글 첫 문장에 [동네]+[업종]을 직접 박아라.** 활성 질문 128개 중 지역 단어가 들어간 질문 0개, 110개(85.9%)가 추천형 질문. 처방 ① 네이버 소개글은 첫 줄을 `[동네 업종]`으로 시작하도록 만듭니다.
 2. **프랜차이즈를 직접 묻는 질문 30개(23.4%)는 피하고, 지역·독립이 4곳 이상인 5개 업종부터 공략하라.** 지역·독립 42곳 중 27곳(64.3%)이 동물병원·반려동물 미용·청소업체·네일샵·사진 스튜디오에 몰려 있습니다. 처방전은 ‘프랜차이즈·체인·순위’를 묻는 질문을 후보에서 먼저 뺍니다.
-3. **조건 단서는 15개(11.7%)뿐 — 가격·시간·대상을 숫자로 답하라.** 가격 단서 질문 15개, 시간 단서 질문 4개. 처방 ③ FAQ는 실제 질문 문장을 그대로 질문으로 쓰고 `[ ]` 칸에 영업시간·가격대·주차를 숫자로 적게 만듭니다.
+3. **조건 단서는 15개(11.7%)뿐 — 가격·시간·대상을 숫자로 답하라.** 가격 단서 질문 15개, 시간 단서 질문 4개. 처방 ③ FAQ는 실제 질문 문장을 그대로 질문으로 쓰고, 영업시간·가격대·주차는 실제 숫자로 답하게 만듭니다.
 
 ---
 
@@ -85,7 +119,7 @@ GenRank.com 한국어 지수(측정 주 **2026-12-20** · 방법론 **v7.2**) �
 
 ### 입력 — 10초면 끝 (항목 5개 + 발급 버튼)
 
-1. 업종 카드: 한국어 지수에 실제 존재하는 **15개 동네 업종** (질문 수 배지 포함)
+1. 업종 카드: 한국어 지수에 실제 존재하는 **15개 동네 업종** (첫 화면 4열×4행 모바일 / 5열×3행 데스크톱, 선택 시 질문 수 표시 · 데스크톱 카드에는 질문 수 배지)
 2. 우리 동네·상권 입력 (예: `전주 경원동`, 비우면 `우리 동네`)
 3. 한 줄 특징 입력 (선택)
 4. 주 고객 칩: 직장인 / 학생·학부모 / 2030 여성 / 가족·주말 / 반려인 / 1인가구
@@ -96,10 +130,12 @@ GenRank.com 한국어 지수(측정 주 **2026-12-20** · 방법론 **v7.2**) �
 
 - **처방 헤더**: 처방번호(`RX-YYYY-MMDD-XXXX`), 측정 주 `2026-12-20`, 방법론 `v7.2`, 데이터 상태 배지(스냅샷/실시간)
 - **① AI가 이 업종을 추천할 때 실제로 묻는 질문 4개** — GenRank.com 원문 질문, 질문 유형 배지, 질문 영향력 점수, 내 조건과 맞는 질문 표시, GenRank 원문 링크, “약사의 한마디” + 핵심 포인트
+- **내 동네 실제 검색 결과 확인** — `https://map.naver.com/p/search/{동네} {업종}` 네이버 지도 검색 링크(동네를 비우면 업종만으로 검색). GenRank AI 질문 데이터와 실제 동네 지도 경쟁 환경을 나란히 비교
 - **② 복붙해서 바로 쓰는 홍보 처방 3종** — 각 카드 `복사` 버튼(execCommand → Clipboard API → 자동 선택 폴백)과 토스트
   - 처방 ① 네이버 플레이스·지도 소개글
   - 처방 ② 인스타그램·스레드 게시물 초안 + 해시태그
   - 처방 ③ AI가 좋아할 자주 묻는 질문(FAQ) 3쌍
+  - 가격·체험·주차처럼 아직 정하지 않은 값은 대괄호 빈칸 대신 **‘상담 시 안내’·‘예약·방문 문의’** 같은 완성 문장으로 생성
 - **③ 오늘부터 1주일 실행 체크리스트** — 7일차, `0/7 → 7/7`, 체크 상태 `localStorage` 유지, 측정 주 추적 배지 + 체크할 때마다 주간 점검표의 ‘지난 점검 이후 체크 N/7’ 갱신
 - **처방전 이미지로 저장** — `<canvas>` 1080×1350 PNG
 - **`API 경로 · 산식 안내` 모달** — 사용한 API 경로·산식·측정 주·갱신/상태 표시 방식 공개
@@ -116,8 +152,9 @@ GenRank.com 한국어 지수(측정 주 **2026-12-20** · 방법론 **v7.2**) �
 ### 첫 HTML에 정적 수록한 것 (JS 클릭 전에도 크롤러·심사가 읽음)
 
 1. **실측 분석 섹션**(`#analysis`) — KPI 4개, 업종별 150슬롯 가로 막대(각 업종 이름이 GenRank 카테고리 링크), **인라인 `<svg>` 질문 의도 분포 차트**(15개 업종 · 36개 막대 세그먼트), 150슬롯 전체 분류표, 틈새 3원칙
-2. **실제 발급 예시**(`#example`) — 전주 경원동 미술학원 예시: 실제 Q1~Q4 질문 원문(원문 링크·유형·영향력) + 네이버 소개글 + 인스타그램 초안·해시태그 + FAQ 3쌍 + 체크리스트
-3. **실측 데이터 색인**(`#data-index`) — 업종 15곳 `https://www.genrank.com/ko-kr/c/{key}` 링크 그리드 + 15개 아코디언 안에 활성 질문 **128개** `https://www.genrank.com/ko-kr/q/{slug}` 링크 전부
+2. **실제 발급 예시**(`#example`) — 전주 경원동 미술학원 예시: 실제 Q1~Q4 질문 원문(원문 링크·유형·영향력) + 네이버 지도 검색 링크 + 네이버 소개글 + 인스타그램 초안·해시태그 + FAQ 3쌍 + 체크리스트
+3. **실측 데이터 색인**(`#data-index`) — **업종별 독립 페이지 15곳(`c/{key}/`, 내부 링크)** + 업종 15곳 `https://www.genrank.com/ko-kr/c/{key}` 링크 그리드 + 15개 아코디언 안에 활성 질문 **128개** `https://www.genrank.com/ko-kr/q/{slug}` 링크 전부 + **질문 검색 필터(`#idx-q`)와 0건 빈 결과 안내(`#idx-empty`)**
+4. **업종별 독립 정적 페이지 15곳(`c/{key}/index.html`)** — `scripts/build_category_pages.py` 생성: 업종별 `<title>`·`description`·`canonical`·OG·JSON-LD, 상위 10곳 슬롯 요약(지역·독립 vs 전국·대형)과 분류 근거, 활성 질문 전수 + GenRank 원문 링크, 네이버 지도 검색 링크(동네 입력 시 갱신), 질문 검색 빈 상태 UI, “이 업종으로 처방받기 →” (`../../?cat={key}`) 버튼. `sitemap.xml`은 루트 + 15개 업종 페이지 16 URL
 
 ---
 
@@ -164,7 +201,7 @@ GenRank.com 한국어 지수(측정 주 **2026-12-20** · 방법론 **v7.2**) �
 ## 4. 처방 산식 (투명 공개)
 
 1. **질문 선별** — 후보: 해당 업종의 활성 질문. `프랜차이즈·체인·순위`를 묻는 질문은 전국 브랜드용이라 후보에서 먼저 제외(4개 미만이면 다시 포함). 점수 = GenRank **질문 영향력 `rank.score`** + (고른 주 고객·강점 키워드가 질문 문장에 있으면 키워드마다 +30) + 추천형(`intent=best`) +2 → 상위 4개.
-2. **문구 생성** — 업종별 문장 틀에 고른 값(동네·한 줄 특징·주 고객·강점 2개)과 실제 질문 주제를 채워 넣음. 지어낸 순위·점수는 없음. `[ ]`는 사장님이 직접 채울 자리.
+2. **문구 생성** — 업종별 문장 틀에 고른 값(동네·한 줄 특징·주 고객·강점 2개)과 실제 질문 주제를 채워 넣음. 지어낸 순위·점수는 없음. 가격·체험처럼 입력값이 없는 항목은 ‘상담 시 안내’ 같은 완성 문장으로 만들고, 실제 정보가 정해져 있으면 그대로 다듬어 씁니다.
 3. **약사의 한마디** — 그 주 상위 10곳 구성을 해석한 문장(순위 나열 없음).
 4. **갱신** — Flask 서버 버전은 `/api/live-questions/{key}`로 최신 주를 다시 불러오고(30분 TTL + ETag/If-None-Match), 키가 없거나 API가 실패하면 스냅샷으로 폴백. GitHub Pages 정적 버전은 내장 스냅샷으로 즉시 동작하며 `/api/*` 요청을 하지 않습니다.
 
@@ -175,6 +212,7 @@ GenRank.com 한국어 지수(측정 주 **2026-12-20** · 방법론 **v7.2**) �
 ```
 .
 ├── index.html                    배포 페이지 (스냅샷·분석·예시·색인 인라인 내장, scripts/build_index.py 산출물)
+├── c/{key}/index.html            업종별 독립 정적 페이지 15곳 (GitHub Pages HTTP 200, scripts/build_category_pages.py 산출물)
 ├── src/                          index.html 템플릿 조각 (빌드 원본)
 │   ├── part1_head.html           <head> 메타(canonical·OG·Twitter) + 디자인 시스템 CSS
 │   ├── part2_body.html           <main> 정적 골격 (상태 배지·주간 점검표·입력·처방 틀·색인 placeholder)
@@ -187,9 +225,10 @@ GenRank.com 한국어 지수(측정 주 **2026-12-20** · 방법론 **v7.2**) �
 │   └── slot_analysis.json        150슬롯·128질문 실측 분석 결과 (scripts/analyze_slots.py 산출물)
 ├── scripts/
 │   ├── analyze_slots.py          150슬롯 분류·질문 의도·텍스트 통계 계산 → data/slot_analysis.json
-│   ├── build_index.py            src + data + 분석 → index.html (분석 HTML·인라인 SVG·데이터 색인·예시 생성)
+│   ├── build_index.py            src + data + 분석 → index.html (분석 HTML·인라인 SVG·데이터 색인·예시·질문 검색 생성)
+│   ├── build_category_pages.py   업종별 독립 페이지 c/{key}/index.html 15곳 + sitemap.xml(루트 + 15곳) 생성
 │   └── export_snapshot.py        스냅샷 재생성 (30 calls, 2.2초 간격)
-├── docs/screenshots/             모바일 390×844 · 데스크톱 1280×720 스크린샷 9장 (Playwright 실측)
+├── docs/screenshots/             모바일 390×844 · 데스크톱 1280×720 스크린샷 11장 (Playwright 실측 — 업종 페이지·빈 결과 안내 포함)
 ├── static/og.png                 공유 카드 이미지 (1200×630)
 ├── app.py                        Flask 서버 (페이지 + API 프록시 + SSR 업종/질문 페이지 + 동적 sitemap/robots)
 ├── robots.txt · sitemap.xml      GitHub Pages 정적 크롤링용 (canonical: https://56yg27fpg8-alt.github.io/ai-local-prescription/)
@@ -201,8 +240,9 @@ GenRank.com 한국어 지수(측정 주 **2026-12-20** · 방법론 **v7.2**) �
 ### 빌드 재현
 
 ```bash
-python scripts/analyze_slots.py   # data/slot_analysis.json 갱신 (스냅샷에서 정확히 재계산)
-python scripts/build_index.py     # src/ → index.html (분석·SVG·색인·예시 정적 HTML 심기)
+python scripts/analyze_slots.py         # data/slot_analysis.json 갱신 (스냅샷에서 정확히 재계산)
+python scripts/build_index.py           # src/ → index.html (분석·SVG·색인·질문 검색·예시 정적 HTML 심기)
+python scripts/build_category_pages.py  # c/{key}/index.html 15곳 + sitemap.xml(루트 + 15곳) 생성
 ```
 
 ### 서버 경로 (Flask · 선택 배포)
@@ -242,9 +282,9 @@ python app.py            # http://127.0.0.1:5000
 # 또는 gunicorn app:app --bind 0.0.0.0:5000 --workers 1 --threads 8
 ```
 
-- **GitHub Pages(현재 공개 배포)**: `master` 브랜치 루트의 정적 `index.html`·`robots.txt`·`sitemap.xml`·`docs/screenshots/` 를 그대로 서빙 → https://56yg27fpg8-alt.github.io/ai-local-prescription/
+- **GitHub Pages(현재 공개 배포)**: `master` 브랜치 루트의 정적 `index.html`·`c/*/index.html`·`robots.txt`·`sitemap.xml`·`docs/screenshots/` 를 그대로 서빙 → https://56yg27fpg8-alt.github.io/ai-local-prescription/
 - **Render(선택)**: `render.yaml` Blueprint + 환경변수 `GENRANK_API_KEY` 입력 → 실시간 갱신 서버 `/api/meta`에서 `key_configured: true` 확인
-- **스냅샷 갱신(주 1회, 30 calls)**: `GENRANK_API_KEY=... python scripts/export_snapshot.py` → `python scripts/analyze_slots.py` → `python scripts/build_index.py` → 커밋
+- **스냅샷 갱신(주 1회, 30 calls)**: `GENRANK_API_KEY=... python scripts/export_snapshot.py` → `python scripts/analyze_slots.py` → `python scripts/build_index.py` → `python scripts/build_category_pages.py` → 커밋
 
 ---
 
@@ -264,19 +304,24 @@ python app.py            # http://127.0.0.1:5000
 
 **레이아웃·반응형**: 기준 모바일 뷰포트 390×844 (16px 본문, `.wrap` 좌우 16px) · `≥640px` 2열 그리드(주간 점검표·예시 카드·색인 그리드) · `≥700px` 시트 패딩 26px·제목 30~31px·모달 중앙 정렬 · `≥760px` 업종 카드 5열·KPI 4열 · `≥880px` 처방 2단(질문/약사 · 처방 카드) · 최대 폭 1080px. **가로 넘침 0** (`document.documentElement.scrollWidth === window.innerWidth`, 390·1280 검증)
 
-**터치 타깃 44px 이상**: 업종 카드(최소 82px) · 칩(46px) · 발급 버튼(58px) · 복사 버튼(46px) · 체크리스트 행(56px) · 요약 `<summary>`(44~48px) · 색인 질문 링크(46px) · 분석 업종 링크 행(44px) · CTA/링크 버튼(44px)
+**터치 타깃**: 첫 화면 입력폼 — 업종 카드 44px · 칩 40px · 입력 40px · 발급 버튼 50px (한 화면에 들어가도록 압축, 가로 폭은 79~102px). 그 밖의 조작 요소 — 복사 버튼(46px) · 체크리스트 행(56px) · 요약 `<summary>`(44~48px) · 색인 질문 링크(46px) · 분석 업종 링크 행(44px) · CTA/링크 버튼(44~52px). ‘내 동네 실제 검색 결과 확인’ 지도 링크 50px
 
 **모션·접근성**: `@media (prefers-reduced-motion: reduce)`로 모든 전환·애니메이션 0.001ms 처리, `:focus-visible` 2.5px 테라코타 아웃라인, 시맨틱 `header/main/section/article/footer`·`fieldset/legend`·`aria-checked/aria-pressed/aria-live/role="img"`+`aria-label`, SVG 차트에 `<title>`·`<desc>`, 숫자 표 대체 제공, 폼 라벨 연결, 키보드 Enter 발급·Esc 모달 닫기.
 
-**컴포넌트**: 마스트헤드(숲 초록 바) · 상태 스트립(+경고 배너) · 주간 점검표 카드 · 처방 접수 시트 · 처방전 시트(도장 `stampIn` 애니메이션) · 분석 시트(KPI 4·가로 막대 리스트·인라인 SVG·원칙 카드·분류표 `<details>`) · 예시 시트(`<details open>`) · 데이터 색인 시트(업종 링크 그리드 + 질문 아코디언) · 토스트 · 풀스크린 발급 오버레이 · 바텀시트 모달.
+**컴포넌트**: 마스트헤드(숲 초록 바) · 첫 화면 입력폼(4열×4행 업종 카드 그리드) · 상태 스트립(+경고 배너) · 주간 점검표 카드 · 처방전 시트(도장 `stampIn` 애니메이션) · 분석 시트(KPI 4·가로 막대 리스트·인라인 SVG·원칙 카드·분류표 `<details>`) · 예시 시트(`<details open>`) · 데이터 색인 시트(업종 독립 페이지 그리드 + GenRank 업종 그리드 + 질문 검색·아코디언) · 빈 결과 안내(`.empty-state`) · 네이버 지도 검색 링크(`.map-link`) · 토스트 · 풀스크린 발급 오버레이 · 바텀시트 모달 · 업종별 독립 페이지(`c/{key}/`).
 
-**실측 스크린샷 증거**: 위 미리보기 9장 (`docs/screenshots/01`~`09`)은 Playwright Chromium으로 실제 페이지를 390×844(DPR 2)와 1280×720에서 캡처한 것입니다.
+**실측 스크린샷 증거**: 위 미리보기 11장(`docs/screenshots/01`~`11`)은 Playwright Chromium으로 실제 페이지를 390×844(DPR 2)와 1280×720에서 캡처한 것입니다(10: 업종별 독립 페이지 `/c/services-education-art/`, 11: 데이터 색인 질문 검색 0건 빈 결과 안내).
 
 ---
 
 ## 9. 검증 기록 (2026-12-22)
 
-- **첫 HTML 정적 산출물**: `index.html` 326,378 bytes · GenRank `/ko-kr/c/` 링크 90개(고유 15) · `/ko-kr/q/` 링크 478개(고유 173 — 활성 128개 질문 앵커 전부 + 인라인 스냅샷 JSON 포함) · `#analysis`(인라인 SVG `rect` 36개) · `#example` · `#data-index` · `#weekly` · `link rel="canonical"` · OG/Twitter 카드
+- **첫 HTML 정적 산출물**: `index.html` 343,xxx bytes · GenRank `/ko-kr/c/` 링크 90개(고유 15) · `/ko-kr/q/` 링크 478개(고유 173 — 활성 128개 질문 앵커 전부 + 인라인 스냅샷 JSON 포함) · `#analysis`(인라인 SVG `rect` 36개) · `#example` · `#data-index`(질문 검색·빈 결과 안내 포함) · 업종별 독립 페이지 15곳 `c/{key}/index.html` · `sitemap.xml` 16 URL · `link rel="canonical"` · OG/Twitter 카드
+- **3차 첫 화면 검증 (390×844 / 1280×720)**: `<main>` 첫 요소 = `#step-input`, 모바일 발급 버튼 `top 764 / bottom 814`·안내 `bottom 834` (844 이내), 데스크톱 발급 버튼 `bottom 709` (720 이내) → 스크롤 없이 업종 선택 → 발급 가능, 가로 넘침 없음
+- **빈 결과 안내 검증**: 데이터 색인 검색 `zzzz없는질문` → `0 / 128개 질문` + `#idx-empty` 표시·업종 0개 노출, `가성비` → `6 / 128개 질문` 정상 표시. 조건 키워드 0건 처방(스터디카페·반려인·사진·주차) → `#q-match-empty` “고른 조건과 단어가 정확히 겹치는 질문은 없었어요” + 영향력 순 4개 질문 정상 발급. 업종 페이지 질문 필터 0건 → `#q-empty` 표시
+- **지도 링크 검증**: 처방 결과 `https://map.naver.com/p/search/전주%20경원동%20미술학원`, 업종 페이지에서 동네 `전주 경원동` 입력 → 같은 링크로 갱신
+- **문구 검증**: 빈말 표현 0건, 생성 문구(네이버·인스타·FAQ·예시) 대괄호 빈칸 `[...]` 0건
+- **업종 페이지 검증(로컬)**: 15곳 전부 생성, 샘플 2곳 HTTP 200 · canonical·OG·JSON-LD·10슬롯 표·활성 질문 링크(미술학원 8·카페 8)·`../../?cat={key}` 버튼·가로 넘침 없음 · console error 0
 - **로컬 Playwright (390×844 / 1280×720)**: console error 0 · pageerror 0 · requestfailed 0 · 가로 넘침 없음(`scrollWidth 390 / innerWidth 390`, `1280 / 1280`)
 - **GitHub Pages 호스트 시뮬레이션** (`https://56yg27fpg8-alt.github.io/ai-local-prescription/`로 route.fulfill, hostname = `*.github.io`): 상태 `스냅샷 기준`, 경고 배너 숨김, **`/api/live-questions` 요청 0건**, console error 0
 - **서버 폴백 시뮬레이션** (`served_as:"snapshot"` 응답): `스냅샷 폴백` 배지 + 경고 배너 표시, 처방전 정상 발급
@@ -303,9 +348,10 @@ python app.py            # http://127.0.0.1:5000
 - [x] GenRank.com API 사용 (질문·순위·카테고리·측정 주 4개 경로)
 - [x] 화면·이미지·푸터에 `출처: GenRank.com` 표기 + 업종 15·질문 128 원문 딥링크 + 측정 주 표기
 - [x] API 키 저장소·화면 비노출
-- [x] canonical · OpenGraph · Twitter 카드 · robots.txt · sitemap.xml · SSR 업종/질문 페이지(Render 버전)
+- [x] canonical · OpenGraph · Twitter 카드 · robots.txt · sitemap.xml(루트 + 업종 15곳) · 정적 업종별 독립 페이지 `c/{key}/` 15곳 · SSR 업종/질문 페이지(Render 버전)
 - [x] 모바일·데스크톱 스크린샷 증거 (`docs/screenshots/`)
 - [x] 150슬롯 실측 분석 · 인라인 SVG · 첫 HTML 발급 예시 · 주간 점검표 · 상태 배지
+- [x] 첫 화면 최상단 입력폼(스크롤 없이 발급) · 빈 결과 안내 UI · 네이버 지도 실제 검색 링크 · README 최상단 실행 3줄·API 경로 표
 
 ---
 

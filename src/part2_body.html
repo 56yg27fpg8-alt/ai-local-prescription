@@ -6,50 +6,19 @@
     </div>
     <div>
       <p class="brand-name">동네 사장님 AI 입소문 처방전</p>
-      <p class="brand-sub">150개 AI 추천 슬롯 실측 × 128개 실제 질문으로 찾는 동네 가게 틈새 생존 가이드</p>
+      <p class="brand-sub">150개 AI 추천 슬롯 실측 × 128개 실제 질문 처방</p>
     </div>
   </div>
 </header>
 
 <main class="wrap">
 
-  <!-- 상태 배지: 스냅샷 / 실시간 / 오류(스냅샷 폴백) -->
-  <div id="status-strip" class="status-strip" role="status" aria-live="polite">
-    <span id="status-badge" class="status-badge">스냅샷 기준</span>
-    <span class="status-text">측정 주 <b class="mono" id="status-week">2026-12-20</b> · 방법론 <b class="mono" id="status-mv">v7.2</b> · 활성 질문 <b class="mono">128</b>개 · 상위 10곳 <b class="mono">150</b>슬롯</span>
-    <span class="status-text" id="status-note">내장 스냅샷으로 즉시 열림</span>
-  </div>
-  <div id="live-warning" class="live-warning" role="alert" hidden></div>
-
-  <!-- 주간 점검표: 매주 월요일 오전, 새 측정 주 발표 직후 여는 카드 -->
-  <section id="weekly" class="weekly" aria-labelledby="weekly-title">
-    <div class="weekly-top">
-      <span class="weekly-badge">주간 점검표 · 측정 주 <span id="weekly-week">2026-12-20</span> 추적 중</span>
-      <span class="weekly-badge" style="background:var(--forest-tint); color:var(--forest)">매주 월요일 오전 9시</span>
-    </div>
-    <h2 id="weekly-title">새 측정 주가 열리는 월요일 아침, 3분 점검으로 한 주를 시작하세요</h2>
-    <p class="weekly-desc">지난 점검에서 받은 처방전의 7일 체크리스트가 어디까지 왔는지, 이번 주 GenRank.com 측정 주는 언제 열리는지 한눈에 보여 드립니다.</p>
-    <div class="weekly-grid">
-      <div class="weekly-cell">
-        <span class="k">지난 점검 이후</span>
-        <span class="v" id="weekly-history" aria-live="polite">아직 점검 기록이 없어요 — 첫 처방전을 받고 체크리스트를 시작해 보세요.</span>
-      </div>
-      <div class="weekly-cell">
-        <span class="k">다음 측정 주 점검 예정일</span>
-        <span class="v" id="weekly-next">2026-12-28 (월) 오전 9시 <b id="weekly-dday">· D-6</b></span>
-        <span class="sub" id="weekly-next-sub">새 측정 주 시작 2026-12-27(일) 00:00 KST → 월요일 오전 점검</span>
-      </div>
-    </div>
-    <a class="weekly-cta" href="#step-input">이번 주 점검 시작하기 ↓</a>
-  </section>
-
-  <!-- STEP 1: intake -->
+  <!-- STEP 1: intake — 첫 화면 최상단 (헤더 직후). 업종 선택 → 처방전 발급까지 스크롤 없이 이어집니다. -->
   <section id="step-input" class="sheet intake" aria-labelledby="intake-title">
     <header class="sheet-head">
       <p class="kicker">접수증 · 10초면 끝</p>
       <h1 id="intake-title">우리 가게, AI가 추천하게 만들기</h1>
-      <p class="sheet-desc">업종과 고객, 강점 두 개만 고르면 GenRank.com의 실제 질문 데이터로 <b>복붙해서 바로 쓰는 홍보 처방전</b>을 써 드립니다. 단순 홍보 문구 생성기가 아니라, <b>150개 AI 추천 슬롯 독식도 실측 × 128개 실제 질문</b>으로 찾는 동네 가게 틈새 생존 가이드예요.</p>
-      <p class="hero-jumps"><a href="#analysis">150슬롯 실측 분석 보기 ↓</a><a href="#example">발급 예시 미리보기 ↓</a><a href="#data-index">GenRank 원문 색인 ↓</a></p>
+      <p class="sheet-desc">업종·고객·강점 두 개만 고르면 GenRank.com 실제 질문 <b>128개</b>와 상위 10곳 <b>150슬롯</b> 실측으로 <b>복붙용 홍보 처방전</b>을 써 드립니다.</p>
     </header>
 
     <fieldset class="q-block">
@@ -102,6 +71,14 @@
     <section class="rx-sec" aria-labelledby="sec1-h">
       <div class="sec-head"><span class="sec-no" aria-hidden="true">1</span><h3 id="sec1-h">AI가 이 업종을 추천할 때 실제로 묻는 질문</h3></div>
       <p class="sec-desc" id="sec1-desc"></p>
+      <div class="map-check">
+        <a id="rx-map-link" class="map-link" href="https://map.naver.com/p/search/" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          <span id="rx-map-label">내 동네 실제 검색 결과 확인 — 네이버 지도 ↗</span>
+        </a>
+        <p class="map-note">GenRank.com AI 질문 데이터와 실제 동네 지도 경쟁 환경을 나란히 비교해 보세요. <span id="rx-map-url" class="mono"></span></p>
+      </div>
+      <div id="q-match-empty" class="empty-state" role="status" hidden></div>
       <div class="rx-cols">
         <ol id="q-list" class="q-list"></ol>
         <aside class="insight" aria-labelledby="insight-h">
@@ -117,7 +94,7 @@
 
     <section class="rx-sec" aria-labelledby="sec2-h">
       <div class="sec-head"><span class="sec-no" aria-hidden="true">2</span><h3 id="sec2-h">복붙해서 바로 쓰는 홍보 처방 3종</h3></div>
-      <p class="sec-desc">각 카드의 <b>복사</b> 버튼을 누르면 그대로 클립보드에 담겨요. 복사가 안 되는 환경에서는 문구를 길게 눌러 직접 복사해 주세요. [ ] 칸은 가게 정보에 맞게 채워 주세요.</p>
+      <p class="sec-desc">각 카드의 <b>복사</b> 버튼을 누르면 그대로 클립보드에 담겨요. 복사가 안 되는 환경에서는 문구를 길게 눌러 직접 복사해 주세요. 가격·영업시간처럼 가게마다 다른 항목은 ‘상담 시 안내’·‘예약·방문 문의’처럼 완성된 문장으로 적혀 있으니 실제 정보가 정해져 있다면 그대로 다듬어 쓰세요.</p>
       <div class="copy-grid">
         <div class="copy-card">
           <div class="copy-head">
@@ -163,8 +140,44 @@
         다른 조건으로 다시 처방받기
       </button>
     </section>
-    <p class="rx-foot-note">이 처방전은 안내 문구입니다. 실제 가게 정보([ ] 칸)는 직접 채워 주세요.</p>
+    <p class="rx-foot-note">이 처방전은 안내 문구입니다. 가격·시간처럼 가게마다 다른 항목은 ‘상담 시 안내’처럼 완성된 문장으로 적혀 있어 그대로 복사해도 어색하지 않습니다.</p>
   </article>
+
+  <!-- 상태 배지: 스냅샷 / 실시간 / 오류(스냅샷 폴백) -->
+  <div id="status-strip" class="status-strip" role="status" aria-live="polite">
+    <span id="status-badge" class="status-badge">스냅샷 기준</span>
+    <span class="status-text">측정 주 <b class="mono" id="status-week">2026-12-20</b> · 방법론 <b class="mono" id="status-mv">v7.2</b> · 활성 질문 <b class="mono">128</b>개 · 상위 10곳 <b class="mono">150</b>슬롯</span>
+    <span class="status-text" id="status-note">내장 스냅샷으로 즉시 열림</span>
+  </div>
+  <div id="live-warning" class="live-warning" role="alert" hidden></div>
+
+  <!-- 주간 점검표: 매주 월요일 오전, 새 측정 주 발표 직후 여는 카드 -->
+  <section id="weekly" class="weekly" aria-labelledby="weekly-title">
+    <div class="weekly-top">
+      <span class="weekly-badge">주간 점검표 · 측정 주 <span id="weekly-week">2026-12-20</span> 추적 중</span>
+      <span class="weekly-badge" style="background:var(--forest-tint); color:var(--forest)">매주 월요일 오전 9시</span>
+    </div>
+    <h2 id="weekly-title">새 측정 주가 열리는 월요일 아침, 3분 점검으로 한 주를 시작하세요</h2>
+    <p class="weekly-desc">지난 점검에서 받은 처방전의 7일 체크리스트 진행 상황과 이번 주 GenRank.com 측정 주가 열리는 날짜를 바로 보여 드립니다.</p>
+    <div class="weekly-grid">
+      <div class="weekly-cell">
+        <span class="k">지난 점검 이후</span>
+        <span class="v" id="weekly-history" aria-live="polite">아직 점검 기록이 없어요 — 첫 처방전을 받고 체크리스트를 시작해 보세요.</span>
+      </div>
+      <div class="weekly-cell">
+        <span class="k">다음 측정 주 점검 예정일</span>
+        <span class="v" id="weekly-next">2026-12-28 (월) 오전 9시 <b id="weekly-dday">· D-6</b></span>
+        <span class="sub" id="weekly-next-sub">새 측정 주 시작 2026-12-27(일) 00:00 KST → 월요일 오전 점검</span>
+      </div>
+    </div>
+    <a class="weekly-cta" href="#step-input">이번 주 점검 시작하기 ↓</a>
+  </section>
+
+  <nav class="hero-jumps" aria-label="이 페이지 더 살펴보기">
+    <a href="#analysis">150슬롯 실측 분석 보기 ↓</a>
+    <a href="#example">발급 예시 미리보기 ↓</a>
+    <a href="#data-index">업종별 페이지 15곳 · GenRank 원문 색인 ↓</a>
+  </nav>
 
   <!-- @@ANALYSIS@@ -->
 

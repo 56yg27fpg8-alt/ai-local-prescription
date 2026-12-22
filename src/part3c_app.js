@@ -6,6 +6,24 @@ const $ = (id) => document.getElementById(id);
 const RX_BY_KEY = Object.fromEntries(RX.categories.map(c => [c.key, c]));
 const INTENT_KO = { best: '추천형', transactional: '가격·조건형', compare: '비교형', choose: '선택형' };
 const INTENT_ICON = { best: '추천', transactional: '가격', compare: '비교', choose: '선택' };
+/* 첫 화면 업종 카드용 짧은 이름 — 모바일 4열 그리드에서 한 줄에 들어가는 길이로 다듬었다 */
+const CARD_LABEL = {
+  'places-cafes': '카페·베이커리',
+  'places-dining': '식당',
+  'places-study-cafes': '스터디카페',
+  'services-education-art': '미술학원',
+  'services-education-english': '영어학원',
+  'services-beauty-hair': '미용실',
+  'services-beauty-nails': '네일샵',
+  'services-beauty-skincare': '에스테틱·피부',
+  'services-fitness-gyms': '헬스장',
+  'services-fitness-yoga': '요가·필라테스',
+  'services-pets-vets': '동물병원',
+  'services-pets-grooming': '반려동물 미용',
+  'services-home-cleaning': '청소업체',
+  'services-home-remodeling': '인테리어',
+  'services-events-photography': '사진 스튜디오'
+};
 const state = { cat: null, target: null, strengths: [], dong: '', feature: '' };
 let currentRx = null;
 
@@ -107,7 +125,7 @@ function renderCategoryCards() {
     if (!p) return '';
     return `<button type="button" class="cat-card" role="radio" aria-checked="false" data-cat="${esc(c.key)}">
       <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[p.icon] || ''}</svg></span>
-      <span class="cname">${esc(p.short)}</span>
+      <span class="cname">${esc(CARD_LABEL[c.key] || p.short)}</span>
       <span class="cmeta">질문 ${c.active_questions}</span>
     </button>`;
   }).join('');
@@ -251,7 +269,8 @@ function pickQuestions(cat, targetId, strengthIds) {
 function buildPrescription() {
   const cat = RX_BY_KEY[state.cat];
   const p = PACKS[state.cat];
-  const D = ($('inp-dong').value || '').trim() || '우리 동네';
+  const rawDong = ($('inp-dong').value || '').trim();
+  const D = rawDong || '우리 동네';
   const F = ($('inp-feature').value || '').trim() || p.defaultFeature;
   const T = TARGETS.find(t => t.id === state.target) || TARGETS[0];
   const S = state.strengths.slice(0, 2).map(id => {
@@ -277,7 +296,7 @@ function buildPrescription() {
   }));
 
   const naver = [
-    `[${D} ${p.short}] ${D}에서 ‘${F}’ — 이 한 줄로 기억되는 동네 ${p.noun}입니다.`,
+    `${D} ${p.short} — ‘${F}’, 이 한 줄로 기억되는 동네 ${p.noun}입니다.`,
     '',
     `· ${p.sigLabel}: ${p.sigHint} — ${p.sigLine}`,
     `· 편의·강점: ${TLine}. ${S[0].long}. ${S[1].long}.`,
@@ -295,7 +314,7 @@ function buildPrescription() {
   const faqText = faq.map((x, i) => `Q${i + 1}. ${x.q}\nA${i + 1}. ${x.a}`).join('\n\n');
 
   const checklist = [
-    `네이버 플레이스 소개 첫 문단을 위 ‘네이버 소개글’로 바꾸고 ${fill(p.checkInfo, ctx)} 칸 채우기`,
+    `네이버 플레이스 소개 첫 문단을 위 ‘네이버 소개글’로 바꾸고 ${fill(p.checkInfo, ctx)} 내용을 실제 정보로 확인하기`,
     `사진 5장 올리기 — ${fill(p.checkPhoto, ctx)}`,
     '인스타그램·스레드에 위 게시물 초안 올리고 해시태그 붙이기',
     '‘자주 묻는 질문’ 3개를 네이버 플레이스 FAQ 칸(없으면 블로그·홈페이지)에 등록하기',
@@ -310,13 +329,16 @@ function buildPrescription() {
   const mmdd = String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0');
   const no = `RX-${yyyy}-${mmdd}-${sig.slice(-4)}`;
 
+  const mapKw = rawDong ? rawDong + ' ' + p.short : p.short;
+  const mapUrl = 'https://map.naver.com/p/search/' + encodeURIComponent(mapKw);
+
   return {
     no, sig, catKey: state.cat, D, F, short: p.short, full: cat.name_ko, noun: p.noun,
     targetLabel: T.label, sLabels: S.map(s => s.label), sLong: S.map(s => s.long), sShort: S.map(s => s.short),
     week: RX.meta.week_start, mv: RX.meta.methodology_version,
     activeCount, totalCount: cat.total_questions,
     questions, leaderNote: p.leaderNote, aiChecks: p.aiChecks.slice(),
-    naver, insta, faq, faqText, checklist, catUrl: cat.url
+    naver, insta, faq, faqText, checklist, catUrl: cat.url, mapKw, mapUrl
   };
 }
 
@@ -345,6 +367,35 @@ function renderResult(rx, opts) {
       </div>
     </li>`;
   }).join('');
+
+  /* 빈 결과 안내 상태: ① 활성 질문 자체가 0개일 때 ② 조건 키워드와 맞는 질문이 0개일 때 */
+  const qEmpty = $('q-match-empty');
+  const matchedN = rx.questions.filter(q => q.matched).length;
+  if (rx.questions.length === 0) {
+    $('q-list').innerHTML = `<li class="empty-state" role="status">
+      <b>이 업종에는 지금 표시할 활성 질문이 없어요.</b>
+      <p>GenRank.com ‘${esc(rx.full)}’ 업종 페이지에서 최신 질문을 직접 확인하거나, 다른 업종으로 다시 처방받아 보세요.</p>
+      <div class="empty-actions">
+        <a class="empty-btn" href="${esc(rx.catUrl)}" target="_blank" rel="noopener">GenRank.com ‘${esc(rx.full)}’ 질문 페이지 확인 ↗</a>
+        <a class="empty-btn" href="#step-input">다른 업종으로 다시 처방받기</a>
+      </div>
+    </li>`;
+    if (qEmpty) qEmpty.hidden = true;
+  } else if (matchedN === 0) {
+    if (qEmpty) {
+      qEmpty.hidden = false;
+      qEmpty.innerHTML = `<b>고른 조건과 단어가 정확히 겹치는 질문은 없었어요.</b><p>대신 ‘${esc(rx.full)}’ 업종의 활성 질문 ${rx.activeCount}개 중 질문 영향력이 큰 순서로 ${rx.questions.length}개를 골랐습니다. 아래 실제 질문을 기준으로 홍보 문구를 만들었어요.</p>`;
+    }
+  } else if (qEmpty) {
+    qEmpty.hidden = true;
+  }
+
+  /* 내 동네 실제 검색 결과 확인 — GenRank AI 질문 데이터 ↔ 네이버 지도 실제 동네 경쟁 환경 */
+  $('rx-map-link').href = rx.mapUrl;
+  $('rx-map-label').textContent = `내 동네 실제 검색 결과 확인 — 네이버 지도에서 ‘${rx.mapKw}’ 검색 ↗`;
+  let mapShown = rx.mapUrl;
+  try { mapShown = decodeURIComponent(rx.mapUrl).replace('https://', ''); } catch (e) {}
+  $('rx-map-url').textContent = mapShown;
 
   $('leader-note').textContent = rx.leaderNote;
   $('ai-checks').innerHTML = rx.aiChecks.map(h => `<li>${h}</li>`).join('');
@@ -662,6 +713,46 @@ function closeAbout() {
   if (lastFocus && lastFocus.focus) lastFocus.focus();
 }
 
+/* ---------- data index: 질문 검색 · 필터 + 0건 빈 결과 안내 ---------- */
+function initIndexSearch() {
+  const inp = $('idx-q');
+  if (!inp) return;
+  const reset = $('idx-q-reset');
+  const empty = $('idx-empty');
+  const emptyQ = $('idx-empty-q');
+  const emptyReset = $('idx-empty-reset');
+  const count = $('idx-q-count');
+  const cats = Array.from(document.querySelectorAll('#idx-acc .idx-cat'));
+  const total = document.querySelectorAll('#idx-acc .idx-q').length;
+  function apply() {
+    const raw = (inp.value || '').trim();
+    const q = raw.toLowerCase();
+    let shown = 0;
+    cats.forEach(cat => {
+      const items = Array.from(cat.querySelectorAll('.idx-q'));
+      let n = 0;
+      items.forEach(a => {
+        const hay = (a.textContent || '').toLowerCase();
+        const ok = !q || hay.indexOf(q) >= 0;
+        a.parentElement.hidden = !ok;
+        if (ok) n++;
+      });
+      cat.hidden = n === 0;
+      if (q && n > 0) cat.open = true;
+      if (!q) cat.open = false;
+      shown += n;
+    });
+    if (count) count.textContent = q ? `${shown} / ${total}개 질문` : `질문 ${total}개`;
+    if (emptyQ) emptyQ.textContent = raw;
+    if (empty) empty.hidden = !(q && shown === 0);
+  }
+  inp.addEventListener('input', apply);
+  const clear = () => { inp.value = ''; apply(); inp.focus(); };
+  if (reset) reset.addEventListener('click', clear);
+  if (emptyReset) emptyReset.addEventListener('click', clear);
+  apply();
+}
+
 /* ---------- events & boot ---------- */
 document.addEventListener('DOMContentLoaded', () => {
   // footer / about static counts
@@ -694,6 +785,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderTargetChips();
   renderStrengthChips();
   restoreDraft();
+  initIndexSearch();
 
   $('inp-dong').addEventListener('input', persistDraft);
   $('inp-feature').addEventListener('input', persistDraft);

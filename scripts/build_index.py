@@ -230,8 +230,8 @@ def build_analysis_html(data: dict, an: dict) -> str:
     <ol class="principles">
       <li class="principle">
         <span class="principle-no mono">원칙 1 · 동네 이름은 AI가 묻지 않는다</span>
-        <h4>질문 {act}개 중 동네·지역 단어가 들어간 질문은 <b>{tf['region_words']}개</b> — 소개글 첫 문장에 [동네]+[업종]을 직접 박아라.</h4>
-        <p>활성 질문 {act}개 중 ‘동네·지역·서울·부산’ 같은 지역 단어가 들어간 질문은 <b>{tf['region_words']}개</b>이고, <b>{rec_n}개({rec_pct})</b>가 ‘…추천해 줘 / …어디야?’ 꼴의 추천형 질문이에요. AI 답변에 ‘동네’를 넣는 유일한 입력은 사장님이 쓰는 문장입니다. 처방 ① 네이버 소개글은 첫 줄을 <b>‘[동네] [업종] …’</b>으로 시작하도록 만들어 두었어요.</p>
+        <h4>질문 {act}개 중 동네·지역 단어가 들어간 질문은 <b>{tf['region_words']}개</b> — 소개글 첫 문장에 동네 이름과 업종을 직접 박아라.</h4>
+        <p>활성 질문 {act}개 중 ‘동네·지역·서울·부산’ 같은 지역 단어가 들어간 질문은 <b>{tf['region_words']}개</b>이고, <b>{rec_n}개({rec_pct})</b>가 ‘…추천해 줘 / …어디야?’ 꼴의 추천형 질문이에요. AI 답변에 ‘동네’를 넣는 유일한 입력은 사장님이 쓰는 문장입니다. 처방 ① 네이버 소개글은 첫 줄을 <b>‘전주 경원동 미술학원’</b>처럼 ‘동네 이름 + 업종’으로 시작하도록 만들어 두었어요.</p>
       </li>
       <li class="principle">
         <span class="principle-no mono">원칙 2 · 프랜차이즈 질문은 피하고, 틈새 5개 업종부터</span>
@@ -240,8 +240,8 @@ def build_analysis_html(data: dict, an: dict) -> str:
       </li>
       <li class="principle">
         <span class="principle-no mono">원칙 3 · 조건 단서에 숫자로 답하라</span>
-        <h4>가격 단서 질문은 <b>{price_n}개({price_pct})</b>, 시간 단서는 <b>{time_n}개</b>뿐 — 조건 질문에 [ ] 칸을 숫자로 채워라.</h4>
-        <p>활성 질문 중 ‘가성비·저렴·합리·비용·가격·부담’ 같은 가격 단서가 붙은 질문은 <b>{price_n}개({price_pct})</b>, ‘24시간·야간·주말’ 시간 단서는 <b>{time_n}개</b>에 그쳐요. 반면 <b>{skill_n}개({skill_pct})</b>는 ‘잘하는·유명·믿을’ 식 표현을 씁니다. 조건 질문은 브랜드명보다 ‘조건을 말하는 답변’이 인용되기 쉬워 동네 가게가 끼어들 틈이에요. 처방 ③ FAQ는 실제 질문 문장을 그대로 질문으로 쓰고, <b>[ ]</b> 칸에 영업시간·가격대·주차를 숫자로 적게 만듭니다.</p>
+        <h4>가격 단서 질문은 <b>{price_n}개({price_pct})</b>, 시간 단서는 <b>{time_n}개</b>뿐 — 조건 질문에 영업시간·가격대·주차를 숫자로 답하라.</h4>
+        <p>활성 질문 중 ‘가성비·저렴·합리·비용·가격·부담’ 같은 가격 단서가 붙은 질문은 <b>{price_n}개({price_pct})</b>, ‘24시간·야간·주말’ 시간 단서는 <b>{time_n}개</b>에 그쳐요. 반면 <b>{skill_n}개({skill_pct})</b>는 ‘잘하는·유명·믿을’ 식 표현을 씁니다. 조건 질문은 브랜드명보다 ‘조건을 말하는 답변’이 인용되기 쉬워 동네 가게가 끼어들 틈이에요. 처방 ③ FAQ는 실제 질문 문장을 그대로 질문으로 쓰고, 영업시간·가격대·주차는 실제 숫자로 답하게 만듭니다.</p>
       </li>
     </ol>
 
@@ -250,8 +250,24 @@ def build_analysis_html(data: dict, an: dict) -> str:
 """
 
 
-def build_index_html(data: dict) -> str:
+def build_index_html(data: dict, an: dict) -> str:
     cats = data["categories"]
+    an_by_key = {c["key"]: c for c in an["categories"]}
+    # 0) 업종별 독립 정적 페이지 15곳 (c/{key}/ — GitHub Pages에서 실제 HTTP 200으로 열리는 주소)
+    page_links = []
+    for c in cats:
+        key = c["key"]
+        a = an_by_key.get(key, {})
+        qn = sum(1 for q in c["questions"] if q.get("status") == "active")
+        local_n = a.get("local", 0)
+        page_links.append(
+            f'<li><a class="catlink" href="c/{esc(key)}/">'
+            f'<span class="catlink-name">{esc(SHORT[key])}</span>'
+            f'<span class="catlink-url mono">질문 {qn}개 · 지역·독립 {local_n}/10</span>'
+            f'<span class="catlink-arrow" aria-hidden="true">→</span></a></li>'
+        )
+    page_grid = "\n        ".join(page_links)
+
     # 1) 15개 업종 바로가기 (항상 보이는 링크)
     cat_links = []
     for c in cats:
@@ -305,10 +321,28 @@ def build_index_html(data: dict) -> str:
       <h2 id="index-title">이 처방전이 근거로 삼는 GenRank.com 원문 링크</h2>
       <p class="sheet-desc">GenRank.com 한국어 지수(측정 주 <b class="mono">{esc(week)}</b> · 방법론 <b class="mono">v{esc(data['meta'].get('methodology_version'))}</b>)에서 수집한 <b>업종 {len(cats)}곳</b>의 카테고리 페이지와 <b>활성 질문 {qcount}개</b>의 질문 원문 페이지입니다. 업종 이름을 누르면 GenRank.com으로 바로 이동하고, ‘질문 N개’를 펼치면 그 업종의 모든 질문 링크가 보입니다.</p>
     </header>
+    <h3 class="an-h3">업종별 독립 페이지 15곳 — 업종마다 따로 열리는 주소</h3>
+    <p class="an-note">업종 이름을 누르면 그 업종만의 제목·설명·10슬롯 실측·활성 질문 전수·네이버 지도 검색 링크를 담은 독립 페이지(<code>c/{{key}}/</code>)가 열립니다.</p>
+    <ul class="catlink-grid" aria-label="업종별 독립 페이지 15곳">
+        {page_grid}
+    </ul>
+    <h3 class="an-h3">GenRank.com 업종 원문 15곳</h3>
     <ul class="catlink-grid" aria-label="GenRank.com 업종 15곳">
         {cat_grid}
     </ul>
-    <div class="idx-acc">
+    <h3 class="an-h3">활성 질문 {qcount}개 검색 · 원문 링크</h3>
+    <div class="idx-search" role="search">
+      <label class="idx-search-label" for="idx-q">질문 검색</label>
+      <input id="idx-q" type="search" placeholder="예: 가성비, 주차, 입시" autocomplete="off" aria-controls="idx-acc">
+      <button id="idx-q-reset" class="idx-reset" type="button">전체 보기</button>
+      <span id="idx-q-count" class="idx-qcount mono" aria-live="polite">질문 {qcount}개</span>
+    </div>
+    <div id="idx-empty" class="empty-state" role="status" hidden>
+      <b>‘<span id="idx-empty-q"></span>’에 맞는 질문이 없어요.</b>
+      <p>다른 검색어를 입력하거나 ‘전체 보기’를 눌러 업종 15곳의 활성 질문 {qcount}개를 모두 확인해 보세요.</p>
+      <button id="idx-empty-reset" type="button">전체 질문 {qcount}개 보기</button>
+    </div>
+    <div id="idx-acc" class="idx-acc">
       {acc_html}
     </div>
     <p class="an-source">원본 데이터: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a> · <a href="https://www.genrank.com/methodology" target="_blank" rel="noopener">방법론 v{esc(data['meta'].get('methodology_version'))}</a> · <a href="https://www.genrank.com/api/v2/docs.md" target="_blank" rel="noopener">API v2 문서</a> · 저장소 스냅샷 <code>data/prescriptions.json</code></p>
@@ -348,6 +382,9 @@ def build_example_html() -> str:
         for i, x in enumerate(rx["faq"], 1)
     )
     chk_html = "".join(f'<li>{i}일차 · {esc(t)}</li>' for i, t in enumerate(rx["checklist"], 1))
+    from urllib.parse import quote as _quote
+    ex_map_kw = f"{rx['D']} {rx['short']}"
+    ex_map_url = "https://map.naver.com/p/search/" + _quote(ex_map_kw)
     return f"""
   <!-- ============================================================
        실제 발급 예시 미리보기: 전주 경원동 미술학원 (정적 HTML, JS 클릭 전에도 크롤러가 읽음)
@@ -370,6 +407,7 @@ def build_example_html() -> str:
     <ol class="ex-q">
       {qs_html}
     </ol>
+    <p class="map-check"><a class="map-link" href="{esc(ex_map_url)}" target="_blank" rel="noopener">내 동네 실제 검색 결과 확인 — 네이버 지도에서 ‘{esc(ex_map_kw)}’ 검색 ↗</a></p>
     <details class="ex-copies" open>
       <summary>복붙용 처방 3종 — 네이버 소개글 · 인스타그램 초안 · FAQ 3쌍</summary>
       <div class="ex-body">
@@ -387,7 +425,7 @@ def build_example_html() -> str:
             <div class="copy-pre faq-pre">{faq_html}</div>
           </div>
         </div>
-        <p class="rx-foot-note">[ ] 칸은 실제 가게 정보로 채워 주세요. 위 입력 폼에서 조건을 바꾸면 나에게 맞는 처방전이 새로 발급됩니다.</p>
+        <p class="rx-foot-note">가게마다 다른 가격·시간 항목은 ‘상담 시 안내’처럼 완성된 문장으로 적혀 있습니다. 위 입력 폼에서 조건을 바꾸면 나에게 맞는 처방전이 새로 발급됩니다.</p>
       </div>
     </details>
     <details class="an-details">
@@ -409,7 +447,7 @@ def main() -> None:
     example_html = build_example_html()
 
     analysis_html = build_analysis_html(data, an)
-    index_html = build_index_html(data)
+    index_html = build_index_html(data, an)
 
     for ph, block in (("<!-- @@ANALYSIS@@ -->", analysis_html), ("<!-- @@EXAMPLE@@ -->", example_html), ("<!-- @@INDEX@@ -->", index_html)):
         if ph not in html_out:
