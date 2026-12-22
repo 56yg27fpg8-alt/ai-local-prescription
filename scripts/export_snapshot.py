@@ -83,6 +83,7 @@ def main():
                 "slug": x["slug"], "text": x["text"], "intent": x.get("intent"), "status": x.get("status"),
                 "score": (x.get("rank") or {}).get("score"),
                 "url": "https://www.genrank.com/ko-kr/q/" + x["slug"],
+                "question_url": "https://www.genrank.com/ko-kr/q/" + x["slug"],
                 "first_measured_week": x.get("first_measured_week"),
                 "weeks_measured": x.get("weeks_measured"),
             })
@@ -90,9 +91,11 @@ def main():
         active = [a for a in rows if a["status"] == "active"]
         cats.append({
             "key": k,
+            "category_key": k,
             "name_ko": q["category"].get("name_ko"),
             "name_en": q["category"].get("name_en"),
             "url": "https://www.genrank.com/ko-kr/c/" + k,
+            "category_url": "https://www.genrank.com/ko-kr/c/" + k,
             "total_questions": q.get("total"),
             "active_questions": len(active),
             "total_ranked": r.get("total"),
