@@ -1,4 +1,4 @@
-"""오픈 5분 전 AI 사각지대 레이더 — Flask server.
+"""소개글 가위질 — Flask server.
 
 Routes
 ------
@@ -336,7 +336,7 @@ def _shell(title: str, desc: str, canonical_path: str, body: str) -> Response:
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="{canonical}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="오픈 5분 전 AI 사각지대 레이더">
+<meta property="og:site_name" content="소개글 가위질">
 <meta property="og:url" content="{canonical}">
 <meta property="og:title" content="{full_title}">
 <meta property="og:description" content="{full_desc}">
@@ -350,9 +350,9 @@ def _shell(title: str, desc: str, canonical_path: str, body: str) -> Response:
 <style>{SSR_CSS}</style>
 </head>
 <body>
-<header><div class="wrap"><a href="/">오픈 5분 전 AI 사각지대 레이더</a></div></header>
+<header><div class="wrap"><a href="/">소개글 가위질</a></div></header>
 <main class="wrap">{body}</main>
-<footer><div class="wrap"><b>출처: GenRank.com</b> · 측정 주 <span style="font-family:monospace">{html_lib.escape(str(load_snapshot()['meta'].get('week_start')))}</span> · 방법론 v{html_lib.escape(str(load_snapshot()['meta'].get('methodology_version')))} · <a href="https://www.genrank.com/methodology">GenRank.com 방법론</a> · <a href="/">처방전 받으러 가기</a></div></footer>
+<footer><div class="wrap"><b>출처: GenRank.com</b> · 측정 주 <span style="font-family:monospace">{html_lib.escape(str(load_snapshot()['meta'].get('week_start')))}</span> · 방법론 v{html_lib.escape(str(load_snapshot()['meta'].get('methodology_version')))} · <a href="https://www.genrank.com/methodology">GenRank.com 방법론</a> · <a href="/">소개글 가위질하러 가기</a></div></footer>
 </body>
 </html>"""
     return Response(page, mimetype="text/html; charset=utf-8")
@@ -379,15 +379,15 @@ def category_page(key: str):
         )
     body = f"""
 <p class="crumb"><a href="/">홈</a> › 업종별 처방전 › {html_lib.escape(cat['name_ko'])}</p>
-<h1>{html_lib.escape(cat['name_ko'])} · AI 사각지대 레이더</h1>
+<h1>{html_lib.escape(cat['name_ko'])} 소개글 가위질 — GenRank 활성 질문 {cat.get('active_questions', len(questions))}개</h1>
 <p class="lead">GenRank.com 한국어 지수에 실제로 측정된 ‘{html_lib.escape(cat['name_ko'])}’ 질문 {cat.get('active_questions', len(questions))}개(활성)를 모두 모았어요. 이 업종에서 6대 AI가 고객에게 추천할 때 실제로 받는 질문들입니다.</p>
 <p><span class="chip">측정 주 {html_lib.escape(str(cat.get('week_start') or snap['meta'].get('week_start')))}</span><span class="chip">방법론 v{html_lib.escape(str(snap['meta'].get('methodology_version')))}</span><span class="chip">GenRank.com</span></p>
 <ol>{''.join(rows)}</ol>
-<p><a class="cta" href="/?cat={quote(key)}">‘{html_lib.escape(cat['name_ko'])}’ 처방전 받기 →</a></p>
+<p><a class="cta" href="/?cat={quote(key)}">‘{html_lib.escape(cat['name_ko'])}’ 소개글 가위질하기 →</a></p>
 <p class="lead" style="margin-top:14px">원본 데이터: <a href="{html_lib.escape(cat['url'])}" target="_blank" rel="noopener">GenRank.com ‘{html_lib.escape(cat['name_ko'])}’ 페이지 ↗</a></p>
 """
-    desc = f"GenRank.com 실제 질문 {cat.get('active_questions', len(questions))}개로 보는 {cat['name_ko']} AI 사각지대 레이더. 네이버 플레이스 소개글·인스타 초안·FAQ를 바로 받아 보세요. 출처: GenRank.com"
-    return _shell(f"{cat['name_ko']} AI 사각지대 레이더 — 오픈 5분 전 AI 사각지대 레이더", desc, f"/c/{key}", body)
+    desc = f"GenRank.com 실제 질문 {cat.get('active_questions', len(questions))}개로 보는 {cat['name_ko']} 소개글 가위질. AI가 이미 뺏어 간 뻔한 말에 빨간 줄을 긋고 1줄 약속 문장을 받아 보세요. 출처: GenRank.com"
+    return _shell(f"{cat['name_ko']} 소개글 가위질 — 빨간펜 예시와 활성 질문 | 소개글 가위질", desc, f"/c/{key}", body)
 
 
 @app.get("/q/<slug>")
@@ -411,12 +411,12 @@ def question_page(slug: str):
 <p style="margin:0"><b>이 질문은 누가 하나요?</b><br>GenRank.com이 6대 AI(ChatGPT, 네이버 AI 브리핑, 네이버 AI탭, Claude, Gemini, 구글 AI 개요)에 실제로 던져 이번 주 답변을 측정한 ‘{html_lib.escape(cat['name_ko'])}’ 질문입니다. 이 질문에 대해 AI가 답할 때, 어떤 가게를 왜 추천했는지가 순위에 반영됩니다.</p>
 <p style="margin:10px 0 0"><a href="{html_lib.escape(q['url'])}" target="_blank" rel="noopener">GenRank.com에서 이 질문의 AI 답변·순위 보기 ↗</a></p>
 </div>
-<p><a class="cta" href="/?cat={quote(cat['key'])}">‘{html_lib.escape(cat['name_ko'])}’ 처방전 받기 →</a></p>
+<p><a class="cta" href="/?cat={quote(cat['key'])}">‘{html_lib.escape(cat['name_ko'])}’ 소개글 가위질하기 →</a></p>
 <h2 style="font-family:'Hahmlet','Nanum Myeongjo',serif;font-size:20px;margin:26px 0 0">같은 업종의 다른 실제 질문</h2>
 <ol>{sib_html}</ol>
 """
-    desc = f"GenRank.com 실제 측정 질문: ‘{q['text']}’ — {cat['name_ko']} 업종 AI 추천 질문. 동네 가게 홍보 처방전에서 이 질문에 답하는 문구를 받아 보세요. 출처: GenRank.com"
-    return _shell(f"{q['text']} — {cat['name_ko']} AI 질문 | 오픈 5분 전 AI 사각지대 레이더", desc, f"/q/{slug}", body)
+    desc = f"GenRank.com 실제 측정 질문: ‘{q['text']}’ — {cat['name_ko']} 업종 질문. 소개글 가위질에서 이 질문이 빨간펜·초록 형광펜 기준으로 하는 일을 확인해 보세요. 출처: GenRank.com"
+    return _shell(f"{q['text']} — {cat['name_ko']} 소개글 가위질 기준 | 소개글 가위질", desc, f"/q/{slug}", body)
 
 
 @app.get("/sitemap.xml")
@@ -460,7 +460,7 @@ def api_meta():
 def not_found(_e):
     if request.path.startswith("/api/"):
         return jsonify({"error": "not found", "code": "NOT_FOUND"}), 404
-    return Response("<!doctype html><meta charset='utf-8'><title>찾을 수 없어요</title><p style='font-family:sans-serif;padding:24px'><a href='/'>오픈 5분 전 AI 사각지대 레이더</a> — 찾을 수 없는 페이지예요.</p>", status=404, mimetype="text/html; charset=utf-8")
+    return Response("<!doctype html><meta charset='utf-8'><title>찾을 수 없어요</title><p style='font-family:sans-serif;padding:24px'><a href='/'>소개글 가위질</a> — 찾을 수 없는 페이지예요.</p>", status=404, mimetype="text/html; charset=utf-8")
 
 
 if __name__ == "__main__":

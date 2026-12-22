@@ -1,140 +1,131 @@
 <body>
 <header class="masthead">
-  <div class="wrap brand">
-    <div class="brand-mark" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>
+  <div class="wrap brand-row">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.2" cy="6" r="2.6"/><circle cx="6.2" cy="18" r="2.6"/><path d="M8.3 7.6 20 17.6M8.3 16.4 20 6.4"/></svg>
+      </span>
+      <div>
+        <h1 class="brand-name">소개글 가위질</h1>
+        <p class="brand-sub">내 가게 소개글에서 AI가 이미 뺏어 간 뻔한 말만 빨간 줄로 지워 드립니다</p>
+      </div>
     </div>
-    <div>
-      <h1 class="brand-name">오픈 5분 전 AI 사각지대 레이더</h1>
-      <p class="brand-sub">AI가 우리 동네를 빼먹은 질문, 지금 먼저 쓰세요 — 128개 질문 중 지역명 0% · 월요일 오전 9시 오픈 전 5분</p>
-    </div>
+    <button id="mission-badge" class="mission-badge" type="button" aria-haspopup="dialog" aria-controls="mission-modal" aria-label="이번 주 미션 열기">
+      <span class="mb-k">이번 주 미션</span>
+      <span class="mb-v" id="mission-badge-text">1주차 0/1</span>
+    </button>
   </div>
 </header>
 
 <main class="wrap">
 
-  <!-- 여는 구체적 순간 배너 -->
-  <div class="opening-banner" id="opening" role="note">
-    <span class="ob-when">언제 여나요?</span>
-    <b>매주 월요일 오전 9시 오픈 전 5분</b>
-    <span class="ob-sub">— 네이버 플레이스·인스타 문구 올리기 직전<span class="ob-long">에 여는 15개 업종 빈 질문 틈새 레이더</span></span>
-  </div>
+  <!-- 여는 순간 -->
+  <p class="moment" id="moment">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6.2" cy="6" r="2.6"/><circle cx="6.2" cy="18" r="2.6"/><path d="M8.3 7.6 20 17.6M8.3 16.4 20 6.4"/></svg>
+    <span><b>플레이스·인스타 소개글 올리기 직전 1분</b> — 복사해 둔 문장을 붙여 넣고 가위질하세요</span>
+  </p>
 
-  <!-- @@FINDING@@ -->
-
-  <!-- 상태 배너: API 오류 · 스냅샷 폴백 · 오프라인 -->
+  <!-- 상태 배너: API 오류 · 스냅샷 폴백 · 새 측정 주 · 오프라인 -->
   <div id="live-warning" class="live-warning live-warning-top" role="alert" hidden></div>
 
   <!-- 느린 응답(로딩) · API 오류 · 빈 결과 상태 UI (?demoState=loading|error|empty) -->
   <section id="demo-state" class="demo-state" role="status" aria-live="polite" hidden></section>
 
+  <section class="sheet sc-sheet" aria-label="소개글 가위질 교정창">
 
-  <div class="hero-grid">
+    <div class="sc-topline">
+      <p class="kicker">실시간 빨간펜 교정창 · 측정 주 <span class="mono" id="sc-week">2026-12-20</span></p>
+      <p class="sc-basis">GenRank.com 활성 질문 <b>128</b>개 · 상위 10곳 <b>150</b>슬롯 · 방법론 <b>v7.2</b></p>
+    </div>
 
-    <!-- 왼쪽: 입력 제어판 (업종·동네를 바꾸면 결과가 즉시 다시 계산됩니다) -->
-    <section id="step-input" class="sheet intake" aria-labelledby="intake-title">
-      <header class="sheet-head">
-        <p class="kicker">오픈 5분 전 · 바꾸면 바로 갱신</p>
-        <p class="intake-title" id="intake-title">AI가 우리 동네를 빼먹은 질문, 지금 먼저 쓰세요</p>
-        <p class="sheet-desc">업종·동네를 바꾸면 <b>사각지대 지수</b>·<b>복붙 문구 1번</b>이 바로 갱신 · 기본값 미술학원·전주 경원동</p>
-      </header>
+    <!-- 1. 업종 칩 15 -->
+    <div class="sc-cats">
+      <span class="sc-step" aria-hidden="true">1</span>
+      <div id="cat-chips" class="sc-cat-scroll" role="radiogroup" aria-label="업종 선택"></div>
+    </div>
 
-      <details class="intake-panel" id="intake-panel" open>
-        <summary class="intake-summary">업종·동네 바꾸기 — <span id="intake-summary-label">미술학원 · 전주 경원동</span></summary>
-      <fieldset class="q-block">
-        <legend id="cat-legend">1. 업종 <span class="hint" id="cat-hint">15개 업종 · 활성 질문 128개</span></legend>
-        <div id="cat-grid" class="cat-grid" role="radiogroup" aria-labelledby="cat-legend"></div>
-      </fieldset>
+    <!-- 2. 소개글 붙여 넣기 -->
+    <label class="sc-input-label" for="bio-input">
+      <span class="sc-step" aria-hidden="true">2</span> 소개글 붙여 넣기
+      <small>복사해 둔 문장을 붙여 넣으면 바로 다시 잘립니다 — 기본값은 예시 가게 소개글</small>
+    </label>
+    <textarea id="bio-input" rows="3" spellcheck="false" autocomplete="off" placeholder="예: 1:1 맞춤 프리미엄 입시미술 전문 학원! 최고의 강사진과 체계적인 커리큘럼으로…
+여기에 붙여 넣으면 뻔한 말에 빨간 줄이 그어집니다.">@@BIO@@</textarea>
 
-      <div class="row2">
-        <label class="field">
-          <span class="field-label">2. 우리 동네·상권</span>
-          <input id="inp-dong" type="text" maxlength="18" value="전주 경원동" placeholder="예: 전주 경원동" autocomplete="off" enterkeyhint="next">
-        </label>
-        <label class="field">
-          <span class="field-label">3. 한 줄 특징<em>선택</em></span>
-          <input id="inp-feature" type="text" maxlength="36" placeholder="예: 입시미술 1:1 소수정예" autocomplete="off" enterkeyhint="done">
-        </label>
+    <!-- 3. 빨간펜 교정 결과 (첫 HTML에 기본 예시 결과를 미리 렌더링) -->
+    <section class="sc-proof" id="sc-proof" aria-labelledby="proof-title">
+      <div class="sc-proof-head">
+        <h3 id="proof-title"><span class="sc-step" aria-hidden="true">3</span> 빨간펜 교정 결과</h3>
+        <p class="sc-proof-meta" id="proof-meta">GenRank.com 실측 · 측정 주 <span class="mono" id="proof-week">2026-12-20</span> · 활성 질문 128개 · 상위 10곳 150슬롯 · 방법론 v7.2</p>
       </div>
-
-      <details class="intake-more" id="intake-more">
-        <summary>4·5. 주 고객·강점 바꾸기 <span class="hint" id="intake-more-state">학생·학부모 · 1:1 맞춤 + 전문 경력</span></summary>
-        <fieldset class="q-block">
-          <legend id="target-legend">4. 주 고객은 누구인가요?</legend>
-          <div id="target-chips" class="chip-row" role="radiogroup" aria-labelledby="target-legend"></div>
-        </fieldset>
-        <fieldset class="q-block">
-          <legend id="strength-legend">5. 우리 가게 강점 2개 <span class="hint" id="strength-count">0 / 2 선택</span></legend>
-          <div id="strength-chips" class="chip-row" role="group" aria-labelledby="strength-legend"></div>
-        </fieldset>
-      </details>
-
-      <div class="issue-bar">
-        <button id="btn-issue" class="btn-issue" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v4H9zM7 7h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><path d="M8.5 12.5h7M8.5 16h4.5"/></svg>
-          <span>이 조건으로 레이더 다시 켜기</span>
-        </button>
-        <p id="issue-hint" class="issue-hint">업종·동네를 바꾸면 결과가 자동으로 다시 계산돼요.</p>
+      <div id="sc-proof-inner">
+@@SC_PROOF@@
       </div>
-      </details>
     </section>
 
-    <!-- 오른쪽: 기본값(미술학원 · 전주 경원동)으로 이미 계산된 사각지대 레이더 결과 (첫 HTML에 미리 렌더링) -->
-    <!-- @@RESULT@@ -->
-
-  </div>
-
-  <!-- 상태 배지: 정적 검증 스냅샷 / 실시간 API / 스냅샷 폴백 -->
-  <div id="status-strip" class="status-strip" role="status" aria-live="polite">
-    <span id="status-badge" class="status-badge">정적 검증 스냅샷 v7.2</span>
-    <span class="status-text">측정 주 <b class="mono" id="status-week">2026-12-20</b> · 방법론 <b class="mono" id="status-mv">v7.2</b> · 활성 질문 <b class="mono">128</b>개 · 상위 10곳 <b class="mono">150</b>슬롯</span>
-    <span class="status-text" id="status-note">정적 검증 스냅샷 v7.2 · 실시간 서버 연동 지원</span>
-  </div>
-
-  <!-- 주간 점검표: 다음 월요일 오전 9시에 다시 열 때 체크가 이어집니다 -->
-  <section id="weekly" class="weekly" aria-labelledby="weekly-title">
-    <div class="weekly-top">
-      <span class="weekly-badge">오픈 5분 전 주간 점검 · 측정 주 <span id="weekly-week">2026-12-20</span> 추적 중</span>
-      <span class="weekly-badge" style="background:var(--forest-tint); color:var(--forest)">매주 월요일 오전 9시</span>
-    </div>
-    <h2 id="weekly-title">다음 주 월요일 오전 9시, 오픈 5분 전에 다시 열면 체크 상태가 이어집니다</h2>
-    <p class="weekly-desc">오늘 표시한 ‘오늘 할 일 3개’와 7일 실행 체크리스트 진행 상황을 이 기기에 저장해 두고, 다음 주 GenRank.com 새 측정 주가 열리는 월요일 오전 9시에 다시 확인합니다.</p>
-    <div class="weekly-grid">
-      <div class="weekly-cell">
-        <span class="k">지난 점검 이후 체크</span>
-        <span class="v" id="weekly-history" aria-live="polite">아직 점검 기록이 없어요 — 위 사각지대 레이더의 ‘오늘 할 일 3개’부터 체크해 보세요.</span>
+    <!-- 4. 살아남은 알맹이 + 동네 = 오프라인 약속 한 줄 -->
+    <section class="sc-promise" id="sc-promise" aria-labelledby="promise-title">
+      <h3 id="promise-title"><span class="sc-step" aria-hidden="true">4</span> 살아남은 알맹이 + 우리 동네 = 오프라인 약속 한 줄</h3>
+      <p class="sc-promise-fact" id="promise-fact">AI는 GenRank 질문 <b>128개 중 지역명을 물은 질문이 0개(0%)</b>였습니다 — 그래서 동네를 문장 맨 앞에 박습니다. (지역명 질문 0개는 측정 결과, 동네 이름은 사장님이 고쳐 쓰는 자리입니다.)</p>
+      <div class="sc-promise-line" id="promise-line">
+        <input class="ji" id="inp-dong" type="text" maxlength="16" value="@@DONG@@" size="7" aria-label="우리 동네" enterkeyhint="done">
+        <span class="pdot" aria-hidden="true">·</span>
+        <input class="ji" id="inp-core" type="text" maxlength="40" value="@@CORE@@" size="14" aria-label="살아남은 알맹이" enterkeyhint="done">
+        <span class="pdash" aria-hidden="true">—</span>
+        <input class="ji" id="inp-cond" type="text" maxlength="44" value="@@COND@@" size="16" aria-label="시간·조건" enterkeyhint="done">
       </div>
-      <div class="weekly-cell">
-        <span class="k">다음 오픈 5분 전 점검 예정일</span>
-        <span class="v" id="weekly-next">2026-12-28 (월) 오전 9시 <b id="weekly-dday">· D-6</b></span>
-        <span class="sub" id="weekly-next-sub">새 측정 주 시작 2026-12-27(일) 00:00 KST → 월요일 오전 9시 점검</span>
+      <div class="sc-presets" id="sc-presets"><span class="lbl">조건 예시</span>@@PRESETS@@</div>
+      <div class="sc-actions">
+        <button id="btn-copy" class="btn btn-pen btn-copy-main" type="button">약속 문장 복사하기</button>
+        <button id="btn-share" class="btn btn-line" type="button">단톡 공유 문구 복사</button>
+        <button id="btn-reset" class="btn btn-line" type="button">예시로 되돌리기</button>
       </div>
-    </div>
-    <a class="weekly-cta" href="#step-input">이번 주 점검 시작하기 ↓</a>
+      <p class="sc-copy-status" id="copy-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- 5. 영수증·명함 1줄 PNG -->
+    <section class="sc-png" id="sc-png" aria-labelledby="png-title">
+      <div class="sc-png-head">
+        <h3 id="png-title"><span class="sc-step" aria-hidden="true">5</span> 영수증·명함 1줄 PNG</h3>
+        <div class="sc-tabs" role="tablist" aria-label="인쇄물 스타일 선택">
+          <button class="sc-tab" id="tab-receipt" type="button" role="tab" aria-selected="true" aria-controls="png-stage" data-tab="receipt">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21z"/><path d="M9 8h6M9 12h6"/></svg>
+            영수증 하단 문구
+          </button>
+          <button class="sc-tab" id="tab-card" type="button" role="tab" aria-selected="false" aria-controls="png-stage" data-tab="card">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 11h18M7 15h5"/></svg>
+            명함·안내문 뒷면
+          </button>
+        </div>
+      </div>
+      <div id="png-stage" class="sc-stage" role="tabpanel" aria-labelledby="tab-receipt">
+        <canvas id="png-canvas" width="900" height="1200" aria-label="영수증·명함 1줄 미리보기"></canvas>
+        <noscript><div id="png-fallback">@@PNG_FALLBACK@@</div></noscript>
+      </div>
+      <div class="sc-png-actions">
+        <button id="btn-png" class="btn btn-solid" type="button">PNG 저장</button>
+        <p class="sc-png-note" id="png-note">가위질 후 살아남은 1줄을 실제 인쇄물 모양(영수증 하단 문구 · 명함 뒷면)으로 바로 저장합니다.</p>
+      </div>
+    </section>
+
   </section>
 
-  <nav class="hero-jumps" aria-label="이 페이지 더 살펴보기">
-    <a href="#blindspot">15개 업종 사각지대 지수 순위 보기 ↓</a>
-    <a href="#analysis">150슬롯 × 128질문 실측 근거 ↓</a>
-    <a href="#data-index">업종별 페이지 15곳 · GenRank 원문 색인 ↓</a>
-  </nav>
-
-  <!-- @@BLINDSPOT@@ -->
-
-  <!-- @@ANALYSIS@@ -->
-
-  <!-- @@INDEX@@ -->
+  <!-- 4. 데이터 근거: 기존 순위표·실측 리포트는 맨 아래 접힘 -->
+  <details class="ev-zone" id="evidence">
+    <summary>이 가위질 기준이 나온 실제 GenRank 데이터 근거 보기 (15개 업종 · 128개 질문) <small>— 빨간펜 사전 실측 빈도 · 15개 업종 사각지대 지수 · 150슬롯 · 질문 원문 링크</small></summary>
+    <div class="ev-body">
+@@EVIDENCE@@
+    </div>
+  </details>
 </main>
 
 <footer class="site-foot">
   <div class="wrap">
-    <p><b>출처: GenRank.com</b> · 최신 측정 주 <span id="foot-week" class="mono">—</span> · 방법론 <span id="foot-mv" class="mono">—</span> · 측정 질문 <span id="foot-qcount" class="mono">—</span>개</p>
+    <p><b>출처: GenRank.com</b> · 최신 측정 주 <span id="foot-week" class="mono">2026-12-20</span> · 방법론 <span id="foot-mv" class="mono">v7.2</span> · 활성 질문 <span id="foot-qcount" class="mono">128</span>개 · 상위 10곳 <span class="mono">150</span>슬롯</p>
+    <p id="status-note" class="sc-status-note">정적 검증 스냅샷 v7.2 · 내장 스냅샷 사용 중</p>
     <p id="foot-cat-links" style="margin-top:4px"></p>
     <div class="foot-row">
-      <button id="btn-about" class="link-btn" type="button">사각지대 지수 · API 경로 · 산식 안내</button>
-      <a class="link-btn" href="#blindspot">사각지대 지수 순위</a>
-      <a class="link-btn" href="#analysis">150슬롯 실측 분석</a>
-      <a class="link-btn" href="#data-index">GenRank 원문 색인</a>
+      <a class="link-btn" href="#evidence">이 가위질 기준 · 데이터 근거</a>
       <a class="link-btn" href="https://www.genrank.com/methodology" target="_blank" rel="noopener">GenRank.com 방법론</a>
       <a class="link-btn" href="https://www.genrank.com/api/v2/docs.md" target="_blank" rel="noopener">GenRank API 문서</a>
     </div>
@@ -143,50 +134,26 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<div id="busy" class="busy" hidden aria-hidden="true">
-  <div>
-    <div class="busy-stamp">레이더<br>갱신<small>GENRANK.COM</small></div>
-    <p class="busy-text">사각지대 레이더를 다시 켜고 있습니다…</p>
-    <p class="busy-sub">실제 질문 128개 중 내 업종 질문을 다시 고르는 중</p>
-  </div>
-</div>
-
-<div id="about-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="about-title">
+<!-- 주간 미션 모달 -->
+<div id="mission-modal" class="modal mission-modal" hidden role="dialog" aria-modal="true" aria-labelledby="mission-title">
   <div class="modal-card" role="document">
     <div class="modal-head">
-      <h3 id="about-title">이 사각지대 지수는 어떻게 나왔나요?</h3>
-      <button id="btn-about-close" class="modal-close" type="button" aria-label="닫기">✕</button>
+      <h3 id="mission-title">이번 주 미션 — 소개글에서 1단어 지우기</h3>
+      <button id="mission-close" class="modal-close" type="button" aria-label="닫기">✕</button>
     </div>
     <div class="modal-body">
-      <h4>데이터 출처</h4>
-      <p>GenRank.com API v2 (방법론 v7.2, 한국어 지수). 측정 주 <b id="about-week" class="mono">—</b> · 매주 일요일 00:00(KST)에 시작하는 주간 측정 결과예요. 6대 AI 표면(ChatGPT, 네이버 AI 브리핑, 네이버 AI탭, Claude, Gemini, 구글 AI 개요)에 실제로 던진 질문과 답변에서 브랜드를 집계합니다.</p>
-      <h4>쓰인 API 경로</h4>
-      <ul>
-        <li><code>GET /runs?language=ko&amp;weeks=2</code> — 최신 완료 측정 주 확인</li>
-        <li><code>GET /categories/{key}/questions?language=ko&amp;limit=200</code> — 카테고리별 실제 질문 원문</li>
-        <li><code>GET /categories/{key}/rankings?language=ko&amp;limit=10</code> — 상위 10곳(150슬롯) 지역·독립 vs 전국·대형 분류</li>
-      </ul>
-      <p>기준 주소: <code>https://www.genrank.com/api/v2</code> · 공개 문서 <a href="https://www.genrank.com/api/v2/docs.md" target="_blank" rel="noopener">genrank.com/api/v2/docs.md</a></p>
-      <h4>사각지대 지수 (Blind-Spot Score) 계산식</h4>
-      <ul>
-        <li><b>사각지대 지수 = 0.50 × 지역·독립 점유율 + 0.25 × 비추천형 질문 비율 + 0.25 × 비브랜드 질문 비율</b> (0~100).</li>
-        <li>지역·독립 점유율: 그 업종 상위 10곳 중 단일·소수 매장 비율(공개 홈페이지·가맹 정보 기준 수동 태깅, <code>scripts/analyze_slots.py</code>의 <code>LOCAL_LEADERS</code>).</li>
-        <li>비추천형 질문 비율: 활성 질문 중 ‘추천형’이 아닌 가격·조건형 + 유형 미지정 질문 비율.</li>
-        <li>비브랜드 질문 비율: 활성 질문 중 ‘프랜차이즈·체인·브랜드’ 단서가 없는 질문 비율.</li>
-        <li>지수가 높을수록 동네 가게가 먼저 빈틈을 잡기 쉬운 업종입니다. 15개 업종 순위는 아래 ‘사각지대 지수’ 섹션에 전부 공개되어 있어요.</li>
-      </ul>
-      <h4>플레이스 필수 항목 매칭률</h4>
-      <p>네이버 플레이스 업체 정보에서 사업자가 직접 채우는 6개 항목(업체명·업종, 주소·동네, 영업시간·휴무, 소개글·한 줄 특징, 가격·요금, 예약·문의)을 <code>data/place_checklist.json</code> 기준표로 두고, GenRank.com 활성 질문 원문에 항목별 키워드가 들어 있는지 셉니다. ‘프랜차이즈·체인·브랜드’를 묻는 질문은 동네 가게의 플레이스로 답할 수 없어 unmatched로 분리합니다. 지어낸 통계는 없으며 <code>scripts/analyze_slots.py</code>로 그대로 재현됩니다.</p>
-      <h4>여는 순간 · 오늘 할 일 3개</h4>
-      <p>GenRank.com 측정 주는 매주 일요일 00:00(KST)에 시작합니다. 이 도구는 <b>매주 월요일 오전 9시 오픈 전 5분</b>— 플레이스·인스타 문구를 올리기 직전 —에 여는 것을 전제로 합니다. 복사 버튼을 누르거나 ‘오늘 할 일 3개’를 체크하면 이 기기의 <code>localStorage</code>(<code>rx:task:*</code>·<code>rx:chk:*</code>)에 저장되고 다음 주 월요일에 이어집니다.</p>
-      <h4>갱신 · 상태 표시 (3종)</h4>
-      <p>이 페이지는 <span class="mono">2026-12-22</span>에 저장한 스냅샷을 내장하고 있어 바로 열립니다. GitHub Pages 정적 배포에서는 <code>data/genrank_snapshot.json</code>을 불러와 최신 검증 스냅샷인지 확인하고, <code>window.GENRANK_CONFIG.apiBase</code>가 설정된 서버 배포(Flask <code>app.py</code>, <code>/api/live-questions/{key}</code>)에서는 실시간 API를 호출합니다. 화면은 <b>느린 응답(로딩 스피너)</b> · <b>API 오류(스냅샷 자동 전환 배너)</b> · <b>빈 결과(초기화 버튼)</b> 상태를 각각 알려 주며, 주소 끝에 <code>?demoState=loading|error|empty</code>를 붙이면 세 상태 화면을 바로 확인할 수 있습니다.</p>
-      <h4>150슬롯 실측 분석</h4>
-      <p>상위 10곳 150슬롯의 전국·대형 vs 지역·독립 분류와 활성 질문 128개의 의도 분포는 <code>scripts/analyze_slots.py</code>가 <code>data/prescriptions.json</code>에서 계산해 <code>data/slot_analysis.json</code>으로 저장하고, <code>scripts/build_index.py</code>가 정적 HTML·인라인 SVG로 <code>index.html</code>에 심습니다.</p>
+      <p>매주 <b>일요일 00:00(KST)</b> GenRank.com 측정 주가 새로 열립니다. 이번 주 미션은 딱 하나예요 — <b>내 가게 소개글에서 뻔한 말 1개를 빨간 줄로 지우고 1줄 약속 문장을 바꿔 다는 것</b>.</p>
+      <div class="mission-week">
+        <span class="mw-k" id="mission-weeklabel">1주차 · 2026-12-20 주</span>
+        <b id="mission-count">0 / 1</b>
+        <span class="mw-k" id="mission-streak-text">연속 0주</span>
+      </div>
+      <button id="mission-check" class="mission-check" type="button" aria-pressed="false">
+        <span class="box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+        <span>이번 주, 소개글에서 뻔한 말 1개를 지우고 약속 문장을 바꿨어요</span>
+      </button>
+      <div class="mission-streak" id="mission-streak" aria-label="주차별 미션 기록"></div>
+      <p class="sc-note">체크 기록은 이 기기의 <code>localStorage</code>(<code>sc:mission:*</code>)에만 저장됩니다. 다음 주에 다시 열면 연속 주차가 이어집니다.</p>
     </div>
   </div>
 </div>
-
-<canvas id="rx-canvas" width="1080" height="1350" hidden></canvas>
-</body>
-</html>

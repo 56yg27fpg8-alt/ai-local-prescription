@@ -107,7 +107,7 @@ def main():
 
     out = {
         "meta": {
-            "title": "오픈 5분 전 AI 사각지대 레이더",
+            "title": "소개글 가위질",
             "source": "GenRank.com",
             "source_url": "https://www.genrank.com",
             "language": "ko",
