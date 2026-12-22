@@ -268,6 +268,8 @@ function renderProof(res) {
       return `<li><a class="sc-keep-item" href="${esc(k.q[0].u)}" target="_blank" rel="noopener" title="GenRank 질문 원문: ${esc(k.q[0].t)}"><b>${esc(k.t)}</b><span class="kc">질문 ${k.n}개</span><span class="arr" aria-hidden="true">↗</span></a></li>`;
     }).join('');
   }
+  const sv = $('sc-survive');
+  if (sv) sv.textContent = res.surviveLines.length ? ('남은 줄 — ' + res.surviveLines.map((l) => '“' + l + '”').join(' · ')) : '남은 줄이 없어요';
 }
 
 /* ---------- 카테고리 칩 · 조건 예시 ---------- */
@@ -349,6 +351,11 @@ function refresh(opts) {
   }
   updatePromise();
   autoGrow();
+  const fq = $('promise-fact-q');
+  if (fq) {
+    const tq = SD.cats[state.cat].top_question;
+    fq.textContent = tq ? (`이 업종 1순위 질문은 “${tq.t}”` + (typeof tq.sc === 'number' ? `(질문 영향력 ${tq.sc})` : '') + ' — 그래서 동네를 문장 맨 앞에 박습니다.') : '그래서 동네를 문장 맨 앞에 박습니다.';
+  }
   if (!opts.skipDraft) persistDraft();
 }
 

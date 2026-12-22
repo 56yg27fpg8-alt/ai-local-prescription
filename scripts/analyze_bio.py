@@ -150,6 +150,10 @@ def main() -> None:
                 "q": [{"s": q.get("slug"), "t": q["text"], "u": q_url(q, key), "sc": q.get("score")} for q in hits_sorted],
             })
         cond, presets = LX.CONDITION.get(key, ("", []))
+        def _scq(q):
+            v = q.get("score")
+            return v if isinstance(v, (int, float)) else -1
+        top_q = max(qs, key=_scq) if qs else None
         out_cats[key] = {
             "key": key,
             "name_ko": c["name_ko"],
@@ -163,6 +167,7 @@ def main() -> None:
             "condition": cond,
             "presets": presets,
             "example_bio": LX.EXAMPLE_BIO.get(key, ""),
+            "top_question": ({"s": top_q.get("slug"), "t": top_q["text"], "u": q_url(top_q, key), "sc": top_q.get("score")} if top_q else None),
             "dong": LX.DEFAULT_DONG,
             "leaders": [{"rank": l.get("rank"), "name": l.get("name"), "score": l.get("score")} for l in c["leaders"][:10]],
         }

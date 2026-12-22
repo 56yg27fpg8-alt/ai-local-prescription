@@ -96,6 +96,7 @@ def proof_html(sd: dict, cat_key: str, text: str) -> str:
         else:
             keeps.append(f'<li class="sc-keep-item"><b>{esc(p["label"])}</b></li>')
     keeps_html = "".join(keeps) if keeps else '<li class="sc-keeps-empty">소개글을 붙여 넣으면 GenRank 활성 질문에 실제로 나오는 말이 초록 형광펜으로 남습니다.</li>'
+    surv_html = ("남은 줄 — " + " · ".join(f"“{esc(l)}”" for l in s["survive_lines"])) if s["survive_lines"] else "남은 줄이 없어요"
 
     return f'''<div class="sc-stats" id="sc-stats">{stats}</div>
 <div class="sc-manuscript" id="sc-manuscript" lang="ko">{manu}</div>
@@ -106,6 +107,7 @@ def proof_html(sd: dict, cat_key: str, text: str) -> str:
 <div class="sc-legend keep-legend">
   <h4><span class="sw green" aria-hidden="true"></span>초록 형광펜 — 살아남은 알맹이 (AI가 실제로 묻는 말)</h4>
   <ul id="sc-keeps" class="sc-keeps">{keeps_html}</ul>
+  <p class="sc-survive" id="sc-survive">{surv_html}</p>
 </div>'''
 
 
@@ -238,7 +240,15 @@ def main() -> None:
             raise SystemExit(f"placeholder missing: {ph}")
         html_out = html_out.replace(ph, block, 1)
 
+    tq = cat.get("top_question") or {}
+    if tq:
+        sc_txt = f"(질문 영향력 {tq['sc']:.1f})" if isinstance(tq.get("sc"), (int, float)) else ""
+        fact_q = f'이 업종 1순위 질문은 “{esc(tq.get("t", ""))}”{sc_txt} — 그래서 동네를 문장 맨 앞에 박습니다.'
+    else:
+        fact_q = "그래서 동네를 문장 맨 앞에 박습니다."
+
     for ph, val in (
+        ("@@PROMISE_FACT_Q@@", fact_q),
         ("@@BIO@@", esc(bio)),
         ("@@DONG@@", esc(dong)),
         ("@@CORE@@", esc(core)),
