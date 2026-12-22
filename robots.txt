@@ -1,3 +1,4 @@
+# 소개글 가위질 — 내 가게 소개글에서 AI가 이미 뺏어 간 뻔한 말만 빨간 줄로 (GenRank.com 실측)
 User-agent: *
 Allow: /
 
