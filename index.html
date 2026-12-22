@@ -245,6 +245,7 @@ ol,ul{list-style:none}
 .copy-pre{
   margin:0; white-space:pre-wrap; overflow-wrap:anywhere; font-family:var(--sans); font-size:14.5px; line-height:1.62; color:var(--ink);
   background:var(--paper); border:1px dashed var(--line-2); border-radius:9px; padding:12px 11px;
+  -webkit-user-select:text; user-select:text;
 }
 .faq-pre .qa{margin-bottom:10px}
 .faq-pre .qa:last-child{margin-bottom:0}
@@ -434,7 +435,7 @@ ol,ul{list-style:none}
 
     <section class="rx-sec" aria-labelledby="sec2-h">
       <div class="sec-head"><span class="sec-no" aria-hidden="true">2</span><h3 id="sec2-h">복붙해서 바로 쓰는 홍보 처방 3종</h3></div>
-      <p class="sec-desc">각 카드의 <b>복사</b> 버튼을 누르면 그대로 클립보드에 담겨요. [ ] 칸은 가게 정보에 맞게 채워 주세요.</p>
+      <p class="sec-desc">각 카드의 <b>복사</b> 버튼을 누르면 그대로 클립보드에 담겨요. 복사가 안 되는 환경에서는 문구를 길게 눌러 직접 복사해 주세요. [ ] 칸은 가게 정보에 맞게 채워 주세요.</p>
       <div class="copy-grid">
         <div class="copy-card">
           <div class="copy-head">
@@ -1758,20 +1759,32 @@ async function tryLiveRefresh(rx) {
   } catch (e) { /* offline / mini-app snapshot: keep snapshot */ }
 }
 
-/* ---------- copy buttons ---------- */
-async function copyText(text, btn) {
-  let ok = false;
+/* ---------- copy buttons ----------
+   Mini-app screens (iOS WKWebView / Android WebView) often block navigator.clipboard,
+   so try the synchronous execCommand path first, then the async Clipboard API, and if
+   both fail, select the visible text so the user can press-and-hold → 복사. */
+function legacyCopy(text) {
   try {
-    if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); ok = true; }
-  } catch (e) { ok = false; }
-  if (!ok) {
-    try {
-      const ta = document.createElement('textarea');
-      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.focus(); ta.select();
-      ok = document.execCommand('copy');
-      ta.remove();
-    } catch (e) { ok = false; }
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.fontSize = '16px';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch (e) { return false; }
+}
+function selectNodeText(el) {
+  try {
+    const sel = window.getSelection(); const range = document.createRange();
+    range.selectNodeContents(el); sel.removeAllRanges(); sel.addRange(range);
+    return true;
+  } catch (e) { return false; }
+}
+async function copyText(text, btn, srcEl) {
+  let ok = legacyCopy(text);
+  if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { ok = false; }
   }
   if (ok) {
     toast('복사됐어요!');
@@ -1782,7 +1795,8 @@ async function copyText(text, btn) {
       setTimeout(() => { btn.classList.remove('done'); lab.textContent = old; }, 1700);
     }
   } else {
-    toast('복사가 안 돼요. 문구를 길게 눌러 선택해 복사해 주세요.');
+    if (srcEl) selectNodeText(srcEl);
+    toast('문구를 선택했어요. 길게 눌러 ‘복사’를 눌러 주세요.');
   }
 }
 
@@ -1957,7 +1971,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!currentRx) return;
       const which = btn.dataset.copy;
       const text = which === 'naver' ? currentRx.naver : which === 'insta' ? currentRx.insta : currentRx.faqText;
-      copyText(text, btn);
+      const srcEl = which === 'naver' ? $('copy-naver') : which === 'insta' ? $('copy-insta') : $('copy-faq');
+      copyText(text, btn, srcEl);
     });
   });
 
