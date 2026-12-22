@@ -46,8 +46,8 @@
 
     <!-- 2. 소개글 붙여 넣기 -->
     <label class="sc-input-label" for="bio-input">
-      <span class="sc-step" aria-hidden="true">2</span> 소개글 붙여 넣기
-      <small>복사해 둔 문장을 붙여 넣으면 바로 다시 잘립니다 — 기본값은 예시 가게 소개글</small>
+      <span class="sc-step" aria-hidden="true">2</span> 내 가게 소개글 (바로 고쳐 쓰기)
+      <small>복사해 둔 문장을 붙여 넣으면 바로 다시 잘립니다</small>
     </label>
     <textarea id="bio-input" rows="3" spellcheck="false" autocomplete="off" placeholder="예: 1:1 맞춤 프리미엄 입시미술 전문 학원! 최고의 강사진과 체계적인 커리큘럼으로…
 여기에 붙여 넣으면 뻔한 말에 빨간 줄이 그어집니다.">@@BIO@@</textarea>
@@ -63,9 +63,31 @@
       </div>
     </section>
 
-    <!-- 4. 살아남은 알맹이 + 동네 = 오프라인 약속 한 줄 -->
+    <!-- 3-B. 실제 교차 실측 — 역발상 대비 카드 (GenRank 활성 질문 128개 원문에서 직접 센 숫자) -->
+    <section class="sc-find" id="sc-find" aria-labelledby="find-title">
+@@FIND@@
+    </section>
+
+    <!-- 4. 오늘의 조건어 — 실시간 날씨(Open-Meteo) × 한국 요일·월말·방학·공휴일 -->
+    <section class="sc-today" id="sc-today" aria-labelledby="today-title">
+      <h3 id="today-title"><span class="sc-step" aria-hidden="true">4</span> 오늘의 조건어 — 실시간 날씨 × 요일·시즌·공휴일</h3>
+      <div class="today-card">
+        <p class="today-ctx" id="today-ctx">@@TODAY_CTX@@</p>
+        <p class="today-cond" id="today-cond">“@@TODAY_COND@@”</p>
+        <p class="today-why" id="today-why">@@TODAY_WHY@@</p>
+        <div class="today-actions">
+          <button id="btn-apply-cond" class="btn btn-line today-apply" type="button">이 조건어를 약속 한 줄에 넣기</button>
+          <span class="today-badge" id="today-badge">@@TODAY_BADGE@@</span>
+        </div>
+        <p class="today-next" id="today-next">@@TODAY_NEXT@@</p>
+        <p class="today-visit" id="today-visit" hidden></p>
+      </div>
+      <p class="today-src">날씨 출처: Open-Meteo (무료·키 없음·브라우저 직접 호출) · 규칙: 한국 요일·월말·방학·공휴일 <code>data/kr_season_calendar.json</code> · 동네 좌표 <code>data/region_coords.json</code> · GenRank.com 빨간펜 결과와 교차</p>
+    </section>
+
+    <!-- 5. 살아남은 알맹이 + 동네 = 오프라인 약속 한 줄 -->
     <section class="sc-promise" id="sc-promise" aria-labelledby="promise-title">
-      <h3 id="promise-title"><span class="sc-step" aria-hidden="true">4</span> 살아남은 알맹이 + 우리 동네 = 오프라인 약속 한 줄</h3>
+      <h3 id="promise-title"><span class="sc-step" aria-hidden="true">5</span> 살아남은 알맹이 + 우리 동네 = 오프라인 약속 한 줄</h3>
       <p class="sc-promise-fact" id="promise-fact">AI는 GenRank 질문 <b>128개 중 지역명을 물은 질문이 0개(0%)</b>였습니다. <span id="promise-fact-q">@@PROMISE_FACT_Q@@</span></p>
       <div class="sc-promise-line" id="promise-line">
         <input class="ji" id="inp-dong" type="text" maxlength="16" value="@@DONG@@" size="7" aria-label="우리 동네" enterkeyhint="done">
@@ -78,15 +100,15 @@
       <div class="sc-actions">
         <button id="btn-copy" class="btn btn-pen btn-copy-main" type="button">약속 문장 복사하기</button>
         <button id="btn-share" class="btn btn-line" type="button">단톡 공유 문구 복사</button>
-        <button id="btn-reset" class="btn btn-line" type="button">예시로 되돌리기</button>
+        <button id="btn-reset" class="btn btn-line" type="button">초기 문장으로</button>
       </div>
       <p class="sc-copy-status" id="copy-status" role="status" aria-live="polite"></p>
     </section>
 
-    <!-- 5. 영수증·명함 1줄 PNG -->
+    <!-- 6. 영수증·명함 1줄 PNG -->
     <section class="sc-png" id="sc-png" aria-labelledby="png-title">
       <div class="sc-png-head">
-        <h3 id="png-title"><span class="sc-step" aria-hidden="true">5</span> 영수증·명함 1줄 PNG</h3>
+        <h3 id="png-title"><span class="sc-step" aria-hidden="true">6</span> 영수증·명함 1줄 PNG</h3>
         <div class="sc-tabs" role="tablist" aria-label="인쇄물 스타일 선택">
           <button class="sc-tab" id="tab-receipt" type="button" role="tab" aria-selected="true" aria-controls="png-stage" data-tab="receipt">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21z"/><path d="M9 8h6M9 12h6"/></svg>
@@ -121,7 +143,18 @@
 
 <footer class="site-foot">
   <div class="wrap">
-    <p><b>출처: GenRank.com</b> · 최신 측정 주 <span id="foot-week" class="mono">2026-12-20</span> · 방법론 <span id="foot-mv" class="mono">v7.2</span> · 활성 질문 <span id="foot-qcount" class="mono">128</span>개 · 상위 10곳 <span class="mono">150</span>슬롯</p>
+    <p><b>출처: GenRank.com</b> · 최신 측정 주 <span id="foot-week" class="mono">2026-12-20</span> · 방법론 <span id="foot-mv" class="mono">v7.2</span> · 활성 질문 <span id="foot-qcount" class="mono">128</span>개 · 상위 10곳 <span class="mono">150</span>슬롯 · 날씨: Open-Meteo</p>
+    <div id="status-bar" class="sc-status-bar" role="region" aria-label="실시간 데이터 상태와 상태 화면 확인">
+      <span class="sb-item"><i class="sb-dot" id="sb-dot" aria-hidden="true"></i><span id="sb-live-text">날씨: Open-Meteo 확인 중…</span></span>
+      <span class="sb-sep" aria-hidden="true">·</span>
+      <span class="sb-item" id="sb-data">GenRank 스냅샷 @@WEEK@@ · 방법론 v@@MV@@</span>
+      <span class="sb-sep" aria-hidden="true">·</span>
+      <span class="sb-btns">
+        <button type="button" class="ds-toggle" data-demo="loading" aria-pressed="false">로딩 보기</button>
+        <button type="button" class="ds-toggle" data-demo="error" aria-pressed="false">오류 폴백 보기</button>
+        <button type="button" class="ds-toggle" data-demo="empty" aria-pressed="false">빈 결과 보기</button>
+      </span>
+    </div>
     <p id="status-note" class="sc-status-note">정적 검증 스냅샷 v7.2 · 내장 스냅샷 사용 중</p>
     <p id="foot-cat-links" style="margin-top:4px"></p>
     <div class="foot-row">

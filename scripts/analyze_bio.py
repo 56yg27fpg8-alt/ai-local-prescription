@@ -192,6 +192,47 @@ def main() -> None:
             "local_pct": cls.get("local_pct", 0.0),
         })
 
+    # ── 역발상 실측 발견 (대비 카드 · 전부 활성 질문 128개 원문에서 그대로 센 숫자) ──
+    def _score(q):
+        v = q.get("score")
+        return v if isinstance(v, (int, float)) else -1
+
+    zero_terms = [t for t in cut_terms if t["q_all"] == 0]
+    term_hits_total = sum(t["q_all"] for t in cut_terms)
+    top_words_out = []
+    for w in ["추천", "좋은", "잘하는", "브랜드", "업체", "맛있는"]:
+        hits = [(ck, q) for ck, q in active if w in q["text"]]
+        hits.sort(key=lambda it: _score(it[1]), reverse=True)
+        ex_ck, ex_q = hits[0] if hits else (None, None)
+        top_words_out.append({
+            "word": w,
+            "count": len(hits),
+            "pct": round(len(hits) * 100.0 / n_active, 1) if n_active else 0.0,
+            "example": ({"c": ex_ck, "s": ex_q.get("slug"), "t": ex_q["text"], "u": q_url(ex_q, ex_ck)} if ex_q else None),
+        })
+    zero_candidates = ["최고", "완벽", "친절", "체계적", "커리큘럼"]
+    zero_map = {t["label"]: t for t in zero_terms}
+    zero_examples = [lbl for lbl in zero_candidates if lbl in zero_map]
+    default_cat_url = url_by_key.get("services-education-art") or url_by_key.get(cat_keys[0])
+    discovery = {
+        "n_questions": n_active,
+        "cut_terms_total": len(cut_terms),
+        "zero_terms": len(zero_terms),
+        "zero_pct": 0.0,
+        "zero_labels": [t["label"] for t in zero_terms],
+        "zero_examples": zero_examples,
+        "term_hits_total": term_hits_total,
+        "top_word": top_words_out[0]["word"],
+        "top_word_count": top_words_out[0]["count"],
+        "top_word_pct": top_words_out[0]["pct"],
+        "top_word_share_of_hits": round(top_words_out[0]["count"] * 100.0 / term_hits_total, 1) if term_hits_total else 0.0,
+        "top_words": top_words_out,
+        "zero_rows": [{"word": lbl, "count": 0, "pct": 0.0, "url": default_cat_url,
+                       "cat": short_by_key.get("services-education-art", "미술학원")} for lbl in zero_examples],
+        "region_word_questions": facts.get("region_word_questions", 0),
+        "note": "data/genrank_snapshot.json 활성 질문 128개 원문에서 문자열 포함 빈도로 직접 센 값입니다(지어낸 수치 없음).",
+    }
+
     out = {
         "meta": {
             "app": "소개글 가위질",
@@ -208,6 +249,7 @@ def main() -> None:
             "facts": facts,
         },
         "cut_terms": cut_terms,
+        "discovery": discovery,
         "cats": out_cats,
     }
 
@@ -220,6 +262,9 @@ def main() -> None:
     nz = [(t["label"], t["q_all"]) for t in cut_terms if t["q_all"] > 0]
     print(f"cut terms with 0 questions ({len(zero)}): {' · '.join(zero)}")
     print("cut terms with >0 questions:", nz)
+    print("discovery:", {k: discovery[k] for k in ("zero_terms", "cut_terms_total", "term_hits_total", "top_word", "top_word_count", "top_word_pct", "top_word_share_of_hits")})
+    print("  top words:", [(w["word"], w["count"], w["pct"]) for w in discovery["top_words"]])
+    print("  zero examples:", discovery["zero_examples"])
     for k in cat_keys:
         cc = out_cats[k]
         print(f"  {k:32s} keep {len(cc['keep']):2d} · protected {len(cc['protected'])} · q {cc['questions']}")

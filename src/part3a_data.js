@@ -8,6 +8,12 @@
    ===================================================================== */
 const SCISSORS = __SCISSORS_DATA__;
 
+/* v6 — 오늘의 조건어: 동네 좌표 · 한국 요일·방학·공휴일 달력 · Open-Meteo 날씨 스냅샷(폴백용) */
+const REGION_COORDS = __REGION_COORDS__;
+const KR_CALENDAR = __KR_CALENDAR__;
+const WEATHER_SNAPSHOT = __WEATHER_SNAPSHOT__;
+const BUILD_META = __BUILD_META__;
+
 const SHORT = {
   'places-cafes': '카페·베이커리',
   'places-dining': '식당',

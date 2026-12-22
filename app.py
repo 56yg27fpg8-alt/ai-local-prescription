@@ -387,7 +387,7 @@ def category_page(key: str):
 <p class="lead" style="margin-top:14px">원본 데이터: <a href="{html_lib.escape(cat['url'])}" target="_blank" rel="noopener">GenRank.com ‘{html_lib.escape(cat['name_ko'])}’ 페이지 ↗</a></p>
 """
     desc = f"GenRank.com 실제 질문 {cat.get('active_questions', len(questions))}개로 보는 {cat['name_ko']} 소개글 가위질. AI가 이미 뺏어 간 뻔한 말에 빨간 줄을 긋고 1줄 약속 문장을 받아 보세요. 출처: GenRank.com"
-    return _shell(f"{cat['name_ko']} 소개글 가위질 — 빨간펜 예시와 활성 질문 | 소개글 가위질", desc, f"/c/{key}", body)
+    return _shell(f"{cat['name_ko']} 소개글 가위질 — 빨간펜 기준과 활성 질문 | 소개글 가위질", desc, f"/c/{key}", body)
 
 
 @app.get("/q/<slug>")

@@ -1240,4 +1240,85 @@ mark.sc-keep{
 .sc-survive{font-size:12.5px; color:var(--ink-soft); line-height:1.5; margin-top:6px; word-break:keep-all}
 
 </style>
+<style id="v6-daily">
+/* =====================================================================
+   v6 — 오늘의 조건어(실시간 날씨 × 요일·시즌) · 역발상 실측 카드 · 상태 토글
+   · Open-Meteo 현재 날씨 + 한국 요일·월말·방학·공휴일 교차
+   · sc-find: 실제 질문 128개 원문에서 센 대비 실측(지어낸 수치 없음)
+   · sc-status-bar: 하단 실시간 상태 + 로딩/오류 폴백/빈 결과 3종 확인 버튼
+   ===================================================================== */
+.sc-find{margin-top:14px; padding-top:12px; border-top:1.5px dashed var(--line-2)}
+.sc-find h3{display:flex; align-items:center; gap:7px; font-family:var(--serif); font-weight:800; font-size:17.5px; line-height:1.25; letter-spacing:-.01em; color:var(--ink)}
+.sc-find h3 .sc-step{border-color:var(--forest); color:var(--forest); font-size:10px}
+.find-lead{margin-top:6px; padding:10px 12px; border:1.5px solid var(--pen); border-left-width:5px; border-radius:10px; background:#FFF9F2; font-size:13px; line-height:1.6; color:var(--ink); word-break:keep-all}
+.find-lead b{font-weight:800}
+.find-lead .pen{color:var(--pen-ink)}
+.find-lead .forest{color:var(--forest)}
+.find-bars{margin-top:8px; display:flex; flex-direction:column; gap:5px}
+.find-bar{display:grid; grid-template-columns:84px minmax(0,1fr) auto; align-items:center; gap:8px; font-size:12px; line-height:1.35; color:var(--ink); text-decoration:none}
+.find-bar .fb-w{font-family:var(--serif); font-weight:800; font-size:13px; white-space:nowrap}
+.find-bar .fb-track{position:relative; height:12px; border-radius:4px; background:var(--paper-3); overflow:hidden}
+.find-bar .fb-fill{display:block; height:100%; border-radius:4px; background:var(--forest-2)}
+.find-bar.zero .fb-fill{background:var(--pen); width:3px; min-width:3px}
+.find-bar .fb-n{font-family:var(--mono); font-size:11px; font-weight:700; white-space:nowrap; color:var(--ink-soft)}
+.find-bar .fb-go{color:var(--forest-2); font-weight:700}
+.find-bar:hover .fb-w{text-decoration:underline; text-underline-offset:2px}
+.find-note{font-size:11.5px; color:var(--muted); line-height:1.5; margin-top:6px}
+.find-note a{color:var(--forest-2); font-weight:700; text-decoration:underline; text-underline-offset:2px}
+
+.sc-today{margin-top:15px; padding-top:12px; border-top:1.5px dashed var(--line-2)}
+.sc-today h3{display:flex; align-items:center; gap:7px; font-family:var(--serif); font-weight:800; font-size:17.5px; line-height:1.25; letter-spacing:-.01em; color:var(--ink)}
+.today-card{margin-top:8px; padding:10px 12px; border:1.5px solid var(--forest); border-radius:10px; background:var(--forest-tint)}
+.today-ctx{font-family:var(--mono); font-size:11.5px; font-weight:700; color:var(--forest); line-height:1.45; word-break:keep-all}
+.today-cond{font-family:var(--serif); font-weight:800; font-size:19px; line-height:1.4; color:var(--pen-ink); margin-top:5px; word-break:keep-all}
+.today-why{font-size:12.5px; color:var(--ink-soft); line-height:1.5; margin-top:4px; word-break:keep-all}
+.today-actions{display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin-top:8px}
+.today-apply{min-height:42px; font-size:13.5px; padding:0 12px; background:var(--paper-2)}
+.today-badge{display:inline-flex; align-items:center; gap:5px; min-height:28px; padding:2px 9px; border-radius:999px; border:1.5px solid var(--forest); background:var(--paper-2); color:var(--forest); font-family:var(--mono); font-size:10.5px; font-weight:700; white-space:nowrap}
+.today-badge.fallback{border-color:var(--terra); color:var(--terra-ink); background:var(--terra-tint)}
+.today-badge.live::before{content:''; width:7px; height:7px; border-radius:50%; background:#2E9E5B}
+.today-badge.fallback::before{content:''; width:7px; height:7px; border-radius:50%; background:var(--terra)}
+.today-next{font-size:12px; color:var(--forest-deep); font-weight:600; line-height:1.5; margin-top:7px; word-break:keep-all}
+.today-visit{font-size:11.5px; color:var(--muted); line-height:1.5; margin-top:5px; word-break:keep-all}
+.today-src{font-size:11px; color:var(--muted); line-height:1.5; margin-top:6px; word-break:keep-all}
+.today-src code{font-family:var(--mono); font-size:10.5px; background:var(--paper-3); padding:1px 4px; border-radius:4px}
+
+.sc-status-bar{display:flex; flex-wrap:wrap; align-items:center; gap:4px 7px; margin-top:8px; padding:7px 9px; border:1px dashed var(--line-2); border-radius:9px; background:var(--paper-2); font-size:10.5px; line-height:1.4; color:var(--ink-soft)}
+.sc-status-bar .sb-item{display:inline-flex; align-items:center; gap:4px; font-family:var(--mono); font-weight:600; white-space:nowrap}
+.sc-status-bar .sb-sep{opacity:.45}
+.sb-dot{display:inline-block; width:7px; height:7px; border-radius:50%; background:#B9B2A2}
+.sb-dot.live{background:#2E9E5B}
+.sb-dot.fallback{background:var(--terra)}
+.sc-status-bar .sb-btns{display:inline-flex; flex-wrap:wrap; gap:4px; margin-left:auto}
+.ds-toggle{min-height:30px; padding:2px 8px; border:1px solid var(--line-2); border-radius:999px; background:var(--paper); color:var(--ink-soft); font-size:10.5px; font-weight:700; white-space:nowrap}
+.ds-toggle:hover{border-color:var(--pen); color:var(--pen-ink)}
+.ds-toggle[aria-pressed="true"]{background:var(--pen); border-color:var(--pen); color:#FFF8F3}
+.live-warning .lw-sub{display:block; margin-top:4px; font-size:12px; color:var(--ink-soft)}
+#live-warning{scroll-margin-top:10px}
+#demo-state{scroll-margin-top:10px}
+.live-warning .lw-btn{display:inline-flex; align-items:center; min-height:32px; margin-top:6px; padding:0 10px; border:1.5px solid var(--ink); border-radius:8px; background:var(--paper-2); font-size:12px; font-weight:700; color:var(--ink)}
+.demo-state .ds-actions{display:flex; flex-wrap:wrap; gap:6px; margin-top:9px}
+.demo-state .ds-btn-ghost{background:var(--paper-2); color:var(--forest); border:1.5px solid var(--forest)}
+.preset-chip.today-chip{border-style:solid; border-color:var(--pen); color:var(--pen-ink); background:#FFF9F2; font-weight:700}
+
+@media(max-width:699px){
+  .sc-find h3, .sc-today h3{font-size:15.5px}
+  .find-lead{font-size:11.5px; padding:8px 9px}
+  .find-bar{grid-template-columns:70px minmax(0,1fr) auto; font-size:10.5px; gap:5px}
+  .find-bar .fb-w{font-size:11.5px}
+  .find-bar .fb-n{font-size:9.5px}
+  .sc-today{margin-top:11px; padding-top:9px}
+  .today-card{padding:8px 9px}
+  .today-ctx{font-size:10px}
+  .today-cond{font-size:16px}
+  .today-why{font-size:11.5px}
+  .today-apply{min-height:40px; font-size:12.5px}
+  .today-badge{font-size:9.5px}
+  .today-next{font-size:11px}
+  .today-src{font-size:10px}
+  .sc-status-bar{font-size:9.5px; padding:6px 7px}
+  .sc-status-bar .sb-btns{margin-left:0}
+  .ds-toggle{font-size:9.5px; min-height:28px; padding:1px 7px}
+}
+</style>
 </head>

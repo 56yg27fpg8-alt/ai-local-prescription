@@ -27,6 +27,7 @@ sys.path.insert(0, HERE)
 
 import scissors_engine as SE  # noqa: E402
 import build_index as BI  # noqa: E402
+import daily_condition as DC  # noqa: E402
 
 SNAP = os.path.join(ROOT, "data", "prescriptions.json")
 ANALYSIS = os.path.join(ROOT, "data", "slot_analysis.json")
@@ -163,6 +164,10 @@ td.num,th.num{text-align:right;white-space:nowrap;font-family:var(--mono)}
 .cat-grid a[aria-current="page"]{background:var(--forest);border-color:var(--forest);color:var(--paper)}
 .site-foot{border-top:1.5px solid var(--line-2);background:var(--paper-3);padding:18px 0 26px;font-size:12.5px;color:var(--muted);line-height:1.65}
 .site-foot a{color:var(--forest-2);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.today-strip{margin-top:12px;padding:9px 11px;border:1.5px solid var(--forest);border-radius:10px;background:var(--forest-tint);line-height:1.5}
+.today-strip .ts-k{display:block;font-family:var(--mono);font-size:11px;font-weight:700;color:var(--forest)}
+.today-strip b{display:block;font-family:var(--serif);font-weight:800;font-size:17px;color:var(--pen-ink);margin-top:2px;word-break:keep-all}
+.today-strip small{display:block;font-size:12px;color:var(--ink-soft);margin-top:3px;line-height:1.5;word-break:keep-all}
 """
 
 
@@ -221,7 +226,7 @@ def masthead_html(home_href: str, home_label: str) -> str:
 def foot_html(week: str, mv: str, today: str, home_href: str) -> str:
     return f"""<footer class="site-foot">
   <div class="wrap">
-    <p><b>데이터 출처: GenRank.com</b> API v2 한국어 지수 · 측정 주 <span class="mono">{esc(week)}</span> · 방법론 <span class="mono">v{esc(mv)}</span> · 이 페이지는 <span class="mono">{esc(today)}</span> 스냅샷 기준입니다.</p>
+    <p><b>데이터 출처: GenRank.com</b> API v2 한국어 지수 · 측정 주 <span class="mono">{esc(week)}</span> · 방법론 <span class="mono">v{esc(mv)}</span> · 이 페이지는 <span class="mono">{esc(today)}</span> 스냅샷 기준입니다 · 날씨: Open-Meteo</p>
     <p><a href="{home_href}">소개글 가위질 메인으로</a> · <a href="{home_href}#evidence">가위질 기준 · 데이터 근거</a> · <a href="https://www.genrank.com/methodology" target="_blank" rel="noopener">GenRank.com 방법론</a> · <a href="https://www.genrank.com/api/v2/docs.md" target="_blank" rel="noopener">GenRank API 문서</a></p>
   </div>
 </footer>
@@ -245,7 +250,7 @@ def verdict_for_term(t: dict, key: str, n_cat: int, sat: float) -> tuple[str, st
     return ("v-plain", f"그대로 — 질문 {k_cat}개({pct:.1f}%)")
 
 
-def build_category_page(cat: dict, an: dict, sd: dict, all_keys: list[str], today: str) -> str:
+def build_category_page(cat: dict, an: dict, sd: dict, all_keys: list[str], today: str, rec: dict | None = None) -> str:
     key = cat["key"]
     short = sd["cats"][key]["short"]
     name = cat["name_ko"]
@@ -263,15 +268,15 @@ def build_category_page(cat: dict, an: dict, sd: dict, all_keys: list[str], toda
     bs_score = float(bs.get("score", 0)); bs_rank = bs.get("rank", "—")
     local_n, big_n = an.get("local", 0), an.get("big", 0)
 
-    title = f"{short} 소개글 가위질 — AI가 이미 뺏어 간 뻔한 말 빨간 줄 예시 · GenRank 활성 질문 {n_cat}개 | {SITE_NAME}"
+    title = f"{short} 소개글 가위질 — AI가 이미 뺏어 간 뻔한 말 빨간 줄 기준 · GenRank 활성 질문 {n_cat}개 | {SITE_NAME}"
     desc = (
         f"{name} 소개글에서 AI가 이미 뺏어 간 뻔한 말을 빨간 줄로 지워 보는 업종별 페이지. "
         f"GenRank.com 실제 활성 질문 {n_cat}개와 상위 10곳({local_n}곳 지역·독립 / {big_n}곳 전국·대형)을 기준으로 "
-        f"포화 단어·0회 단어·초록 형광펜 단어를 다 보여 줍니다. 예시 소개글 교정 결과와 질문 원문 링크, 내 소개글 가위질로 바로 이어집니다. "
+        f"포화 단어·0회 단어·초록 형광펜 단어를 다 보여 줍니다. 업종 대표 소개글 교정 결과와 질문 원문 링크, 내 소개글 가위질로 바로 이어집니다. "
         f"(측정 주 {week} · 방법론 v{mv} · 출처: GenRank.com)"
     )
 
-    # ① 예시 교정 결과
+    # ① 대표 교정 결과
     example = cat_sd["example_bio"]
     proof = BI.proof_html(sd, key, example)
     res = SE.analyze(example, key, sd)
@@ -354,6 +359,16 @@ def build_category_page(cat: dict, an: dict, sd: dict, all_keys: list[str], toda
         ],
     }
 
+    today_strip = ""
+    if rec:
+        nxt = rec.get("next") or {}
+        today_strip = (
+            f'<div class="today-strip" id="today-strip">'
+            f'<span class="ts-k">오늘의 조건어 · {esc(rec["date"])} ({esc(rec["weekday"])}) · {esc(str(rec["temp"]))}℃ {esc(rec["weather"])} · Open-Meteo</span>'
+            f'<b>“{esc(rec["condition"])}”</b>'
+            f'<small>{esc(rec["why"])}' + (f' · 내일({esc(nxt.get("date", ""))} {esc(nxt.get("weekday", ""))})은 “{esc(nxt.get("condition", ""))}”' if nxt else '') + '</small></div>'
+        )
+
     return (head_html(title, desc, canonical, ld)
         + f"""<body>
 {masthead_html('../../', '← 메인 가위질')}
@@ -368,6 +383,7 @@ def build_category_page(cat: dict, an: dict, sd: dict, all_keys: list[str], toda
       <a class="btn-cta" href="../../?cat={esc(key)}">이 업종으로 내 소개글 가위질하기 →</a>
       <a class="btn-line" href="{esc(url)}" target="_blank" rel="noopener">GenRank.com ‘{esc(name)}’ 업종 페이지 ↗</a>
     </div>
+    {today_strip}
     <div class="kpis">
       <div class="kpi"><span class="kpi-num">{n_cat}<span class="kpi-den">개</span></span><span class="kpi-label">GenRank 활성 질문</span></div>
       <div class="kpi"><span class="kpi-num">{local_n}<span class="kpi-den">/ 10</span></span><span class="kpi-label">상위 10곳 중 지역·독립</span></div>
@@ -375,10 +391,10 @@ def build_category_page(cat: dict, an: dict, sd: dict, all_keys: list[str], toda
       <div class="kpi"><span class="kpi-num">{len(cat_sd.get('keep', []))}<span class="kpi-den">개</span></span><span class="kpi-label">초록 형광펜(보존) 단어</span></div>
     </div>
 
-    <h2>① 예시 소개글을 그대로 가위질한 결과</h2>
-    <p class="sec-desc">이 업종에서 흔히 쓰는 소개글 예시입니다. 빨간 줄 친 단어는 모두 GenRank.com 실측 근거(질문 0개 · 포화 · 프랜차이즈 질문만)로 자른 것이고, 초록 형광펜은 실제 질문에 나오는 구체 단어입니다.</p>
+    <h2>① 업종 대표 소개글을 그대로 가위질한 결과</h2>
+    <p class="sec-desc">이 업종에서 흔히 쓰는 소개글 문장입니다. 빨간 줄 친 단어는 모두 GenRank.com 실측 근거(질문 0개 · 포화 · 프랜차이즈 질문만)로 자른 것이고, 초록 형광펜은 실제 질문에 나오는 구체 단어입니다.</p>
     <div class="proof">{proof}</div>
-    <p class="note">살아남은 한 줄 예시: <b>{esc(promise)}</b> — 동네와 시간·조건은 사장님이 고쳐 쓰는 자리입니다. <a href="../../?cat={esc(key)}">메인에서 내 문장으로 직접 가위질하기 →</a></p>
+    <p class="note">살아남은 한 줄: <b>{esc(promise)}</b> — 동네와 시간·조건은 사장님이 고쳐 쓰는 자리입니다. <a href="../../?cat={esc(key)}">메인에서 내 문장으로 직접 가위질하기 →</a></p>
 
     <h2>② 이 업종 빨간펜 사전 {len(sd['cut_terms'])}개 — 판정은 업종마다 다릅니다</h2>
     <p class="sec-desc">같은 ‘전문’도 동물병원 질문에는 나오고({len(active) and ''}질문에 있으면 그대로), 이 업종 질문에 0개면 빨간 줄입니다. 판정 규칙: 이 업종 질문 <b>0개</b> → 빨간 줄 / 질문의 <b>35% 이상</b> → 포화 단어로 빨간 줄 / <b>1~34%</b> → 그대로.</p>
@@ -553,6 +569,9 @@ def main() -> None:
     cats = snap["categories"]
     all_keys = [c["key"] for c in cats]
     today = kst_today()
+    regions = DC.load_regions()
+    cal = DC.load_calendar()
+    wsnap = DC.load_weather()
 
     written = []
     q_pages = 0
@@ -563,7 +582,8 @@ def main() -> None:
             raise SystemExit(f"missing slot_analysis for {key}")
         out_dir = os.path.join(ROOT, "c", key)
         os.makedirs(out_dir, exist_ok=True)
-        page = build_category_page(cat, an, sd, all_keys, today)
+        rec = DC.pick(key, sd["cats"][key].get("dong") or sd["meta"].get("default_dong"), None, None, "snapshot", regions, cal, wsnap)
+        page = build_category_page(cat, an, sd, all_keys, today, rec)
         with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
             f.write(page)
         written.append((key, len(page.encode("utf-8"))))

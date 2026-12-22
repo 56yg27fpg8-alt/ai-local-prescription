@@ -13,7 +13,7 @@ const API_BASE = (window.GENRANK_CONFIG && window.GENRANK_CONFIG.apiBase) || '';
 
 const state = {
   cat: DEFAULT_CAT, text: '', dong: DEFAULT_DONG, cond: '', core: '', promise: '',
-  coreEdited: false, condEdited: false, textEdited: false, tab: 'receipt', demo: null
+  coreEdited: false, condEdited: false, textEdited: false, tab: 'receipt', demo: null, demoBackup: null
 };
 
 /* ---------- util ---------- */
@@ -297,9 +297,15 @@ function renderPresets() {
   const box = $('sc-presets'); if (!box) return;
   const cat = SD.cats[state.cat];
   const cur = $('inp-cond').value.trim();
-  box.innerHTML = '<span class="lbl">조건 예시</span>' + (cat.presets || []).map((p) =>
+  const todayCond = (TODAY.rec && TODAY.rec.condition) ? TODAY.rec.condition : '';
+  let html = '<span class="lbl">조건 예시</span>';
+  if (todayCond) {
+    html += `<button class="preset-chip today-chip" type="button" data-cond="${esc(todayCond)}" aria-pressed="${todayCond === cur ? 'true' : 'false'}">★ 오늘의 조건어 · ${esc(todayCond)}</button>`;
+  }
+  html += (cat.presets || []).filter((p) => p !== todayCond).map((p) =>
     `<button class="preset-chip" type="button" data-cond="${esc(p)}" aria-pressed="${p === cur ? 'true' : 'false'}">${esc(p)}</button>`
   ).join('');
+  box.innerHTML = html;
 }
 
 /* ---------- 1줄 약속 ---------- */
@@ -377,7 +383,7 @@ function selectCat(key) {
   }
   state.coreEdited = false;
   renderChips();
-  renderPresets();
+  applyToday(true);
   refresh();
 }
 
@@ -406,7 +412,12 @@ function shareText() {
   const head = `✂ 소개글 가위질 결과 — 가위질 ${res.cutPct}% (뻔한 말 ${res.cutCount}개 제거 · 남은 알맹이 ${res.surviveLines.length}줄)`;
   const line = state.promise || promiseLine();
   const url = 'https://56yg27fpg8-alt.github.io/ai-local-prescription/';
-  return [head, line, `내 소개글에서 AI가 이미 뺏어 간 뻔한 말만 빨간 줄로 지워 드립니다 → ${url}`, '출처: GenRank.com (측정 주 ' + META.week_start + ' · 방법론 v' + META.methodology_version + ')'].join('\n');
+  const rec = todayRec();
+  const out = [head, line];
+  if (rec) out.push(`오늘의 조건어: ${rec.condition} (${rec.date} ${rec.weekday} · ${rec.temp === null ? '' : Number(rec.temp).toFixed(1) + '℃ ' + rec.weather} · Open-Meteo)`);
+  out.push(`내 소개글에서 AI가 이미 뺏어 간 뻔한 말만 빨간 줄로 지워 드립니다 → ${url}`);
+  out.push('출처: GenRank.com (측정 주 ' + META.week_start + ' · 방법론 v' + META.methodology_version + ')');
+  return out.join('\n');
 }
 
 /* =====================================================================
@@ -503,12 +514,22 @@ function drawReceipt(ctx, W, H) {
   yy += 44;
   ctx.fillStyle = INK; ctx.font = `600 23px ${SANS}`;
   ctx.fillText(`GenRank 활성 질문 128개 · 상위 10곳 150슬롯 실측`, cx, yy);
-  yy += 34;
+  yy += 32;
   ctx.fillStyle = MUTED; ctx.font = `600 21px ${MONO}`;
   ctx.fillText(`측정 주 ${META.week_start} · 방법론 v${META.methodology_version}`, cx, yy);
-  yy += 26;
+  yy += 28;
+  // v6 — 오늘 날짜 · 실시간 기온/날씨 · 오늘의 조건어 (Open-Meteo)
+  const recT = todayRec();
+  if (recT) {
+    ctx.fillStyle = FOREST2; ctx.font = `700 22px ${SANS}`;
+    const tline = `오늘 ${recT.date.slice(5).replace('-', '.')} (${recT.weekday}) ${recT.temp === null ? '' : Number(recT.temp).toFixed(1) + '℃ ' + recT.weather + ' · '}${recT.condition}`;
+    const tls = wrapLines(ctx, tline, w - 150);
+    tls.slice(0, 2).forEach((ln, i) => ctx.fillText(ln, cx, yy + i * 30));
+    yy += Math.min(tls.length, 2) * 30 + 2;
+  }
+  yy += 8;
   dashHLine(ctx, x + 64, x + w - 64, yy, '#B9B2A2');
-  yy += 46;
+  yy += 42;
 
   // 뻔한 말 제거 내역 (영수증 품목처럼)
   const cuts = res.pieces.filter((p) => p.kind === 'cut');
@@ -562,7 +583,7 @@ function drawReceipt(ctx, W, H) {
   yy += 96;
 
   ctx.fillStyle = FOREST; ctx.font = `800 24px ${SANS}`;
-  ctx.fillText('출처: GenRank.com', cx, yy);
+  ctx.fillText('출처: GenRank.com · 날씨: Open-Meteo', cx, yy);
   ctx.fillStyle = MUTED; ctx.font = `500 19px ${SANS}`;
   ctx.fillText('이 문장은 GenRank.com 실제 질문 128개와 대조해 살아남은 한 줄입니다', cx, yy + 30);
 }
@@ -607,14 +628,21 @@ function drawCard(ctx, W, H) {
   const cutLabels = res.pieces.filter((p) => p.kind === 'cut').map((p) => p.label);
   if (cutLabels.length) {
     ctx.fillStyle = PEN; ctx.font = `700 21px ${MONO}`;
-    ctx.fillText(`빼낸 뻔한 말 ${res.cutCount}개`, lx, 610);
+    ctx.fillText(`빼낸 뻔한 말 ${res.cutCount}개`, lx, 596);
     ctx.fillStyle = MUTED; ctx.font = `600 22px ${SANS}`;
     const cl2 = wrapLines(ctx, cutLabels.slice(0, 9).join(' · ') + (cutLabels.length > 9 ? ' …' : ''), 820);
-    let ly = 646;
-    cl2.slice(0, 2).forEach((ln) => { ctx.fillText(ln, lx, ly); ly += 32; });
+    let ly = 632;
+    cl2.slice(0, 2).forEach((ln) => { ctx.fillText(ln, lx, ly); ly += 30; });
+  }
+  // v6 — 오늘 날짜 · 실시간 기온/날씨 · 오늘의 조건어 (Open-Meteo)
+  const recC = todayRec();
+  if (recC) {
+    ctx.fillStyle = FOREST2; ctx.font = `700 21px ${SANS}`;
+    const cline = `오늘 ${recC.date.slice(5).replace('-', '.')} (${recC.weekday}) ${recC.temp === null ? '' : Number(recC.temp).toFixed(1) + '℃ ' + recC.weather + ' · '}${recC.condition}`;
+    ctx.fillText(wrapLines(ctx, cline, 800)[0] || '', lx, H - 114);
   }
   ctx.fillStyle = MUTED; ctx.font = `600 21px ${MONO}`;
-  ctx.fillText(`가위질 ${res.cutPct}% · 뻔한 말 ${res.cutCount}개 제거 · GenRank 활성 질문 128개 실측 · 측정 주 ${META.week_start}`, lx, H - 96);
+  ctx.fillText(`가위질 ${res.cutPct}% · 뻔한 말 ${res.cutCount}개 제거 · GenRank 활성 질문 128개 실측 · 측정 주 ${META.week_start}`, lx, H - 86);
 
   // right: QR 자리
   const qx = W - 356, qy = 168, qs = 232;
@@ -631,11 +659,13 @@ function drawCard(ctx, W, H) {
   ctx.fillText('네이버 플레이스 · 인스타 링크', qx + qs / 2, qy + qs + 40);
   ctx.fillText('넣는 자리 (10mm)', qx + qs / 2, qy + qs + 68);
 
-  // bottom right: 출처 + 가위
-  ctx.fillStyle = FOREST; ctx.font = `800 22px ${SANS}`;
-  ctx.fillText(`출처: GenRank.com`, qx + qs / 2, H - 136);
+  // bottom right: 출처 + 날씨 + 가위
+  ctx.fillStyle = FOREST; ctx.font = `800 21px ${SANS}`;
+  ctx.fillText('출처: GenRank.com', qx + qs / 2, H - 152);
+  ctx.fillStyle = FOREST2; ctx.font = `700 19px ${SANS}`;
+  ctx.fillText('날씨: Open-Meteo', qx + qs / 2, H - 126);
   ctx.fillStyle = MUTED; ctx.font = `600 18px ${SANS}`;
-  ctx.fillText(`방법론 v${META.methodology_version}`, qx + qs / 2, H - 108);
+  ctx.fillText(`방법론 v${META.methodology_version}`, qx + qs / 2, H - 100);
   drawScissors(ctx, W - 112, 108, 22, PEN);
 }
 
@@ -746,31 +776,80 @@ function setStatusNote(txt) { const el = $('status-note'); if (el) el.textConten
 function hideInteractiveForState(hide) {
   ['sc-proof', 'sc-promise', 'sc-png'].forEach((id) => { const el = $(id); if (el) el.hidden = hide; });
 }
-function showDemoState(kind) {
+function setDemoToggles(kind) {
+  document.querySelectorAll('.ds-toggle').forEach((b) => {
+    b.setAttribute('aria-pressed', b.dataset.demo === kind ? 'true' : 'false');
+  });
+}
+function scrollToEl(el, block) {
+  if (!el) return;
+  try { el.scrollIntoView({ behavior: 'smooth', block: block || 'center' }); } catch (e) { try { el.scrollIntoView(); } catch (e2) {} }
+}
+function bindClick(id, fn) { const el = $(id); if (el) el.addEventListener('click', fn); }
+
+function showDemoState(kind, opts) {
+  opts = opts || {};
   const box = $('demo-state'); if (!box) return;
-  state.demo = kind;
+  box.hidden = true; box.className = 'demo-state'; box.innerHTML = '';
+  hideWarning(); hideInteractiveForState(false);
   if (kind === 'loading') {
+    state.demo = 'loading';
     box.className = 'demo-state loading'; box.hidden = false;
     box.innerHTML = `<div class="spinner" aria-hidden="true"></div>
       <span class="ds-title">실시간 API 응답을 기다리는 중입니다 (평균 1~2초)...</span>
-      <span class="ds-sub">GenRank.com API v2에서 이번 주 질문과 상위 10곳을 불러오고 있어요. 잠시만 기다려 주세요.</span>`;
+      <span class="ds-sub">GenRank.com API v2에서 이번 주 질문과 상위 10곳을 불러오고, Open-Meteo에서 오늘 날씨를 확인하고 있어요. 잠시만 기다려 주세요.</span>
+      <span class="ds-actions"><button type="button" class="ds-btn" id="ds-close">정상 화면으로</button></span>`;
     hideInteractiveForState(true);
+    bindClick('ds-close', closeDemoState);
+    setStatusNote('상태 화면: 로딩 — 실시간 API 응답 대기 중 (스피너)');
+    if (opts.fromToggle) scrollToEl(box);
   } else if (kind === 'error') {
-    box.hidden = true; box.innerHTML = '';
-    hideInteractiveForState(false);
-    showWarning(`<b>실시간 서버 연결 실패 — 최근 검증 스냅샷(${esc(META.week_start)}, 방법론 v${esc(META.methodology_version)})으로 자동 전환했습니다.</b> 화면의 빨간펜 결과와 1줄 약속 문장은 그대로 사용할 수 있습니다.`);
-    setStatusNote('실시간 연결 실패 → 최근 검증 스냅샷 자동 전환');
+    state.demo = 'error';
+    const w = TODAY.weather; const rn = regionName(TODAY.regionKey);
+    const wt = (w && typeof w.temperature_2m === 'number') ? `${rn} ${Number(w.temperature_2m).toFixed(1)}℃ ${weatherLabel(w.weather_code)}` : `${rn}`;
+    showWarning(`<b>실시간 서버 연결 실패 — 최근 검증 스냅샷(${esc(META.week_start)}, 방법론 v${esc(META.methodology_version)})으로 자동 전환했습니다.</b> 화면의 빨간펜 결과와 1줄 약속 문장은 그대로 사용할 수 있습니다.<span class="lw-sub">날씨도 저장된 Open-Meteo 스냅샷(${esc(wt)})으로 표시합니다.</span> <button type="button" class="lw-btn" id="lw-restore">정상 화면으로</button>`);
+    bindClick('lw-restore', closeDemoState);
+    setStatusNote('실시간 연결 실패 → 최근 검증 스냅샷 자동 전환 · 날씨 스냅샷 폴백 표시');
+    if (opts.fromToggle) scrollToEl($('live-warning'), 'start');
   } else if (kind === 'empty') {
+    if (!state.demoBackup) state.demoBackup = { text: $('bio-input').value, cat: state.cat };
+    state.demo = 'empty';
     box.className = 'demo-state empty'; box.hidden = false;
-    box.innerHTML = `<span class="ds-title">가위질할 문장이 비어 있어요 — 소개글을 붙여 넣거나 예시로 다시 채워 보세요.</span>
-      <span class="ds-sub">소개글이 비어 있으면 빨간 줄을 그을 문장이 없습니다. '예시 소개글로 다시 채우기'를 누르면 기본값(미술학원 · 전주 경원동)으로 돌아가 바로 다시 잘립니다.</span>
-      <button type="button" class="ds-btn" id="ds-reset">예시 소개글로 다시 채우기</button>`;
+    box.innerHTML = `<span class="ds-title">가위질할 문장이 비어 있어요 — 소개글을 붙여 넣거나 초기 문장으로 다시 채워 보세요.</span>
+      <span class="ds-sub">소개글이 비어 있으면 빨간 줄을 그을 문장이 없습니다. '초기 문장으로'를 누르면 기본 문장(미술학원 · 전주 경원동)으로 돌아가 바로 다시 잘립니다.</span>
+      <span class="ds-actions"><button type="button" class="ds-btn" id="ds-reset">초기 문장으로</button><button type="button" class="ds-btn ds-btn-ghost" id="ds-close">정상 화면으로</button></span>`;
     $('bio-input').value = ''; state.text = '';
     hideInteractiveForState(true);
-    const rb = $('ds-reset'); if (rb) rb.addEventListener('click', resetDemoState);
+    bindClick('ds-reset', resetDemoState);
+    bindClick('ds-close', closeDemoState);
+    setStatusNote('상태 화면: 빈 결과 — 가위질할 문장이 비어 있어요 (초기 문장 안내)');
+    if (opts.fromToggle) scrollToEl(box);
   }
+  setDemoToggles(kind);
+}
+function closeDemoState() {
+  const backup = state.demoBackup;
+  const wasEmpty = state.demo === 'empty';
+  const box = $('demo-state');
+  if (box) { box.hidden = true; box.innerHTML = ''; box.className = 'demo-state'; }
+  hideWarning(); hideInteractiveForState(false);
+  try {
+    const u = new URL(location.href);
+    u.searchParams.delete('demoState');
+    history.replaceState(null, '', u.pathname + u.search + u.hash);
+  } catch (e) {}
+  state.demo = null;
+  if (wasEmpty && backup) {
+    $('bio-input').value = backup.text || ''; state.text = backup.text || '';
+    if (backup.cat && SD.cats[backup.cat]) state.cat = backup.cat;
+    renderChips(); applyToday(false); refresh();
+  }
+  state.demoBackup = null;
+  setDemoToggles(null);
+  setStatusNote(`정적 검증 스냅샷 v${META.methodology_version} · data/genrank_snapshot.json 확인됨`);
 }
 function resetDemoState() {
+  state.demoBackup = null;
   const box = $('demo-state');
   if (box) { box.hidden = true; box.innerHTML = ''; box.className = 'demo-state'; }
   try {
@@ -779,15 +858,21 @@ function resetDemoState() {
     history.replaceState(null, '', u.pathname + u.search + u.hash);
   } catch (e) {}
   hideWarning(); hideInteractiveForState(false);
-  state.cat = DEFAULT_CAT; state.demo = null;
+  state.demo = null;
+  state.cat = DEFAULT_CAT;
   const cat = SD.cats[state.cat];
   $('bio-input').value = cat.example_bio; state.text = cat.example_bio;
   $('inp-dong').value = DEFAULT_DONG; state.dong = DEFAULT_DONG;
-  $('inp-cond').value = cat.condition; state.cond = cat.condition;
   state.coreEdited = false; state.condEdited = false; state.textEdited = false;
-  renderChips(); renderPresets(); refresh();
+  renderChips();
+  const res0 = resolveRegion(DEFAULT_DONG);
+  if (res0.key !== TODAY.regionKey) { TODAY.regionKey = res0.key; TODAY.region = res0.region; TODAY.weather = snapshotWeather(res0.key); TODAY.source = 'snapshot'; }
+  applyToday(true);
+  refresh();
+  fetchLiveWeather();
+  setDemoToggles(null);
   setStatusNote(`정적 검증 스냅샷 v${META.methodology_version} · data/genrank_snapshot.json 확인됨`);
-  toast('예시 소개글(미술학원 · 전주 경원동)로 되돌렸어요');
+  toast('초기 문장(미술학원 · 전주 경원동)으로 되돌렸어요');
 }
 
 async function checkSnapshot() {
@@ -807,6 +892,234 @@ async function checkSnapshot() {
   } catch (e) {
     setStatusNote(`정적 검증 스냅샷 v${META.methodology_version} · 스냅샷 파일 확인 실패 — 내장 스냅샷으로 계속 사용`);
   }
+}
+
+/* =====================================================================
+   v6 — 오늘의 조건어: Open-Meteo 실시간 날씨 × 한국 요일·월말·방학·공휴일
+   · REGION_COORDS(동네 좌표) · KR_CALENDAR(공휴일·방학·요일 규칙) · WEATHER_SNAPSHOT(폴백)
+   · 실패·지연 시 콘솔 에러 없이 스냅샷으로 폴백하고 상태 배지로 알립니다.
+   ===================================================================== */
+const TODAY = { weather: null, source: 'snapshot', regionKey: null, region: null, rec: null, parts: null };
+const TODAY_LABELS = { 0: '맑음', 1: '대체로 맑음', 2: '구름 조금', 3: '흐림', 45: '안개', 48: '서리 안개', 51: '약한 이슬비', 53: '이슬비', 55: '짙은 이슬비', 56: '어는 이슬비', 57: '어는 이슬비', 61: '약한 비', 63: '비', 65: '강한 비', 66: '어는 비', 67: '어는 비', 71: '약한 눈', 73: '눈', 75: '강한 눈', 77: '진눈깨비', 80: '약한 소나기', 81: '소나기', 82: '강한 소나기', 85: '눈 소나기', 86: '강한 눈 소나기', 95: '뇌우', 96: '우박 동반 뇌우', 99: '우박 동반 뇌우' };
+const RAIN_CODES = [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99];
+const SNOW_CODES = [71, 73, 75, 77, 85, 86];
+let weatherAbort = null, weatherTimer = null, weatherReqSeq = 0;
+
+function weatherLabel(code) {
+  if (code === null || code === undefined) return '날씨 정보 없음';
+  return TODAY_LABELS[Number(code)] || '날씨 정보 없음';
+}
+function normStr(s) { return String(s || '').replace(/\s+/g, ''); }
+function regionName(key) { const r = ((REGION_COORDS && REGION_COORDS.regions) || {})[key]; return r ? (r.name || key) : (key || '전주'); }
+function resolveRegion(dong) {
+  const regions = (REGION_COORDS && REGION_COORDS.regions) || {};
+  const defKey = (REGION_COORDS && REGION_COORDS.meta && REGION_COORDS.meta.default) || '전주';
+  const text = normStr(dong);
+  let best = null;
+  if (text) {
+    Object.keys(regions).forEach((key) => {
+      (regions[key].aliases || []).forEach((a) => {
+        const al = normStr(a);
+        if (al && text.indexOf(al) >= 0 && (!best || al.length > best.len)) best = { key: key, len: al.length };
+      });
+    });
+  }
+  const key = best ? best.key : defKey;
+  return { key: key, region: regions[key] || regions[defKey] || null };
+}
+function weatherSlot(temp, precip, code) {
+  if (temp === null || temp === undefined) return null;
+  const t = Number(temp), p = Number(precip || 0), c = Number(code);
+  if (SNOW_CODES.indexOf(c) >= 0 || (p > 0 && t <= 1.5)) return 'snow';
+  if (RAIN_CODES.indexOf(c) >= 0 || p >= 1) return 'rain';
+  if (t <= 0) return 'cold';
+  if (t >= 28) return 'hot';
+  return null;
+}
+function datePartsFromKst(d) {
+  return { date: ymd(d), y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, day: d.getUTCDate(), dow: d.getUTCDay(), hour: d.getUTCHours(), minute: d.getUTCMinutes() };
+}
+function partsFromKey(key, hour) {
+  const d = new Date(key + 'T00:00:00Z');
+  return { date: key, y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, day: d.getUTCDate(), dow: d.getUTCDay(), hour: (hour === undefined || hour === null) ? 12 : hour, minute: 0 };
+}
+function holidayFor(key) { return (KR_CALENDAR.holidays || []).find((h) => h.date === key) || null; }
+function periodFor(id) { return (KR_CALENDAR.periods || []).find((p) => p.id === id) || null; }
+function inPeriod(key, p) { return !!(p && p.start && p.start <= key && key <= (p.end || '9999-12-31')); }
+function mdOf(key) { return key ? (parseInt(key.slice(5, 7), 10) + '/' + parseInt(key.slice(8, 10), 10)) : ''; }
+function calendarSlot(parts) {
+  const meta = KR_CALENDAR.meta || {};
+  const key = parts.date;
+  if (holidayFor(key)) return 'holiday';
+  const eveDays = meta.weekend_eve_days || [4, 5];
+  if (eveDays.indexOf(parts.dow) >= 0) return 'weekend_eve';
+  if (parts.dow === 1 && parts.hour < (meta.monday_hour_before || 12)) return 'monday';
+  if (parts.dow === 0 || parts.dow === 6) return 'weekend';
+  if (inPeriod(key, periodFor('year_end'))) return 'year_end';
+  const dim = new Date(Date.UTC(parts.y, parts.m, 0)).getUTCDate();
+  if (parts.day > dim - (meta.month_end_days || 5)) return 'month_end';
+  if (inPeriod(key, periodFor('winter_vacation'))) return 'winter_vacation';
+  if (inPeriod(key, periodFor('summer_vacation'))) return 'summer_vacation';
+  return 'default';
+}
+function pickCondition(catKey, slot, parts) {
+  const by = (KR_CALENDAR.by_cat || {})[catKey] || {};
+  let vals = by[slot]; if (vals === undefined || vals === null) vals = by['default'] || '';
+  if (Array.isArray(vals)) {
+    if (!vals.length) return { cond: '', idx: 0, n: 0 };
+    const idx = (parts.day - 1) % vals.length;
+    return { cond: vals[idx], idx: idx, n: vals.length };
+  }
+  return { cond: String(vals), idx: 0, n: 1 };
+}
+function slotReason(slot, parts) {
+  const key = parts.date;
+  const wd = ((KR_CALENDAR.meta && KR_CALENDAR.meta.weekdays) || ['일', '월', '화', '수', '목', '금', '토'])[parts.dow];
+  if (slot === 'holiday') { const h = holidayFor(key); return '공휴일(' + (h ? h.name : '') + ')'; }
+  if (slot === 'weekend_eve') return wd + '요일 — 주말 전날';
+  if (slot === 'monday') return '월요일 오전';
+  if (slot === 'weekend') return wd + '요일 — 주말';
+  if (slot === 'year_end') { const p = periodFor('year_end') || {}; return '연말(' + mdOf(p.start) + '~' + mdOf(p.end) + ')'; }
+  if (slot === 'month_end') return '월말';
+  if (slot === 'winter_vacation' || slot === 'summer_vacation') { const p = periodFor(slot) || {}; return (p.label || slot) + '(' + mdOf(p.start) + '~' + mdOf(p.end) + ')'; }
+  if (slot === 'snow' || slot === 'rain' || slot === 'cold' || slot === 'hot') return ((KR_CALENDAR.slots || {})[slot] || {}).label || slot;
+  return '평일';
+}
+function snapshotWeather(regionKey) {
+  const regs = (WEATHER_SNAPSHOT && WEATHER_SNAPSHOT.regions) || {};
+  const def = (REGION_COORDS && REGION_COORDS.meta && REGION_COORDS.meta.default) || '전주';
+  const r = regs[regionKey] || regs[def] || null;
+  return (r && r.current) ? r.current : null;
+}
+function buildRec(catKey, parts, weather, source, dong) {
+  const temp = (weather && weather.temperature_2m !== undefined && weather.temperature_2m !== null) ? Number(weather.temperature_2m) : null;
+  const precip = (weather && weather.precipitation !== undefined && weather.precipitation !== null) ? Number(weather.precipitation) : 0;
+  const code = (weather && weather.weather_code !== undefined && weather.weather_code !== null) ? Number(weather.weather_code) : null;
+  const wlabel = weatherLabel(code);
+  const wslot = weatherSlot(temp, precip, code);
+  const slot = wslot || calendarSlot(parts);
+  const pc = pickCondition(catKey, slot, parts);
+  const wd = ((KR_CALENDAR.meta && KR_CALENDAR.meta.weekdays) || ['일', '월', '화', '수', '목', '금', '토'])[parts.dow];
+  const tempTxt = temp === null ? '—' : Number(temp).toFixed(1) + '℃';
+  const precipTxt = precip ? (' · 강수 ' + precip.toFixed(1) + 'mm') : '';
+  const captured = (weather && weather.time) || '';
+  const hm = String(parts.hour).padStart(2, '0') + ':' + String(parts.minute).padStart(2, '0');
+  const srcLabel = source === 'live' ? 'Open-Meteo 실시간' : ('Open-Meteo 스냅샷 ' + (captured ? captured.slice(5, 10).replace('-', '/') + ' ' + captured.slice(11, 16) : ''));
+  const reason = slotReason(slot, parts);
+  return {
+    date: parts.date, weekday: wd, time: hm, temp: temp, precip: precip, code: code, weather: wlabel,
+    slot: slot, slot_label: ((KR_CALENDAR.slots || {})[slot] || {}).label || slot,
+    reason: reason, condition: pc.cond, variants: pc.n, variant: pc.idx + 1,
+    source: source, source_label: srcLabel, captured: captured,
+    ctx: dong + ' · ' + parts.date + ' (' + wd + ') · ' + tempTxt + ' · ' + wlabel + ' · ' + hm + ' KST',
+    why: '왜: ' + wd + '요일 · ' + tempTxt + ' ' + wlabel + precipTxt + ' · ' + reason + ' — ' + srcLabel,
+    badge: source === 'live' ? '날씨: Open-Meteo 실시간' : ('날씨: 스냅샷 폴백' + (captured ? ' (' + captured.slice(11, 16) + ')' : ''))
+  };
+}
+function currentDong() { const el = $('inp-dong'); return (el && el.value.trim()) || state.dong || DEFAULT_DONG; }
+function todayRec() {
+  if (TODAY.rec) return TODAY.rec;
+  try { return buildRec(state.cat, datePartsFromKst(kstNow()), TODAY.weather, TODAY.source, currentDong()); } catch (e) { return null; }
+}
+let visitChecked = false;
+function renderTodayVisit(parts, rec) {
+  const el = $('today-visit'); if (!el) return;
+  let prev = null;
+  try { prev = JSON.parse(lsGet('sc:visit') || 'null'); } catch (e) { prev = null; }
+  if (!visitChecked) {
+    visitChecked = true;
+    if (prev && prev.date && prev.date !== parts.date) {
+      el.hidden = false;
+      el.textContent = '지난 방문(' + prev.date.slice(5).replace('-', '/') + ')의 조건어: “' + prev.cond + '” → 오늘은 “' + rec.condition + '” — 날씨·요일·시즌이 바뀌면 조건어가 새로 골라집니다.';
+    } else if (prev && prev.date === parts.date && prev.ts && (Date.now() - prev.ts) > 3600000) {
+      el.hidden = false;
+      el.textContent = '오늘 다시 오셨네요 — 오늘의 조건어는 “' + rec.condition + '”입니다. 날씨가 바뀌면 조건어도 다시 골라집니다.';
+    } else { el.hidden = true; el.textContent = ''; }
+  }
+  lsSet('sc:visit', JSON.stringify({ date: parts.date, cond: rec.condition, ts: Date.now() }));
+}
+function renderToday() {
+  const parts = datePartsFromKst(kstNow());
+  const dong = currentDong();
+  const rec = buildRec(state.cat, parts, TODAY.weather, TODAY.source, dong);
+  TODAY.rec = rec; TODAY.parts = parts;
+  const ctx = $('today-ctx'), cond = $('today-cond'), why = $('today-why'), badge = $('today-badge'), next = $('today-next');
+  if (ctx) ctx.textContent = '📍 ' + rec.ctx;
+  if (cond) cond.textContent = '“' + rec.condition + '”';
+  if (why) why.textContent = rec.why;
+  if (badge) { badge.textContent = rec.badge; badge.classList.toggle('live', TODAY.source === 'live'); badge.classList.toggle('fallback', TODAY.source !== 'live'); }
+  if (next) {
+    const nk = addDays(parts.date, 1);
+    const np = partsFromKey(nk, 10);
+    const nslot = calendarSlot(np);
+    const npc = pickCondition(state.cat, nslot, np);
+    const nwd = ((KR_CALENDAR.meta && KR_CALENDAR.meta.weekdays) || ['일', '월', '화', '수', '목', '금', '토'])[np.dow];
+    next.textContent = '내일(' + nk + ' ' + nwd + ')은 “' + npc.cond + '” — 날씨·요일이 바뀌면 조건어도 새로 바뀝니다.';
+  }
+  const dot = $('sb-dot'), lt = $('sb-live-text');
+  if (dot) { dot.classList.toggle('live', TODAY.source === 'live'); dot.classList.toggle('fallback', TODAY.source !== 'live'); }
+  if (lt) lt.textContent = (TODAY.source === 'live' ? '날씨 Open-Meteo 실시간 ' : '날씨 스냅샷 폴백 ') + (rec.temp === null ? '—' : Number(rec.temp).toFixed(1) + '℃ ' + rec.weather);
+  renderTodayVisit(parts, rec);
+  return rec;
+}
+function initToday() {
+  const res = resolveRegion(currentDong());
+  TODAY.regionKey = res.key; TODAY.region = res.region;
+  TODAY.weather = snapshotWeather(res.key);
+  TODAY.source = 'snapshot';
+}
+function applyToday(autoCond) {
+  const dong = currentDong();
+  const res = resolveRegion(dong);
+  if (res.key !== TODAY.regionKey) {
+    TODAY.regionKey = res.key; TODAY.region = res.region;
+    TODAY.weather = snapshotWeather(res.key); TODAY.source = 'snapshot';
+  }
+  if (TODAY.weather === null) TODAY.weather = snapshotWeather(res.key);
+  renderToday();
+  if (autoCond && !state.condEdited) { $('inp-cond').value = TODAY.rec.condition; }
+  renderPresets();
+  updatePromise();
+}
+function fetchLiveWeather() {
+  const res = resolveRegion(currentDong());
+  const region = res.region;
+  if (!region || typeof fetch !== 'function') return;
+  const seq = ++weatherReqSeq;
+  const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + region.lat + '&longitude=' + region.lon + '&current=temperature_2m,precipitation,weather_code&timezone=Asia/Seoul';
+  try { if (weatherAbort) weatherAbort.abort(); } catch (e) {}
+  weatherAbort = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  clearTimeout(weatherTimer);
+  if (weatherAbort) weatherTimer = setTimeout(() => { try { weatherAbort.abort(); } catch (e) {} }, 3500);
+  const opts = { cache: 'no-store' };
+  if (weatherAbort) opts.signal = weatherAbort.signal;
+  Promise.resolve().then(() => fetch(url, opts)).then((r) => {
+    if (!r || !r.ok) throw new Error('HTTP ' + (r ? r.status : 0));
+    return r.json();
+  }).then((data) => {
+    if (seq !== weatherReqSeq) return;
+    const cur = data && data.current;
+    if (!cur || typeof cur.temperature_2m !== 'number') throw new Error('no current');
+    const nowRes = resolveRegion(currentDong());
+    if (nowRes.key !== res.key) return;
+    TODAY.weather = { time: cur.time || null, temperature_2m: cur.temperature_2m, precipitation: cur.precipitation, weather_code: cur.weather_code, units: data.current_units || null };
+    TODAY.source = 'live';
+    applyToday(true);
+    persistDraft();
+    clearTimeout(weatherTimer);
+  }).catch(() => {
+    if (seq !== weatherReqSeq) return;
+    clearTimeout(weatherTimer);
+    if (TODAY.source !== 'live') {
+      const nowRes = resolveRegion(currentDong());
+      TODAY.regionKey = nowRes.key; TODAY.region = nowRes.region;
+      TODAY.weather = snapshotWeather(nowRes.key);
+      TODAY.source = 'snapshot';
+      renderToday();
+      if (!state.condEdited) { $('inp-cond').value = TODAY.rec.condition; }
+      updatePromise();
+    }
+  });
 }
 
 /* =====================================================================
@@ -839,10 +1152,12 @@ function boot() {
   const fl = $('foot-cat-links');
   if (fl) fl.innerHTML = CAT_KEYS.map((k) => `<a href="c/${esc(k)}/" style="margin-right:10px;white-space:nowrap">${esc(SHORT[k])}</a>`).join('');
 
+  initToday();
   renderChips();
-  renderPresets();
+  applyToday(true);
   renderMission();
   refresh({ skipDraft: true });
+  fetchLiveWeather();
 
   // 이벤트: 업종 칩
   $('cat-chips').addEventListener('click', (e) => {
@@ -872,6 +1187,38 @@ function boot() {
     state.condEdited = false;
     updatePromise(); persistDraft();
   });
+  // v6 — 오늘의 조건어 적용 · 동네 변경 시 좌표 재조회 · 하단 상태 화면 토글 3종
+  const applyCondBtn = $('btn-apply-cond');
+  if (applyCondBtn) applyCondBtn.addEventListener('click', () => {
+    if (!TODAY.rec) return;
+    $('inp-cond').value = TODAY.rec.condition;
+    state.condEdited = false;
+    updatePromise(); persistDraft();
+    toast('오늘의 조건어를 약속 한 줄에 넣었어요 — ' + TODAY.rec.condition);
+  });
+  let dongTimer = null;
+  const dongEl = $('inp-dong');
+  if (dongEl) dongEl.addEventListener('input', () => {
+    clearTimeout(dongTimer);
+    dongTimer = setTimeout(() => {
+      const res = resolveRegion(currentDong());
+      if (res.key !== TODAY.regionKey) {
+        TODAY.regionKey = res.key; TODAY.region = res.region;
+        TODAY.weather = snapshotWeather(res.key); TODAY.source = 'snapshot';
+        applyToday(true); persistDraft();
+        fetchLiveWeather();
+      } else {
+        renderToday();
+      }
+    }, 450);
+  });
+  document.querySelectorAll('.ds-toggle').forEach((b) => {
+    b.addEventListener('click', () => {
+      const kind = b.dataset.demo;
+      if (state.demo === kind) { closeDemoState(); return; }
+      showDemoState(kind, { fromToggle: true });
+    });
+  });
   // 복사 · 공유 · 되돌리기
   $('btn-copy').addEventListener('click', async () => {
     const line = state.promise || promiseLine();
@@ -889,10 +1236,15 @@ function boot() {
     const c = SD.cats[state.cat];
     $('bio-input').value = c.example_bio; state.text = c.example_bio;
     $('inp-dong').value = DEFAULT_DONG; state.dong = DEFAULT_DONG;
-    $('inp-cond').value = c.condition; state.cond = c.condition;
     state.coreEdited = false; state.condEdited = false; state.textEdited = false;
-    renderPresets(); refresh();
-    toast('예시 소개글로 되돌렸어요');
+    const res0 = resolveRegion(DEFAULT_DONG);
+    if (res0.key !== TODAY.regionKey) {
+      TODAY.regionKey = res0.key; TODAY.region = res0.region;
+      TODAY.weather = snapshotWeather(res0.key); TODAY.source = 'snapshot';
+      fetchLiveWeather();
+    }
+    applyToday(true); refresh();
+    toast('초기 문장으로 되돌렸어요');
   });
   // PNG 탭
   document.querySelectorAll('.sc-tab').forEach((tab) => {
@@ -923,6 +1275,7 @@ function boot() {
   const demo = getDemoState();
   if (demo) showDemoState(demo);
   else checkSnapshot();
+  setDemoToggles(demo || null);
 }
 
 document.addEventListener('DOMContentLoaded', boot);

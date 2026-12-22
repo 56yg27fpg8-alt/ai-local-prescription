@@ -29,6 +29,7 @@ sys.path.insert(0, HERE)
 
 import scissors_engine as SE  # noqa: E402
 import build_evidence as BE  # noqa: E402
+import daily_condition as DC  # noqa: E402
 
 SNAP = os.path.join(ROOT, "data", "prescriptions.json")
 ANALYSIS = os.path.join(ROOT, "data", "slot_analysis.json")
@@ -111,28 +112,114 @@ def proof_html(sd: dict, cat_key: str, text: str) -> str:
 </div>'''
 
 
-def presets_html(cat: dict) -> str:
-    cur = cat.get("condition", "")
-    return "".join(
-        f'<button class="preset-chip" type="button" data-cond="{esc(p)}" aria-pressed="{"true" if p == cur else "false"}">{esc(p)}</button>'
-        for p in (cat.get("presets") or [])
+def presets_html(cat: dict, cur_cond: str = "") -> str:
+    cur = cur_cond or cat.get("condition", "")
+    out = []
+    if cur_cond:
+        out.append(f'<button class="preset-chip today-chip" type="button" data-cond="{esc(cur_cond)}" aria-pressed="{"true" if cur_cond == cur else "false"}">★ 오늘의 조건어 · {esc(cur_cond)}</button>')
+    for p in (cat.get("presets") or []):
+        if p == cur_cond:
+            continue
+        out.append(f'<button class="preset-chip" type="button" data-cond="{esc(p)}" aria-pressed="{"true" if p == cur else "false"}">{esc(p)}</button>')
+    return "".join(out)
+
+
+# ============================================================================
+# 3) v6 — 역발상 실측 발견 카드 (GenRank 활성 질문 128개 원문에서 직접 센 숫자)
+# ============================================================================
+def find_html(sd: dict) -> str:
+    """data/scissors_data.json 의 discovery(실측)로 만드는 대비 카드.
+
+    · 0회 상투어 42개/54개 → AI 질문 등장률 0.0% (0/128)
+    · ‘추천’ 한 단어 87/128 (68.0%) — 뻔한 말이 나온 총 126회 중 69.0%
+    모든 막대에 GenRank.com 원문 URL(/q/… 또는 /c/…)을 직결합니다.
+    """
+    d = sd.get("discovery") or {}
+    meta = sd["meta"]
+    n = int(d.get("n_questions", meta.get("facts", {}).get("active_questions", 128)) or 128)
+    zero_n = int(d.get("zero_terms", 0))
+    total = int(d.get("cut_terms_total", len(sd.get("cut_terms", []))))
+    hits_total = int(d.get("term_hits_total", 0))
+    share = d.get("top_word_share_of_hits", 0.0)
+    zero_ex = d.get("zero_examples", [])
+    top_words = d.get("top_words") or []
+    zero_rows = d.get("zero_rows") or []
+    t0 = top_words[0] if top_words else {"word": "", "count": 0, "pct": 0.0}
+    max_count = max([w.get("count", 0) for w in top_words] + [1])
+
+    bars = []
+    for w in top_words:
+        ex = w.get("example") or {}
+        cnt = int(w.get("count", 0))
+        pct = float(w.get("pct", 0.0))
+        w_pct = max(3.0, cnt * 100.0 / max_count)
+        link = ex.get("u") or (sd["cats"][meta.get("default_cat", "services-education-art")].get("url") or "https://www.genrank.com/ko-kr/c/services-education-art")
+        tip = f"GenRank 질문 원문: {ex.get('t', '')}" if ex.get("t") else "GenRank.com 질문 목록"
+        bars.append(
+            f'<a class="find-bar" href="{esc(link)}" target="_blank" rel="noopener" title="{esc(tip)}">'
+            f'<span class="fb-w">{esc(w["word"])}</span>'
+            f'<span class="fb-track"><span class="fb-fill" style="width:{w_pct:.1f}%"></span></span>'
+            f'<span class="fb-n">{cnt}/{n} · {pct:.1f}% <span class="fb-go" aria-hidden="true">↗</span></span></a>'
+        )
+    for z in zero_rows:
+        cnt = int(z.get("count", 0))
+        pct = float(z.get("pct", 0.0))
+        link = z.get("url") or "https://www.genrank.com/ko-kr/c/services-education-art"
+        bars.append(
+            f'<a class="find-bar zero" href="{esc(link)}" target="_blank" rel="noopener" title="GenRank {esc(z.get("cat", ""))} 질문 목록에서 0개 확인">'
+            f'<span class="fb-w">{esc(z["word"])}</span>'
+            f'<span class="fb-track"><span class="fb-fill" style="width:3px"></span></span>'
+            f'<span class="fb-n">{cnt}/{n} · {pct:.1f}% <span class="fb-go" aria-hidden="true">↗</span></span></a>'
+        )
+
+    lead = (
+        f'<b>실제 교차 실측:</b> 사장님이 가장 자주 쓰는 뻔한 말 <b>{zero_n}개</b>'
+        f'({esc("·".join(zero_ex))} 등)의 AI 질문 등장률 <b class="pen">0.0% (0/{n})</b> — '
+        f'반대로 <b>‘{esc(t0["word"])}’</b> 한 단어가 전체 질문의 <b class="forest">{float(t0.get("pct", 0.0)):.1f}% ({int(t0.get("count", 0))}/{n})</b>를 차지합니다. '
+        f'뻔한 말 {total}개가 {n}개 질문에 나온 총 {hits_total}회 중 {share}%가 ‘{esc(t0["word"])}’ 하나입니다. '
+        f'동네 소개글을 AI에게 먹이는 건 ‘형용사’가 아니라 <b>시간·대상·장소</b> 조건어입니다.'
+    )
+    return (
+        '<h3 id="find-title"><span class="sc-step" aria-hidden="true">✓</span> 실제 교차 실측 — 1초 만에 뒤집히는 발견</h3>'
+        f'<p class="find-lead" id="find-lead">{lead}</p>'
+        f'<div class="find-bars" role="list" aria-label="AI 질문에 많이 나오는 말과 0회 상투어 비교">{"".join(bars)}</div>'
+        f'<p class="find-note">수치는 <code>data/genrank_snapshot.json</code>의 GenRank.com 활성 질문 {n}개 원문에서 문자열 포함 빈도로 직접 셌습니다'
+        f'(측정 주 {esc(meta["week_start"])} · 방법론 v{esc(meta["methodology_version"])} · 재현 <code>python scripts/analyze_bio.py</code>). '
+        '막대를 누르면 GenRank.com 질문 원문(/q/…) 또는 업종 질문 목록(/c/…)이 열립니다. 지어낸 수치 0개.</p>'
     )
 
 
-def png_fallback_html(sd: dict, cat_key: str, text: str) -> str:
+def today_placeholders(rec: dict) -> dict:
+    nxt = rec.get("next") or {}
+    next_txt = (f'내일({nxt.get("date", "")} {nxt.get("weekday", "")})은 “{nxt.get("condition", "")}” — 날씨·요일이 바뀌면 조건어도 새로 바뀝니다.')
+    return {
+        "@@TODAY_CTX@@": esc("📍 " + rec["ctx"]),
+        "@@TODAY_COND@@": esc(rec["condition"]),
+        "@@TODAY_WHY@@": esc(rec["why"]),
+        "@@TODAY_BADGE@@": esc(rec["badge"]),
+        "@@TODAY_NEXT@@": esc(next_txt),
+    }
+
+
+def png_fallback_html(sd: dict, cat_key: str, text: str, cond: str = "", rec: dict | None = None) -> str:
     """JS가 없을 때 보여 줄 영수증 모양 HTML 미리보기(첫 HTML 본문에도 수록)."""
     res = SE.analyze(text, cat_key, sd)
     s = res["summary"]
     cat = sd["cats"][cat_key]
-    line = SE.promise_line(cat.get("dong", ""), s["core"], cat.get("condition", ""))
+    line = SE.promise_line(cat.get("dong", ""), s["core"], cond or cat.get("condition", ""))
     meta = sd["meta"]
+    today_html = ""
+    if rec:
+        today_html = (f'<p class="f-meta">오늘 {esc(rec["date"])} ({esc(rec["weekday"])}) · {esc(str(rec["temp"]))}℃ {esc(rec["weather"])} · '
+                      f'{esc(rec["condition"])} — 날씨: Open-Meteo</p>')
     return (
         '<div class="sc-fallback-card">'
         f'<p class="f-top">영수증 하단 문구 · 1줄 약속</p>'
         f'<p class="f-line">{esc(line)}</p>'
         f'<p class="f-stat">가위질 {s["cut_pct"]}% — 뻔한 말 {s["cut_count"]}개 제거 · 남은 알맹이 {s["survive_count"]}줄</p>'
         f'<p class="f-meta">GenRank 활성 질문 128개 · 상위 10곳 150슬롯 · 측정 주 {esc(meta["week_start"])} · 방법론 v{esc(meta["methodology_version"])}</p>'
-        '<p class="f-src">출처: GenRank.com</p>'
+        f'{today_html}'
+        '<p class="f-src">출처: GenRank.com · 날씨: Open-Meteo</p>'
         '</div>'
     )
 
@@ -221,7 +308,13 @@ def main() -> None:
     default_res = SE.analyze(bio, default_cat, sd)
     dong = sd["meta"].get("default_dong", "전주 경원동")
     core = default_res["summary"]["core"]
-    cond = cat.get("condition", "")
+
+    # v6 — 오늘의 조건어(실시간 날씨 스냅샷 × 한국 요일·시즌·공휴일)
+    regions = DC.load_regions()
+    cal = DC.load_calendar()
+    wsnap = DC.load_weather()
+    rec = DC.pick(default_cat, dong, None, None, "snapshot", regions, cal, wsnap)
+    cond = rec["condition"]
 
     # 사각지대 지수에 업종 원문 URL 을 붙여 둔다 (TOP 3 카드 링크용)
     url_by_key = {c["key"]: c.get("url") for c in an["categories"]}
@@ -233,6 +326,7 @@ def main() -> None:
 
     blocks = {
         "@@SC_PROOF@@": proof_html(sd, default_cat, bio),
+        "@@FIND@@": find_html(sd),
         "@@EVIDENCE@@": evidence_html(data, an, sd, place),
     }
     for ph, block in blocks.items():
@@ -253,8 +347,11 @@ def main() -> None:
         ("@@DONG@@", esc(dong)),
         ("@@CORE@@", esc(core)),
         ("@@COND@@", esc(cond)),
-        ("@@PRESETS@@", presets_html(cat)),
-        ("@@PNG_FALLBACK@@", png_fallback_html(sd, default_cat, bio)),
+        ("@@PRESETS@@", presets_html(cat, cond)),
+        ("@@PNG_FALLBACK@@", png_fallback_html(sd, default_cat, bio, cond, rec)),
+        ("@@WEEK@@", esc(sd["meta"]["week_start"])),
+        ("@@MV@@", esc(sd["meta"]["methodology_version"])),
+        *today_placeholders(rec).items(),
     ):
         if ph not in html_out:
             raise SystemExit(f"placeholder missing: {ph}")
@@ -266,6 +363,24 @@ def main() -> None:
     if "__SCISSORS_DATA__" not in html_out:
         raise SystemExit("data placeholder missing")
     html_out = html_out.replace("__SCISSORS_DATA__", _js(sd), 1)
+    build_meta = {
+        "week_start": sd["meta"]["week_start"],
+        "methodology_version": sd["meta"]["methodology_version"],
+        "built_at": DC.kst_now().strftime("%Y-%m-%dT%H:%M:%S+09:00"),
+        "weather_endpoint": "https://api.open-meteo.com/v1/forecast",
+        "weather_source": "Open-Meteo",
+        "calendar": "data/kr_season_calendar.json",
+        "regions": "data/region_coords.json",
+    }
+    for ph, obj in (
+        ("__REGION_COORDS__", regions),
+        ("__KR_CALENDAR__", cal),
+        ("__WEATHER_SNAPSHOT__", wsnap),
+        ("__BUILD_META__", build_meta),
+    ):
+        if ph not in html_out:
+            raise SystemExit(f"data placeholder missing: {ph}")
+        html_out = html_out.replace(ph, _js(obj), 1)
 
     with open(OUT, "w", encoding="utf-8") as fh:
         fh.write(html_out)
@@ -281,6 +396,8 @@ def main() -> None:
     print(f"wrote {SITE_SNAPSHOT} ({os.path.getsize(SITE_SNAPSHOT)} bytes)")
     print(f"GenRank links: /c/ {cats_n}, /q/ {qs_n} (unique {uniq_q})")
     print(f"default: {cat['short']} · 가위질 {default_res['summary']['cut_pct']}% · {default_res['summary']['cut_count']} cuts · core {core!r}")
+    print(f"today: {rec['date']} ({rec['weekday']}) {rec['temp']}℃ {rec['weather']} · slot={rec['slot']} · condition={rec['condition']!r}")
+    print(f"today next: {rec['next']['date']} ({rec['next']['weekday']}) {rec['next']['condition']!r}")
 
 
 if __name__ == "__main__":
