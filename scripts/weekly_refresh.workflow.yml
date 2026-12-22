@@ -1,7 +1,8 @@
 name: weekly-refresh
 
-# GenRank.com 주간 측정(매주 일요일 00:00 KST) 직후 새 측정 주를 확인하고,
+# GenRank.com 주간 측정(매주 일요일 00:00 KST) 다음 날 월요일 00:20 KST에 새 측정 주를 확인하고,
 # 새 주가 완료되면 AI 답변 원문과 질문 스냅샷을 다시 받아 화면을 다시 만듭니다.
+# (일요일은 대회 키 하루 한도가 100건으로 줄어 질문 128개를 받을 수 없으므로 월요일 00:20 KST에 돌립니다 — UTC 일요일 15:20)
 #   · 확인: GET /runs?language=ko&weeks=2  (scripts/check_new_week.py)
 #   · 갱신: scripts/export_snapshot.py → scripts/fetch_answers.py → scripts/analyze_answers.py
 #           → scripts/analyze_bio.py → scripts/build_weather.py → scripts/build_index.py
@@ -10,8 +11,7 @@ name: weekly-refresh
 
 on:
   schedule:
-    - cron: '20 15 * * 6'   # 일요일 00:20 KST (토요일 15:20 UTC)
-    - cron: '20 15 * * 0'   # 월요일 00:20 KST 재확인 — 일요일 측정이 늦게 끝난 경우 대비
+    - cron: '20 15 * * 0'   # 월요일 00:20 KST (일요일 15:20 UTC) — 일요일 하루 100건 한도 회피
   workflow_dispatch:
 
 permissions:

@@ -232,7 +232,7 @@ def build_analysis_html(data: dict, an: dict) -> str:
       <li class="principle">
         <span class="principle-no mono">원칙 2 · 프랜차이즈 질문은 피하고, 틈새 5개 업종부터</span>
         <h4>질문 {fr_n}개({fr_pct})가 ‘프랜차이즈·체인·브랜드’를 직접 묻는다 — 지역·독립이 4곳 이상인 {len(top5)}개 업종부터 공략하라.</h4>
-        <p>상위 10곳 150슬롯 중 <b>{cls['big_count']}곳({cls['big_pct']}%)이 전국·대형</b>, 지역·독립은 <b>{cls['local_count']}곳({cls['local_pct']}%)</b>뿐이에요. 그 {cls['local_count']}곳 중 <b>{top5_local}곳({top5_share})</b>이 {esc(top5_names)} 5개 업종에 몰려 있어요. 반대로 스터디카페·미용실·헬스장은 10곳 모두 전국 체인이니 정면 경쟁보다 세부 조건(예: 수험생·24시간·여성 전용)으로 좁혀야 합니다. ‘소개글 가위질’은 ‘프랜차이즈·체인·브랜드’가 든 질문에만 나오는 단어를 프랜차이즈가 쓴 말로 보고 빨간 줄을 긋습니다.</p>
+        <p>상위 10곳 150슬롯 중 <b>{cls['big_count']}곳({cls['big_pct']}%)이 전국·대형</b>, 지역·독립은 <b>{cls['local_count']}곳({cls['local_pct']}%)</b>뿐이에요. 그 {cls['local_count']}곳 중 <b>{top5_local}곳({top5_share})</b>이 {esc(top5_names)} 5개 업종에 몰려 있어요. 반대로 스터디카페·미용실·헬스장은 10곳 모두 전국 체인이니 정면 경쟁보다 세부 조건(예: 수험생·24시간·여성 전용)으로 좁혀야 합니다. ‘소개글 가위질’은 ‘프랜차이즈·체인·브랜드’가 든 질문에만 나오는 단어를 프랜차이즈가 쓴 말로 보고 가위로 잘라 냅니다.</p>
       </li>
       <li class="principle">
         <span class="principle-no mono">원칙 3 · 조건 단서에 숫자로 답하라</span>

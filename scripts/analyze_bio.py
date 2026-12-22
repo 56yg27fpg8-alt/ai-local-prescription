@@ -2,7 +2,7 @@
 """「소개글 가위질」 데이터 빌드 — data/scissors_data.json.
 
 data/genrank_snapshot.json(=data/prescriptions.json, GenRank.com API v2 한국어 스냅샷)의
-활성 질문 128개와 상위 10곳 150슬롯을 읽어, scripts/scissors_lexicon.py의 빨간펜(취소) 사전과
+활성 질문 128개와 상위 10곳 150슬롯을 읽어, scripts/scissors_lexicon.py의 가위질(취소) 사전과
 초록 형광펜(보존) 사전에 '실측 빈도'를 붙입니다. 지어낸 수치는 없습니다.
 
 산출:
@@ -91,7 +91,7 @@ def main() -> None:
             leaders.append((c["key"], l))
     n_leaders = len(leaders)
 
-    # ── 취소(빨간펜) 사전 실측 ──────────────────────────────────────────
+    # ── 취소(가위질) 사전 실측 ──────────────────────────────────────────
     cut_terms = []
     for tid, label, pat in LX.CUT_TERMS:
         rx = re.compile("(?:" + pat + ")" + LX.TAIL)
@@ -236,7 +236,7 @@ def main() -> None:
     out = {
         "meta": {
             "app": "소개글 가위질",
-            "subtitle": "내 가게 소개글에서 AI가 이미 뺏어 간 뻔한 말만 빨간 줄로 지워 드립니다",
+            "subtitle": "내 가게 소개글에서 AI가 이미 뺏어 간 뻔한 말만 가위로 오려 드립니다",
             "source": "GenRank.com",
             "source_url": "https://www.genrank.com",
             "week_start": snap["meta"].get("week_start"),

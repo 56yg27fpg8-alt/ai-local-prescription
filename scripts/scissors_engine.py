@@ -3,9 +3,9 @@
 
 src/part3c_app.js 의 analyze() 와 같은 규칙입니다:
   1) 사전: 보호(업종명) · 초록(keep: 업종 활성 질문에 실제로 나오는 구체 단어) ·
-     빨간펜(cut: 스크립트가 고른 상투어) + 이 업종 상위 10곳 브랜드명
+     가위질(cut: 스크립트가 고른 상투어) + 이 업종 상위 10곳 브랜드명
   2) 가장 긴 일치 우선(같은 위치면 긴 것), 겹치면 앞의 것.
-  3) 빨간펜 판정:  이 업종 활성 질문에 0개 → 자름(0)
+  3) 가위질 판정:  이 업종 활성 질문에 0개 → 자름(0)
                    이 업종 활성 질문의 35% 이상 → 자름(포화)
                    그 사이(1~34%) → AI가 실제로 묻는 말이므로 자르지 않음(그대로 둠)
 """
@@ -32,7 +32,7 @@ def _strip_paren(name: str) -> str:
 
 
 def leaders_for_cut(cat_data: dict) -> list[dict]:
-    """이 업종 상위 10곳 중 소개글에 나오면 빨간 줄로 그을 브랜드명(3글자 이상)."""
+    """이 업종 상위 10곳 중 소개글에 나오면 가위로 잘라 낼 브랜드명(3글자 이상)."""
     out = []
     for l in cat_data.get("leaders", []):
         nm = _strip_paren(l.get("name", ""))
@@ -42,14 +42,14 @@ def leaders_for_cut(cat_data: dict) -> list[dict]:
 
 
 def find_spans(text: str, cat_key: str, sd: dict) -> list[dict]:
-    """ 텍스트를 보호/초록/빨간펜/그대로 조각으로 나눈 목록을 돌려준다."""
+    """ 텍스트를 보호/초록/가위질/그대로 조각으로 나눈 목록을 돌려준다."""
     cat = sd["cats"].get(cat_key) or {}
     n_cat_q = max(1, int(cat.get("questions", 0)))
     sat = float(sd["meta"].get("saturated_pct", 35.0))
 
     cands = []  # dict(start, end, kind, prio, term)
 
-    # 보호(업종명) — 초록/빨간펜보다 우선하되, 초록 keep 단어는 보호보다 '길이 우선'으로 결정
+    # 보호(업종명) — 초록/가위질보다 우선하되, 초록 keep 단어는 보호보다 '길이 우선'으로 결정
     for p in cat.get("protected", []):
         if not p:
             continue
@@ -64,7 +64,7 @@ def find_spans(text: str, cat_key: str, sd: dict) -> list[dict]:
             cands.append({"start": m.start(), "end": m.end(), "kind": "keep", "prio": 0,
                           "label": k["t"], "surface": m.group(0), "term": k})
 
-    # 빨간펜: 상투어 사전 + 이 업종 상위 10곳 브랜드명
+    # 가위질: 상투어 사전 + 이 업종 상위 10곳 브랜드명
     for t in sd.get("cut_terms", []):
         rx = _compile("(?:" + t["pat"] + ")" + TAIL_RE)
         for m in rx.finditer(text):
@@ -75,7 +75,7 @@ def find_spans(text: str, cat_key: str, sd: dict) -> list[dict]:
             cands.append({"start": m.start(), "end": m.end(), "kind": "cut", "prio": 2,
                           "label": b["name"], "surface": m.group(0), "term": None, "brand": b})
 
-    # 겹치면: 시작이 앞선 것 → 같은 시작이면 긴 것 → 초록(0) > 보호(1) > 빨간펜(2)
+    # 겹치면: 시작이 앞선 것 → 같은 시작이면 긴 것 → 초록(0) > 보호(1) > 가위질(2)
     cands.sort(key=lambda c: (c["start"], -(c["end"] - c["start"]), c["prio"]))
     chosen = []
     last_end = 0
@@ -84,7 +84,7 @@ def find_spans(text: str, cat_key: str, sd: dict) -> list[dict]:
             chosen.append(c)
             last_end = c["end"]
 
-    # 빨간펜 판정(실측 규칙)
+    # 가위질 판정(실측 규칙)
     pieces = []
     cursor = 0
     cut_no = 0
@@ -139,7 +139,7 @@ def _link_q(txt: str) -> str:
 
 
 def cut_reason(t: dict, cat_key: str, cat: dict, sd: dict, k_cat: int, pct_cat: float) -> dict:
-    """빨간펜 이유 한 줄 + 근거 링크. 수치는 data/scissors_data.json 의 실측값 그대로."""
+    """가위질 이유 한 줄 + 근거 링크. 수치는 data/scissors_data.json 의 실측값 그대로."""
     short = cat.get("short", "")
     n_cat = cat.get("questions", 0)
     cat_url = cat.get("url") or f"https://www.genrank.com/ko-kr/c/{cat_key}"
@@ -233,7 +233,7 @@ def summarize(pieces: list[dict], text: str) -> dict:
     cut_n = sum(1 for p in pieces if p["kind"] == "cut")
     cut_pct = round(cut_chars * 100.0 / total)
 
-    # 남은 알맹이 줄: 빨간펜을 걷어낸 뒤 줄 단위로
+    # 남은 알맹이 줄: 가위질을 걷어낸 뒤 줄 단위로
     lines = [[]]
     for p in pieces:
         if p["kind"] == "cut":
@@ -274,7 +274,7 @@ def summarize(pieces: list[dict], text: str) -> dict:
 
 
 def manuscript_html(pieces: list[dict]) -> str:
-    """빨간펜 원고: 취소선 + 번호, 초록 형광펜."""
+    """가위질 원고: 취소선 + 번호, 초록 형광펜."""
     out = []
     for p in pieces:
         if p["kind"] == "cut":

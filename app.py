@@ -178,6 +178,12 @@ def index():
     return send_from_directory(BASE_DIR, "index.html")
 
 
+@app.get("/evidence.html")
+def evidence_page():
+    """2차 페이지 — 가위질 기준·데이터 근거 (1차 화면에서 리포트·색인 격리)."""
+    return send_from_directory(BASE_DIR, "evidence.html")
+
+
 @app.get("/api/live-categories")
 def api_live_categories():
     snap = load_snapshot()
@@ -388,8 +394,8 @@ def category_page(key: str):
 <p><a class="cta" href="/?cat={quote(key)}">‘{html_lib.escape(cat['name_ko'])}’ 소개글 가위질하기 →</a></p>
 <p class="lead" style="margin-top:14px">원본 데이터: <a href="{html_lib.escape(cat['url'])}" target="_blank" rel="noopener">GenRank.com ‘{html_lib.escape(cat['name_ko'])}’ 페이지 ↗</a></p>
 """
-    desc = f"GenRank.com 실제 질문 {cat.get('active_questions', len(questions))}개로 보는 {cat['name_ko']} 소개글 가위질. AI가 이미 뺏어 간 뻔한 말에 빨간 줄을 긋고 1줄 약속 문장을 받아 보세요. 출처: GenRank.com"
-    return _shell(f"{cat['name_ko']} 소개글 가위질 — 빨간펜 기준과 활성 질문 | 소개글 가위질", desc, f"/c/{key}", body)
+    desc = f"GenRank.com 실제 질문 {cat.get('active_questions', len(questions))}개로 보는 {cat['name_ko']} 소개글 가위질. AI가 이미 뺏어 간 뻔한 말에 가위로 잘라 내고 1줄 약속 문장을 받아 보세요. 출처: GenRank.com"
+    return _shell(f"{cat['name_ko']} 소개글 가위질 — 가위질 기준과 활성 질문 | 소개글 가위질", desc, f"/c/{key}", body)
 
 
 @app.get("/q/<slug>")
@@ -417,7 +423,7 @@ def question_page(slug: str):
 <h2 style="font-family:'Hahmlet','Nanum Myeongjo',serif;font-size:20px;margin:26px 0 0">같은 업종의 다른 실제 질문</h2>
 <ol>{sib_html}</ol>
 """
-    desc = f"GenRank.com 실제 측정 질문: ‘{q['text']}’ — {cat['name_ko']} 업종 질문. 소개글 가위질에서 이 질문이 빨간펜·초록 형광펜 기준으로 하는 일을 확인해 보세요. 출처: GenRank.com"
+    desc = f"GenRank.com 실제 측정 질문: ‘{q['text']}’ — {cat['name_ko']} 업종 질문. 소개글 가위질에서 이 질문이 가위질·초록 형광펜 기준으로 하는 일을 확인해 보세요. 출처: GenRank.com"
     return _shell(f"{q['text']} — {cat['name_ko']} 소개글 가위질 기준 | 소개글 가위질", desc, f"/q/{slug}", body)
 
 

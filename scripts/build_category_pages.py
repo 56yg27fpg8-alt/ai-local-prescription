@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """「소개글 가위질」 업종별·질문별 독립 정적 페이지 빌드.
 
-  c/{key}/index.html      15개 업종 빨간펜 페이지 (예시 소개글 교정 결과 · 업종별 빨간펜/초록 사전 ·
+  c/{key}/index.html      15개 업종 가위질 페이지 (예시 소개글 교정 결과 · 업종별 가위질/초록 사전 ·
                           활성 질문 전수 · 상위 10곳 · GenRank 원문 링크)
   q/{slug}/index.html     활성 질문 128개 질문별 페이지 (질문 원문 · 이 질문이 가위질에서 하는 일 ·
-                          이 업종 빨간펜 기준 · 같은 업종 질문 링크)
+                          이 업종 가위질 기준 · 같은 업종 질문 링크)
   sitemap.xml             루트 + 업종 15 + 질문 128
 
 데이터: data/genrank_snapshot.json · data/slot_analysis.json · data/scissors_data.json
@@ -95,7 +95,7 @@ h1{font-family:var(--serif);font-weight:800;font-size:24px;line-height:1.32;lett
 .btn-line{border:1.5px solid var(--forest);color:var(--forest);background:var(--paper-2);font-size:14px}
 h2{font-family:var(--serif);font-weight:800;font-size:19px;line-height:1.35;letter-spacing:-.01em;margin-top:24px;padding-top:18px;border-top:1.5px dashed var(--line-2)}
 .sec-desc{font-size:13px;color:var(--muted);line-height:1.55;margin-top:6px}
-/* ---- 빨간펜 교정 결과 (메인 페이지와 같은 모양) ---- */
+/* ---- 가위질 결과 (메인 페이지와 같은 모양) ---- */
 .sc-stats{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:2px 5px;margin-top:8px;padding:6px 12px;border-radius:8px;background:var(--pen);color:#FFF8F3;font-weight:800;font-size:13.5px;line-height:1.35;letter-spacing:-.01em}
 .sc-stats .big{font-family:var(--serif);font-size:19px;font-weight:800}
 .sc-stats .sep{opacity:.55;margin:0 1px}
@@ -193,7 +193,7 @@ def head_html(title: str, desc: str, canonical: str, ld: dict, extra: str = "") 
 <meta property="og:image" content="{esc(OG_IMAGE)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="소개글 가위질 — GenRank.com 실측 질문으로 소개글의 뻔한 말에 빨간 줄 긋고 1줄 약속 문장·영수증·명함 PNG로">
+<meta property="og:image:alt" content="소개글 가위질 — GenRank.com 실측 질문으로 소개글의 뻔한 말에 가위질 해서 1줄 약속 문장·영수증·명함 PNG로">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{esc(title)}">
 <meta name="twitter:description" content="{esc(desc)}">
@@ -217,7 +217,7 @@ def masthead_html(home_href: str, home_label: str) -> str:
     </a>
     <a class="brand-name" href="{home_href}">{esc(SITE_NAME)}</a>
     <a class="brand-home" href="{home_href}">{esc(home_label)}</a>
-    <p class="brand-sub">빼기의 도구 — AI가 실제로 답하지 않는 뻔한 말만 빨간 줄로 지웁니다</p>
+    <p class="brand-sub">빼기의 도구 — AI가 실제로 답하지 않는 뻔한 말만 가위로 오려냅니다</p>
   </div>
 </header>
 """
@@ -227,7 +227,7 @@ def foot_html(week: str, mv: str, today: str, home_href: str) -> str:
     return f"""<footer class="site-foot">
   <div class="wrap">
     <p><b>데이터 출처: GenRank.com</b> API v2 한국어 지수 · 측정 주 <span class="mono">{esc(week)}</span> · 방법론 <span class="mono">v{esc(mv)}</span> · 이 페이지는 <span class="mono">{esc(today)}</span> 스냅샷 기준입니다 · 날씨: Open-Meteo</p>
-    <p><a href="{home_href}">소개글 가위질 메인으로</a> · <a href="{home_href}#evidence">가위질 기준 · 데이터 근거</a> · <a href="https://www.genrank.com/methodology" target="_blank" rel="noopener">GenRank.com 방법론</a> · <a href="https://www.genrank.com/api/v2/docs.md" target="_blank" rel="noopener">GenRank API 문서</a></p>
+    <p><a href="{home_href}">소개글 가위질 메인으로</a> · <a href="{home_href}evidence.html">가위질 기준 · 데이터 근거</a> · <a href="https://www.genrank.com/methodology" target="_blank" rel="noopener">GenRank.com 방법론</a> · <a href="https://www.genrank.com/api/v2/docs.md" target="_blank" rel="noopener">GenRank API 문서</a></p>
   </div>
 </footer>
 """
@@ -242,11 +242,11 @@ def verdict_for_term(t: dict, key: str, n_cat: int, sat: float) -> tuple[str, st
     k_nf = int((t.get("by_cat_nf") or {}).get(key, 0) or 0)
     pct = k_cat * 100.0 / n_cat if n_cat else 0.0
     if k_cat > 0 and pct >= sat:
-        return ("v-cut", f"빨간 줄 — 포화 {pct:.1f}%")
+        return ("v-cut", f"가위질 — 포화 {pct:.1f}%")
     if k_cat == 0:
-        return ("v-cut", "빨간 줄 — 이 업종 질문 0개")
+        return ("v-cut", "가위질 — 이 업종 질문 0개")
     if k_nf == 0:
-        return ("v-cut", "빨간 줄 — 프랜차이즈 질문만")
+        return ("v-cut", "가위질 — 프랜차이즈 질문만")
     return ("v-plain", f"그대로 — 질문 {k_cat}개({pct:.1f}%)")
 
 
@@ -268,9 +268,9 @@ def build_category_page(cat: dict, an: dict, sd: dict, all_keys: list[str], toda
     bs_score = float(bs.get("score", 0)); bs_rank = bs.get("rank", "—")
     local_n, big_n = an.get("local", 0), an.get("big", 0)
 
-    title = f"{short} 소개글 가위질 — AI가 이미 뺏어 간 뻔한 말 빨간 줄 기준 · GenRank 활성 질문 {n_cat}개 | {SITE_NAME}"
+    title = f"{short} 소개글 가위질 — AI가 이미 뺏어 간 뻔한 말 가위질 기준 · GenRank 활성 질문 {n_cat}개 | {SITE_NAME}"
     desc = (
-        f"{name} 소개글에서 AI가 이미 뺏어 간 뻔한 말을 빨간 줄로 지워 보는 업종별 페이지. "
+        f"{name} 소개글에서 AI가 이미 뺏어 간 뻔한 말을 가위로 오려 보는 업종별 페이지. "
         f"GenRank.com 실제 활성 질문 {n_cat}개와 상위 10곳({local_n}곳 지역·독립 / {big_n}곳 전국·대형)을 기준으로 "
         f"포화 단어·0회 단어·초록 형광펜 단어를 다 보여 줍니다. 업종 대표 소개글 교정 결과와 질문 원문 링크, 내 소개글 가위질로 바로 이어집니다. "
         f"(측정 주 {week} · 방법론 v{mv} · 출처: GenRank.com)"
@@ -283,7 +283,7 @@ def build_category_page(cat: dict, an: dict, sd: dict, all_keys: list[str], toda
     s = res["summary"]
     promise = SE.promise_line(cat_sd.get("dong", ""), s["core"], cat_sd.get("condition", ""))
 
-    # ② 빨간펜 사전 표 (이 업종 기준)
+    # ② 가위질 사전 표 (이 업종 기준)
     rows = []
     for t in sd["cut_terms"]:
         cls, txt = verdict_for_term(t, key, n_cat, sat)
@@ -373,11 +373,11 @@ def build_category_page(cat: dict, an: dict, sd: dict, all_keys: list[str], toda
         + f"""<body>
 {masthead_html('../../', '← 메인 가위질')}
 <main class="wrap">
-  <nav class="crumbs" aria-label="위치"><a href="../../">홈</a> <span aria-hidden="true">›</span> <a href="../../#evidence">업종별 페이지</a> <span aria-hidden="true">›</span> <span>{esc(short)}</span></nav>
+  <nav class="crumbs" aria-label="위치"><a href="../../">홈</a> <span aria-hidden="true">›</span> <a href="../../#cat-chips">업종별 페이지</a> <span aria-hidden="true">›</span> <span>{esc(short)}</span></nav>
 
   <article class="sheet">
-    <p class="kicker">업종별 빨간펜 페이지 · {esc(key)}</p>
-    <h1>{esc(short)} 소개글, AI가 이미 뺏어 간 뻔한 말만 빨간 줄로 지우기</h1>
+    <p class="kicker">업종별 가위질 페이지 · {esc(key)}</p>
+    <h1>{esc(short)} 소개글, AI가 이미 뺏어 간 뻔한 말만 가위로 오려내기</h1>
     <p class="lead">GenRank.com 한국어 지수(측정 주 <b class="mono">{esc(week)}</b> · 방법론 <b class="mono">v{esc(mv)}</b>)의 <b>{esc(short)}</b> 활성 질문 {n_cat}개와 상위 10곳({local_n}곳 지역·독립 · {big_n}곳 전국·대형)을 기준으로, 이 업종 소개글에서 지울 말과 살릴 말을 전부 공개합니다. 지어낸 수치 없이 <code>scripts/analyze_bio.py</code>로 그대로 재현됩니다.</p>
     <div class="cta-row">
       <a class="btn-cta" href="../../?cat={esc(key)}">이 업종으로 내 소개글 가위질하기 →</a>
@@ -387,17 +387,16 @@ def build_category_page(cat: dict, an: dict, sd: dict, all_keys: list[str], toda
     <div class="kpis">
       <div class="kpi"><span class="kpi-num">{n_cat}<span class="kpi-den">개</span></span><span class="kpi-label">GenRank 활성 질문</span></div>
       <div class="kpi"><span class="kpi-num">{local_n}<span class="kpi-den">/ 10</span></span><span class="kpi-label">상위 10곳 중 지역·독립</span></div>
-      <div class="kpi"><span class="kpi-num">{bs_score:.1f}<span class="kpi-den">/ 100</span></span><span class="kpi-label">사각지대 지수 · 15개 업종 중 {bs_rank}위</span></div>
       <div class="kpi"><span class="kpi-num">{len(cat_sd.get('keep', []))}<span class="kpi-den">개</span></span><span class="kpi-label">초록 형광펜(보존) 단어</span></div>
     </div>
 
     <h2>① 업종 대표 소개글을 그대로 가위질한 결과</h2>
-    <p class="sec-desc">이 업종에서 흔히 쓰는 소개글 문장입니다. 빨간 줄 친 단어는 모두 GenRank.com 실측 근거(질문 0개 · 포화 · 프랜차이즈 질문만)로 자른 것이고, 초록 형광펜은 실제 질문에 나오는 구체 단어입니다.</p>
+    <p class="sec-desc">이 업종에서 흔히 쓰는 소개글 문장입니다. 가위로 잘라 낸 단어는 모두 GenRank.com 실측 근거(질문 0개 · 포화 · 프랜차이즈 질문만)로 자른 것이고, 초록 형광펜은 실제 질문에 나오는 구체 단어입니다.</p>
     <div class="proof">{proof}</div>
     <p class="note">살아남은 한 줄: <b>{esc(promise)}</b> — 동네와 시간·조건은 사장님이 고쳐 쓰는 자리입니다. <a href="../../?cat={esc(key)}">메인에서 내 문장으로 직접 가위질하기 →</a></p>
 
-    <h2>② 이 업종 빨간펜 사전 {len(sd['cut_terms'])}개 — 판정은 업종마다 다릅니다</h2>
-    <p class="sec-desc">같은 ‘전문’도 동물병원 질문에는 나오고({len(active) and ''}질문에 있으면 그대로), 이 업종 질문에 0개면 빨간 줄입니다. 판정 규칙: 이 업종 질문 <b>0개</b> → 빨간 줄 / 질문의 <b>35% 이상</b> → 포화 단어로 빨간 줄 / <b>1~34%</b> → 그대로.</p>
+    <h2>② 이 업종 가위질 사전 {len(sd['cut_terms'])}개 — 판정은 업종마다 다릅니다</h2>
+    <p class="sec-desc">같은 ‘전문’도 동물병원 질문에는 나오고({len(active) and ''}질문에 있으면 그대로), 이 업종 질문에 0개면 가위질입니다. 판정 규칙: 이 업종 질문 <b>0개</b> → 가위질 / 질문의 <b>35% 이상</b> → 포화 단어로 가위질 / <b>1~34%</b> → 그대로.</p>
     {cut_table}
 
     <h2>③ 초록 형광펜 — 이 업종 GenRank 질문에 실제로 나오는 구체 단어</h2>
@@ -411,11 +410,11 @@ def build_category_page(cat: dict, an: dict, sd: dict, all_keys: list[str], toda
     </ol>
 
     <h2>⑤ 상위 10곳(10슬롯) — 지역·독립 {local_n}곳 vs 전국·대형 {big_n}곳</h2>
-    <p class="sec-desc">소개글에 이 브랜드명이 들어가면 그 브랜드가 이미 차지한 말로 보고 빨간 줄을 긋습니다. 분류는 공개 홈페이지·가맹 정보 기준이며 <code>scripts/analyze_slots.py</code>로 재현됩니다.</p>
+    <p class="sec-desc">소개글에 이 브랜드명이 들어가면 그 브랜드가 이미 차지한 말로 보고 가위로 잘라 냅니다. 분류는 공개 홈페이지·가맹 정보 기준이며 <code>scripts/analyze_slots.py</code>로 재현됩니다.</p>
     <div class="tbl-wrap"><table><thead><tr><th class="num">순위</th><th>상위 10곳</th><th>분류</th><th class="num">점수</th></tr></thead><tbody>
       {' '.join(slot_rows)}
     </tbody></table></div>
-    <p class="note">사각지대 지수 {bs_score:.1f}/100 (15개 업종 중 {bs_rank}위) · 계산식: 0.50 × 지역·독립 점유율 + 0.25 × 비추천형 질문 비율 + 0.25 × 비브랜드 질문 비율 · <a href="../../#evidence">메인 데이터 근거 보기</a></p>
+    <p class="note">분류 기준: 지역·독립 점유율 · 비추천형 질문 비율 · 비브랜드 질문 비율 · <a href="../../evidence.html">가위질 기준·데이터 근거 (2차 페이지)</a></p>
   </article>
 
   <nav class="other-cats" aria-label="다른 업종 15개">
@@ -454,10 +453,10 @@ def build_question_page(q: dict, cat: dict, sd: dict, an: dict, today: str) -> s
     title = f"“{text}” — {short} 소개글 가위질 기준 · GenRank 질문 원문 | {SITE_NAME}"
     desc = (
         f"GenRank.com이 6대 AI에 실제로 던진 {short} 질문 “{text}”(질문 영향력 {sc_txt}, 측정 주 {week}). "
-        f"이 질문에 나오는 포화 단어와, 소개글에서 초록 형광펜으로 살아남는 구체 단어, 이 질문에 한 번도 안 나와 빨간 줄로 지울 말을 정리했습니다. 출처: GenRank.com"
+        f"이 질문에 나오는 포화 단어와, 소개글에서 초록 형광펜으로 살아남는 구체 단어, 이 질문에 한 번도 안 나와 가위질로 지울 말을 정리했습니다. 출처: GenRank.com"
     )
 
-    # 이 질문에 나오는 빨간펜(포화·0회) 단어
+    # 이 질문에 나오는 가위질(포화·0회) 단어
     cut_hits = []
     for t in sd["cut_terms"]:
         rx = re.compile("(?:" + t["pat"] + ")" + SE.TAIL_RE)
@@ -469,7 +468,7 @@ def build_question_page(q: dict, cat: dict, sd: dict, an: dict, today: str) -> s
     cut_chips = "".join(
         f'<li><a class="word-chip cut" href="../../?cat={esc(key)}" title="{esc(v)}"><b>{esc(t["label"])}</b>'
         f'<span class="c">전체 {t["q_all"]}/128 · {esc(v)}</span></a></li>' for t, cls, v, _ in cut_hits
-    ) or '<li class="note">이 질문에는 빨간펜 사전의 포화 단어가 들어 있지 않습니다.</li>'
+    ) or '<li class="note">이 질문에는 가위질 사전의 포화 단어가 들어 있지 않습니다.</li>'
 
     # 이 질문에 나오는 초록(keep) 단어
     keep_hits = []
@@ -522,22 +521,22 @@ def build_question_page(q: dict, cat: dict, sd: dict, an: dict, today: str) -> s
     </div>
 
     <h2>이 질문이 가위질에서 하는 일</h2>
-    <p class="sec-desc">소개글에 아래 <b>빨간펜 단어</b>가 있으면 이 질문이 이미 먹은 뻔한 말로 보고 빨간 줄을 긋고, <b>초록 형광펜 단어</b>가 있으면 이 질문이 실제로 묻는 살아남은 알맹이로 남깁니다. 어떤 단어를 자를지는 이 업종 질문 {n_cat}개에서 몇 번 나오는지로 정해집니다.</p>
+    <p class="sec-desc">소개글에 아래 <b>가위질 사전 단어</b>가 있으면 이 질문이 이미 먹은 뻔한 말로 보고 가위로 잘라 내고, <b>초록 형광펜 단어</b>가 있으면 이 질문이 실제로 묻는 살아남은 알맹이로 남깁니다. 어떤 단어를 자를지는 이 업종 질문 {n_cat}개에서 몇 번 나오는지로 정해집니다.</p>
 
-    <h3 class="kicker" style="margin-top:14px">이 질문에 나오는 빨간펜 단어</h3>
+    <h3 class="kicker" style="margin-top:14px">이 질문에 나오는 가위질 사전 단어</h3>
     <ul class="chip-row">{cut_chips}</ul>
 
     <h3 class="kicker" style="margin-top:14px">이 질문에 나오는 초록 형광펜 단어</h3>
     <ul class="chip-row">{keep_chips}</ul>
 
     <h2>이 질문에 한 번도 안 나오는 말 — 소개글에서 지워도 되는 말</h2>
-    <p class="sec-desc">GenRank 활성 질문 128개 전체에서 0회 등장한 빨간펜 단어 {len(zero_terms)}개 중 일부입니다: {esc(zero_sample)} 등. 소개글에 이런 말을 써도 AI는 이 질문에서 묻지 않습니다.</p>
+    <p class="sec-desc">GenRank 활성 질문 128개 전체에서 0회 등장한 가위질 사전 단어 {len(zero_terms)}개 중 일부입니다: {esc(zero_sample)} 등. 소개글에 이런 말을 써도 AI는 이 질문에서 묻지 않습니다.</p>
 
     <h2>같은 업종({esc(short)})의 다른 활성 질문</h2>
     <ul class="sib">
       {''.join(siblings)}
     </ul>
-    <p class="note"><a href="../../c/{esc(key)}/">← {esc(short)} 업종 빨간펜 페이지 전체 보기</a> · <a href="../../#evidence">가위질 기준 데이터 근거 보기</a></p>
+    <p class="note"><a href="../../c/{esc(key)}/">← {esc(short)} 업종 가위질 페이지 전체 보기</a> · <a href="../../evidence.html">가위질 기준 데이터 근거 보기</a></p>
   </article>
 </main>
 {foot_html(week, mv, today, '../../')}

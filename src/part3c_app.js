@@ -1,6 +1,6 @@
 
 /* =====================================================================
-   「소개글 가위질」 app logic — 실시간 빨간펜 교정 · 1줄 약속 · 영수증/명함 PNG · 주간 미션
+   「소개글 가위질」 app logic — 실시간 가위질 · 1줄 약속 · 영수증/명함 PNG · 주간 미션
    ===================================================================== */
 const $ = (id) => document.getElementById(id);
 const SD = SCISSORS;
@@ -214,7 +214,7 @@ function analyze(text, catKey) {
 /* ---------- 교정 결과 렌더 ---------- */
 function manuscriptHTML(res) {
   if (!state.text.trim()) {
-    return '<span class="sc-empty">붙여 넣은 문장이 비어 있어요 — 소개글을 붙여 넣으면 여기에 빨간 줄이 그어집니다.</span>';
+    return '<span class="sc-empty">붙여 넣은 문장이 비어 있어요 — 소개글을 붙여 넣으면 여기에 가위로 잘려 나갑니다.</span>';
   }
   let out = '';
   res.pieces.forEach((p) => {
@@ -228,6 +228,14 @@ function manuscriptHTML(res) {
     } else out += esc(p.text);
   });
   return out;
+}
+
+function contrastHTML(res, empty) {
+  if (empty || !res.cutCount) return '';
+  const keep = Math.max(0, res.totalChars - res.cutChars);
+  return `<div class="cf-col before"><span class="cf-tag">가위질 전</span><p class="cf-big">뻔한 말 ${res.cutCount}개 · ${res.cutChars}자</p><p class="cf-sub">소개글 ${res.totalChars}자 중 ${res.cutPct}%가 뻔한 말</p></div>`
+    + `<span class="cf-arrow" aria-hidden="true">→</span>`
+    + `<div class="cf-col after"><span class="cf-tag">가위질 후</span><p class="cf-big">알맹이 ${res.surviveLines.length}줄 · ${keep}자</p><p class="cf-sub">‘${esc(res.core)}’ 만 남음</p></div>`;
 }
 
 function renderProof(res) {
@@ -245,11 +253,13 @@ function renderProof(res) {
     stats.innerHTML = `<span class="big">가위질 ${res.cutPct}%</span><span class="sep">—</span><span class="muted">뻔한 말 ${res.cutCount}개 제거</span><span class="sep">·</span><span class="muted">남은 알맹이 ${res.surviveLines.length}줄</span>`;
   }
   manu.innerHTML = manuscriptHTML(res);
+  const cfBox = $('sc-contrast');
+  if (cfBox) cfBox.innerHTML = contrastHTML(res, empty);
 
   const cuts = res.pieces.filter((p) => p.kind === 'cut');
   if (!cuts.length) {
     reasons.innerHTML = '<li class="sc-reason"><span class="no" aria-hidden="true">✓</span><span class="detail">' +
-      (empty ? '소개글을 붙여 넣으면 여기에 빨간 줄의 이유가 하나씩 붙습니다.' : '빨간 줄로 지울 뻔한 말이 없어요 — 이 문장은 이미 알맹이입니다.') + '</span></li>';
+      (empty ? '소개글을 붙여 넣으면 여기에 가위질의 이유가 하나씩 붙습니다.' : '가위질로 지울 뻔한 말이 없어요 — 이 문장은 이미 알맹이입니다.') + '</span></li>';
   } else {
     reasons.innerHTML = cuts.map((p) => {
       const r = p.reason;
@@ -276,7 +286,7 @@ function renderProof(res) {
   updateDelta(res, empty);
 }
 
-/* ---------- v7 — 빨간 줄 그어짐(0.4초) + ‘가위질 XX%’ 도장(0.5초) ---------- */
+/* ---------- v7 — 가위질 잘림(0.4초) + ‘가위질 XX%’ 도장(0.5초) ---------- */
 let lastProofSig = null;
 function animateProof(res, empty) {
   const sig = [state.cat, res.cutCount, res.cutChars, empty ? 'e' : 't'].join('|');
@@ -317,7 +327,7 @@ function updateDelta(res, empty) {
     const sameWeek = PREV_MEASURE.week === META.week_start;
     const label = sameWeek ? '지난 방문 대비' : ('지난주(' + PREV_MEASURE.week + ') 대비');
     const arrow = d < 0 ? ('▼ ' + Math.abs(d) + '%p') : d > 0 ? ('▲ ' + d + '%p') : '= 0%p';
-    const tail = d < 0 ? '빨간 줄이 ' + Math.abs(d) + '%p 줄었어요' : d > 0 ? '빨간 줄이 ' + d + '%p 늘었어요' : '그대로예요';
+    const tail = d < 0 ? '가위질이 ' + Math.abs(d) + '%p 줄었어요' : d > 0 ? '가위질이 ' + d + '%p 늘었어요' : '그대로예요';
     el.className = 'sc-delta ' + (d < 0 ? 'down' : d > 0 ? 'up' : 'same');
     el.innerHTML = '<span class="sd-k">' + esc(label) + '</span> <span class="sd-v">' + prev + '% → <b>' + cur + '%</b></span> <span class="sd-d">' + arrow + '</span> <span class="sd-t">' + tail + '</span>';
     el.hidden = false;
@@ -496,7 +506,7 @@ function shareText() {
   const rec = todayRec();
   const out = [head, line];
   if (rec) out.push(`오늘의 조건어: ${rec.condition} (${rec.date} ${rec.weekday} · ${rec.temp === null ? '' : Number(rec.temp).toFixed(1) + '℃ ' + rec.weather} · Open-Meteo)`);
-  out.push(`AI 답변 768편 중 159편(20.7%)은 가게를 대지 않고 ‘어느 지역에서 찾으세요?’라고 되물었습니다 — 내 소개글에서 뻔한 말만 빨간 줄로 지웁니다 → ${url}`);
+  out.push(`AI 답변 768편 중 159편(20.7%)은 가게를 대지 않고 ‘어느 지역에서 찾으세요?’라고 되물었습니다 — 내 소개글에서 뻔한 말만 가위로 오려냅니다 → ${url}`);
   out.push('출처: GenRank.com (측정 주 ' + META.week_start + ' · 방법론 v' + META.methodology_version + ')');
   return out.join('\n');
 }
@@ -888,7 +898,7 @@ function showDemoState(kind, opts) {
     state.demo = 'error';
     const w = TODAY.weather; const rn = regionName(TODAY.regionKey);
     const wt = (w && typeof w.temperature_2m === 'number') ? `${rn} ${Number(w.temperature_2m).toFixed(1)}℃ ${weatherLabel(w.weather_code)}` : `${rn}`;
-    showWarning(`<b>실시간 서버 연결 실패 — 최근 검증 스냅샷(${esc(META.week_start)}, 방법론 v${esc(META.methodology_version)})으로 자동 전환했습니다.</b> 화면의 빨간펜 결과와 1줄 약속 문장은 그대로 사용할 수 있습니다.<span class="lw-sub">날씨도 저장된 Open-Meteo 스냅샷(${esc(wt)})으로 표시합니다.</span> <button type="button" class="lw-btn" id="lw-restore">정상 화면으로</button>`);
+    showWarning(`<b>실시간 서버 연결 실패 — 최근 검증 스냅샷(${esc(META.week_start)}, 방법론 v${esc(META.methodology_version)})으로 자동 전환했습니다.</b> 화면의 가위질 결과와 1줄 약속 문장은 그대로 사용할 수 있습니다.<span class="lw-sub">날씨도 저장된 Open-Meteo 스냅샷(${esc(wt)})으로 표시합니다.</span> <button type="button" class="lw-btn" id="lw-restore">정상 화면으로</button>`);
     bindClick('lw-restore', closeDemoState);
     setStatusNote('실시간 연결 실패 → 최근 검증 스냅샷 자동 전환 · 날씨 스냅샷 폴백 표시');
     if (opts.fromToggle) scrollToEl($('live-warning'), 'start');
@@ -897,7 +907,7 @@ function showDemoState(kind, opts) {
     state.demo = 'empty';
     box.className = 'demo-state empty'; box.hidden = false;
     box.innerHTML = `<span class="ds-title">가위질할 문장이 비어 있어요 — 소개글을 붙여 넣거나 초기 문장으로 다시 채워 보세요.</span>
-      <span class="ds-sub">소개글이 비어 있으면 빨간 줄을 그을 문장이 없습니다. '초기 문장으로'를 누르면 기본 문장(미술학원 · 전주 경원동)으로 돌아가 바로 다시 잘립니다.</span>
+      <span class="ds-sub">소개글이 비어 있으면 가위질을 그을 문장이 없습니다. '초기 문장으로'를 누르면 기본 문장(미술학원 · 전주 경원동)으로 돌아가 바로 다시 잘립니다.</span>
       <span class="ds-actions"><button type="button" class="ds-btn" id="ds-reset">초기 문장으로</button><button type="button" class="ds-btn ds-btn-ghost" id="ds-close">정상 화면으로</button></span>`;
     $('bio-input').value = ''; state.text = '';
     hideInteractiveForState(true);
@@ -1290,7 +1300,7 @@ function boot() {
     $('bio-input').value = txt.trim().slice(0, 1200);
     state.textEdited = true;
     refresh();
-    toast('붙여넣은 소개글에 빨간 줄을 그었어요');
+    toast('붙여넣은 소개글에 가위질을 그었어요');
   });
   const resetInputBtn = $('btn-reset-input');
   if (resetInputBtn) resetInputBtn.addEventListener('click', () => {

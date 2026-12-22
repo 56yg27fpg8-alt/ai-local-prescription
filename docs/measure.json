@@ -1,0 +1,349 @@
+{
+ "base": "http://127.0.0.1:8765/",
+ "overflow": [
+  {
+   "viewport": "390x844",
+   "vw": 390,
+   "sw": 390,
+   "overflow": 0,
+   "bad": []
+  },
+  {
+   "viewport": "360x740",
+   "vw": 360,
+   "sw": 360,
+   "overflow": 0,
+   "bad": []
+  },
+  {
+   "viewport": "1280x800",
+   "vw": 1280,
+   "sw": 1280,
+   "overflow": 0,
+   "bad": []
+  },
+  {
+   "viewport": "390x844 ?demoState=loading",
+   "vw": 390,
+   "sw": 390,
+   "overflow": 0,
+   "bad": []
+  },
+  {
+   "viewport": "390x844 ?demoState=error",
+   "vw": 390,
+   "sw": 390,
+   "overflow": 0,
+   "bad": []
+  },
+  {
+   "viewport": "390x844 ?demoState=empty",
+   "vw": 390,
+   "sw": 390,
+   "overflow": 0,
+   "bad": []
+  },
+  {
+   "viewport": "1280x800 evidence.html",
+   "vw": 1280,
+   "sw": 1280,
+   "overflow": 0,
+   "bad": []
+  }
+ ],
+ "contrast": [
+  {
+   "label": "본문 텍스트",
+   "selector": "body",
+   "ratio": 14.65,
+   "fg": "rgb(30, 36, 33)",
+   "bg": "rgb(250,246,238)"
+  },
+  {
+   "label": "부제(브랜드)",
+   "selector": ".brand-sub",
+   "ratio": 9.53,
+   "fg": "rgb(57, 67, 61)",
+   "bg": "rgb(250,246,238)"
+  },
+  {
+   "label": "헤드라인 부제",
+   "selector": ".reversal-sub",
+   "ratio": 10.1,
+   "fg": "rgb(57, 67, 61)",
+   "bg": "rgb(255,253,247)"
+  },
+  {
+   "label": "헤드라인 원문 링크",
+   "selector": "#reversal .reversal-src a",
+   "ratio": 10.89,
+   "fg": "rgb(27, 67, 50)",
+   "bg": "rgb(255,253,247)"
+  },
+  {
+   "label": "업종 링크 칩",
+   "selector": ".rev-cats a",
+   "ratio": 10.89,
+   "fg": "rgb(27, 67, 50)",
+   "bg": "rgb(255,253,247)"
+  },
+  {
+   "label": "가위질 결과 요약 도장",
+   "selector": "#sc-stats",
+   "ratio": 5.01,
+   "fg": "rgb(255, 248, 243)",
+   "bg": "rgb(201,51,42)"
+  },
+  {
+   "label": "잘라낸 말(회색 취소선)",
+   "selector": "#sc-manuscript del.sc-cut",
+   "ratio": 5.2,
+   "fg": "rgb(100, 110, 104)",
+   "bg": "rgb(255,253,247)"
+  },
+  {
+   "label": "살아남은 알맹이(형광펜)",
+   "selector": "#sc-manuscript mark.sc-keep",
+   "ratio": 14.39,
+   "fg": "rgb(15, 46, 34)",
+   "bg": "rgb(255,253,247)"
+  },
+  {
+   "label": "가위질 근거 문서 링크",
+   "selector": "#sc-reasons a.src",
+   "ratio": 6.28,
+   "fg": "rgb(45, 106, 79)",
+   "bg": "rgb(255,253,247)"
+  },
+  {
+   "label": "실측 카드 원문 링크",
+   "selector": "#sc-answers a.ans-link",
+   "ratio": 10.6,
+   "fg": "rgb(27, 67, 50)",
+   "bg": "rgb(255,249,242)"
+  },
+  {
+   "label": "단어 막대 원문 링크",
+   "selector": "#sc-answers .aw-go",
+   "ratio": 10.28,
+   "fg": "rgb(27, 67, 50)",
+   "bg": "rgb(250,246,238)"
+  },
+  {
+   "label": "전/후 대조 카드 — 후",
+   "selector": ".cf-col.after .cf-big",
+   "ratio": 12.21,
+   "fg": "rgb(15, 46, 34)",
+   "bg": "rgb(227,237,229)"
+  },
+  {
+   "label": "전/후 대조 카드 — 전",
+   "selector": ".cf-col.before .cf-big",
+   "ratio": 5.27,
+   "fg": "rgb(91, 101, 95)",
+   "bg": "rgb(244,239,225)"
+  }
+ ],
+ "touch": [
+  {
+   "sel": "mission-badge",
+   "h": 40,
+   "w": 69
+  },
+  {
+   "sel": "",
+   "h": 23,
+   "w": 128
+  },
+  {
+   "sel": "",
+   "h": 23,
+   "w": 128
+  },
+  {
+   "sel": "",
+   "h": 23,
+   "w": 152
+  },
+  {
+   "sel": "",
+   "h": 23,
+   "w": 144
+  },
+  {
+   "sel": "",
+   "h": 23,
+   "w": 144
+  },
+  {
+   "sel": "",
+   "h": 23,
+   "w": 136
+  },
+  {
+   "sel": "",
+   "h": 23,
+   "w": 136
+  },
+  {
+   "sel": "",
+   "h": 23,
+   "w": 144
+  },
+  {
+   "sel": "",
+   "h": 23,
+   "w": 136
+  },
+  {
+   "sel": "",
+   "h": 23,
+   "w": 128
+  },
+  {
+   "sel": "",
+   "h": 23,
+   "w": 144
+  },
+  {
+   "sel": "",
+   "h": 23,
+   "w": 165
+  },
+  {
+   "sel": "",
+   "h": 23,
+   "w": 144
+  },
+  {
+   "sel": "",
+   "h": 23,
+   "w": 144
+  },
+  {
+   "sel": "",
+   "h": 23,
+   "w": 165
+  },
+  {
+   "sel": "ds-toggle",
+   "h": 28,
+   "w": 56
+  },
+  {
+   "sel": "ds-toggle",
+   "h": 28,
+   "w": 50
+  },
+  {
+   "sel": "ds-toggle",
+   "h": 28,
+   "w": 42
+  },
+  {
+   "sel": "cat-chip",
+   "h": 36,
+   "w": 105
+  },
+  {
+   "sel": "cat-chip",
+   "h": 36,
+   "w": 63
+  },
+  {
+   "sel": "cat-chip",
+   "h": 36,
+   "w": 127
+  },
+  {
+   "sel": "cat-chip",
+   "h": 36,
+   "w": 79
+  },
+  {
+   "sel": "cat-chip",
+   "h": 36,
+   "w": 79
+  },
+  {
+   "sel": "cat-chip",
+   "h": 36,
+   "w": 68
+  },
+  {
+   "sel": "cat-chip",
+   "h": 36,
+   "w": 68
+  },
+  {
+   "sel": "cat-chip",
+   "h": 36,
+   "w": 138
+  },
+  {
+   "sel": "cat-chip",
+   "h": 36,
+   "w": 68
+  },
+  {
+   "sel": "cat-chip",
+   "h": 36,
+   "w": 105
+  },
+  {
+   "sel": "cat-chip",
+   "h": 36,
+   "w": 79
+  },
+  {
+   "sel": "cat-chip",
+   "h": 36,
+   "w": 104
+  },
+  {
+   "sel": "cat-chip",
+   "h": 36,
+   "w": 79
+  },
+  {
+   "sel": "cat-chip",
+   "h": 36,
+   "w": 127
+  },
+  {
+   "sel": "cat-chip",
+   "h": 36,
+   "w": 104
+  },
+  {
+   "sel": "btn-paste",
+   "h": 42,
+   "w": 149
+  },
+  {
+   "sel": "btn-reset-input",
+   "h": 42,
+   "w": 97
+  },
+  {
+   "sel": "btn-copy",
+   "h": 46,
+   "w": 334
+  },
+  {
+   "sel": "btn-share",
+   "h": 46,
+   "w": 164
+  },
+  {
+   "sel": "btn-reset",
+   "h": 46,
+   "w": 164
+  },
+  {
+   "sel": "ds-toggle",
+   "h": 28,
+   "w": 50
+  }
+ ]
+}

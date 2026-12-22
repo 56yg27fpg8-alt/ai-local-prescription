@@ -4,9 +4,9 @@
 src/part1_head.html (head + CSS) · src/part2_body.html (본문) ·
 src/part3a_data.js + src/part3c_app.js (앱) 를 합치고,
 
-  · 첫 HTML에 기본 예시 소개글(전주 경원동 미술학원)의 빨간펜 교정 결과를 미리 심고
+  · 첫 HTML에 기본 예시 소개글(전주 경원동 미술학원)의 가위질 결과를 미리 심고
     (scripts/scissors_engine.py — JS analyze() 와 같은 규칙),
-  · 맨 아래 접힘 <details> 안에 데이터 근거(빨간펜 사전 실측 표 · 15개 업종 사각지대 지수 ·
+  · 맨 아래 접힘 <details> 안에 데이터 근거(가위질 사전 실측 표 · 15개 업종 사각지대 지수 ·
     150슬롯 분석 · GenRank 원문 링크 128개 · 플레이스 6종 기준)를 수납합니다.
 
 실행:
@@ -50,8 +50,28 @@ def esc(s) -> str:
 
 
 # ============================================================================
-# 1) 첫 화면 기본 결과 — 빨간펜 교정 결과 미리 렌더링 (JS 없이도 보임)
+# 1) 첫 화면 기본 결과 — 가위질 결과 미리 렌더링 (JS 없이도 보임)
 # ============================================================================
+def contrast_block(s: dict, pieces: list[dict]) -> str:
+    """가위질 전 → 후 대조 카드 (서버 첫 HTML · JS renderProof 와 같은 문구)."""
+    if not s or s.get("cut_count", 0) == 0:
+        return ""
+    cut_chars = s.get("cut_chars", 0)
+    total = s.get("total_chars", 0)
+    keep_chars = max(0, total - cut_chars)
+    core = s.get("core", "")
+    surv = s.get("survive_count", len(s.get("survive_lines", [])))
+    return (
+        f'<div class="cf-col before"><span class="cf-tag">가위질 전</span>'
+        f'<p class="cf-big">뻔한 말 {s["cut_count"]}개 · {cut_chars}자</p>'
+        f'<p class="cf-sub">소개글 {total}자 중 {s.get("cut_pct", 0)}%가 뻔한 말</p></div>'
+        f'<span class="cf-arrow" aria-hidden="true">→</span>'
+        f'<div class="cf-col after"><span class="cf-tag">가위질 후</span>'
+        f'<p class="cf-big">알맹이 {surv}줄 · {keep_chars}자</p>'
+        f'<p class="cf-sub">‘{esc(core)}’ 만 남음</p></div>'
+    )
+
+
 def proof_html(sd: dict, cat_key: str, text: str) -> str:
     res = SE.analyze(text, cat_key, sd)
     s = res["summary"]
@@ -80,7 +100,7 @@ def proof_html(sd: dict, cat_key: str, text: str) -> str:
         )
     reasons_html = "".join(reasons) if reasons else (
         '<li class="sc-reason"><span class="no" aria-hidden="true">✓</span>'
-        '<span class="detail">빨간 줄로 지울 뻔한 말이 없어요 — 이 문장은 이미 알맹이입니다.</span></li>'
+        '<span class="detail">가위질로 지울 뻔한 말이 없어요 — 이 문장은 이미 알맹이입니다.</span></li>'
     )
 
     seen, keeps = set(), []
@@ -101,11 +121,13 @@ def proof_html(sd: dict, cat_key: str, text: str) -> str:
     keeps_html = "".join(keeps) if keeps else '<li class="sc-keeps-empty">소개글을 붙여 넣으면 GenRank 활성 질문에 실제로 나오는 말이 초록 형광펜으로 남습니다.</li>'
     surv_html = ("남은 줄 — " + " · ".join(f"“{esc(l)}”" for l in s["survive_lines"])) if s["survive_lines"] else "남은 줄이 없어요"
 
+    cf = contrast_block(res["summary"], res["pieces"])
     return f'''<div class="sc-stats" id="sc-stats">{stats}</div>
 <div class="sc-delta" id="sc-delta" hidden></div>
 <div class="sc-manuscript" id="sc-manuscript" lang="ko">{manu}</div>
+<div class="sc-contrast" id="sc-contrast" aria-label="가위질 전 → 후 대조">{cf}</div>
 <div class="sc-legend">
-  <h4><span class="sw red" aria-hidden="true"></span>왜 잘랐나 — 빨간펜 근거 (GenRank.com 실측)</h4>
+  <h4><span class="sw red" aria-hidden="true"></span>왜 잘랐나 — 가위질 근거 (GenRank.com 실측)</h4>
   <ol id="sc-reasons" class="sc-reasons">{reasons_html}</ol>
 </div>
 <div class="sc-legend keep-legend">
@@ -161,11 +183,19 @@ def reversal_html(ans: dict, sd: dict) -> str:
     for e in ex[:2]:
         links.append(f'<a href="{esc(e["question_url"])}" target="_blank" rel="noopener">{esc(_ansq(e["question"]))}</a>')
     links_html = " · ".join(links) if links else f'<a href="https://www.genrank.com/ko-kr/c/services-education-art" target="_blank" rel="noopener">GenRank.com 원문: 미술학원 질문 ↗</a>'
+    chips = []
+    for k, c in sd["cats"].items():
+        u = c.get("url") or f"https://www.genrank.com/ko-kr/c/{k}"
+        shortn = (c.get("short") or k).split("·")[0].strip()
+        chips.append(f'<li><a href="{esc(u)}" target="_blank" rel="noopener">{esc("GenRank.com 원문: " + shortn + " ↗")}</a></li>')
+    cat_chips = "".join(chips)
     return f'''<section class="reversal" id="reversal" aria-labelledby="headline">
   <p class="reversal-kicker">GENRANK.COM 실측 반전 — 동네 업종 실제 질문 {h["questions"]}개 × AI 6개 = 답변 {h["answers"]}편 원문 전수 · 측정 주 {esc(meta["week_start"])} · 방법론 v{esc(meta["methodology_version"])}</p>
   <h1 class="reversal-h1" id="headline">AI 답변 {h["answers"]}편 중 <em>{h["askback_only"]}편({h["askback_pct"]}%)</em>은 가게를 대지 않고 “어느 지역에서 찾으세요?”라고 되물었습니다</h1>
-  <p class="reversal-sub">질문 {h["questions"]}개 중 동네를 물은 질문은 <b>0개</b>. 그래도 답한 편에서 ‘친절’은 <b>{h["chinjeol"]}편({h["chinjeol_pct"]}%)</b>·‘주차’는 <b>{h["jucha"]}편({h["jucha_pct"]}%)</b>뿐이고, ‘가격·비용’ <b>{h["gaji"]}편({h["gaji_pct"]}%)</b>·‘예약’ <b>{h["yeyak"]}편({h["yeyak_pct"]}%)</b>이었습니다. <span class="rev-pos">빼기의 도구 — 내 소개글에서 AI가 실제로 답하지 않는 뻔한 말만 빨간 줄로 지웁니다. 새 문구를 대신 써 드리지 않습니다.</span></p>
+  <p class="reversal-sub">질문 {h["questions"]}개 중 동네를 물은 질문은 <b>0개</b>. 그래도 답한 편에서 ‘친절’은 <b>{h["chinjeol"]}편({h["chinjeol_pct"]}%)</b>·‘주차’는 <b>{h["jucha"]}편({h["jucha_pct"]}%)</b>뿐이고, ‘가격·비용’ <b>{h["gaji"]}편({h["gaji_pct"]}%)</b>·‘예약’ <b>{h["yeyak"]}편({h["yeyak_pct"]}%)</b>이었습니다. <span class="rev-pos">빼기의 도구 — 내 소개글에서 AI가 실제로 답하지 않는 뻔한 말만 가위로 오려냅니다. 새 문구를 대신 써 드리지 않습니다.</span></p>
   <p class="reversal-src">{links_html} — 답변 {h["answers"]}편 원문은 2026-12-23 <code>GET /questions/results?slugs=…&amp;language=ko</code> 로 받아 저장(<code>data/answers_snapshot.json</code>), <code>scripts/analyze_answers.py</code> 가 다시 셉니다.</p>
+  <p class="rev-cats-lbl">업종별 GenRank.com 원문 15곳 (질문 128개 원문 링크는 아래 가위질 근거·실측 카드에)</p>
+  <ul class="rev-cats" aria-label="업종별 GenRank.com 원문 15곳">{cat_chips}</ul>
 </section>'''
 
 
@@ -368,7 +398,7 @@ def png_fallback_html(sd: dict, cat_key: str, text: str, cond: str = "", rec: di
 
 
 # ============================================================================
-# 2) 맨 아래 접힘 — 데이터 근거 (빨간펜 사전 실측 · 사각지대 지수 · 150슬롯 · 원문 링크)
+# 2) 맨 아래 접힘 — 데이터 근거 (가위질 사전 실측 · 사각지대 지수 · 150슬롯 · 원문 링크)
 # ============================================================================
 def lexicon_table_html(sd: dict) -> str:
     cut_terms = sorted(sd["cut_terms"], key=lambda t: (-t["q_all"], t["label"]))
@@ -385,7 +415,7 @@ def lexicon_table_html(sd: dict) -> str:
             f'<td>{esc(cat_txt)}</td><td>{ex_html}</td></tr>'
         )
     return (
-        '<h3 class="ev-h3">빨간펜 사전 54개 — GenRank 활성 질문 128개에 실제로 몇 번 나오는지</h3>'
+        '<h3 class="ev-h3">가위질 사전 54개 — GenRank 활성 질문 128개에 실제로 몇 번 나오는지</h3>'
         '<p class="ev-note">같은 단어라도 업종별로 규칙이 다릅니다 — 이 업종 질문에 <b>0개</b>면 자르고, 질문의 <b>35% 이상</b>이 반복하면 포화 단어로 자르며, '
         '질문에 1~34%로 나오면 AI가 실제로 묻는 말이므로 그대로 둡니다. 프랜차이즈·브랜드 질문에만 나오는 단어도 자릅니다. '
         '수치는 <code>scripts/analyze_bio.py</code>가 <code>data/genrank_snapshot.json</code>에서 그대로 세어 <code>data/scissors_data.json</code>에 저장한 값입니다.</p>'
@@ -416,11 +446,11 @@ def evidence_html(data: dict, an: dict, sd: dict, place: dict) -> str:
     bs = an.get("blindspot", {})
     zero_n = sum(1 for t in sd["cut_terms"] if t["q_all"] == 0)
     intro = f'''
-<p class="ev-intro">이 페이지의 빨간펜 규칙은 전부 <b>GenRank.com API v2 한국어 지수</b>(측정 주 <b class="mono">{esc(meta["week_start"])}</b> · 방법론 <b class="mono">v{esc(meta["methodology_version"])}</b>)의 스냅샷에서 나왔습니다. 지어낸 수치 없이 <code>scripts/analyze_bio.py</code> → <code>data/scissors_data.json</code> 으로 그대로 재현됩니다.</p>
+<p class="ev-intro">이 페이지의 가위질 규칙은 전부 <b>GenRank.com API v2 한국어 지수</b>(측정 주 <b class="mono">{esc(meta["week_start"])}</b> · 방법론 <b class="mono">v{esc(meta["methodology_version"])}</b>)의 스냅샷에서 나왔습니다. 지어낸 수치 없이 <code>scripts/analyze_bio.py</code> → <code>data/scissors_data.json</code> 으로 그대로 재현됩니다.</p>
 <ul class="ev-rules">
-  <li><b>빨간 줄 ① (0개):</b> 이 업종 GenRank 활성 질문에 한 번도 안 나오는 말 — AI가 묻지 않는 말입니다. <code>최고·완벽·친절·체계적·커리큘럼</code> 등 {zero_n}개가 활성 질문 128개에서 0회였습니다.</li>
-  <li><b>빨간 줄 ② (포화):</b> 이 업종 질문의 35% 이상이 반복하는 단어 — 모두가 쓰는 말이라 차별화가 0입니다. 예: 식당 ‘맛집’ 20개 중 8개(40.0%), ‘추천’ 128개 중 87개(68.0%).</li>
-  <li><b>빨간 줄 ③ (프랜차이즈·브랜드):</b> 프랜차이즈·브랜드 질문에만 나오는 말과 상위 10곳 브랜드명 — 이미 그 브랜드가 차지한 말입니다.</li>
+  <li><b>가위질 ① (0개):</b> 이 업종 GenRank 활성 질문에 한 번도 안 나오는 말 — AI가 묻지 않는 말입니다. <code>최고·완벽·친절·체계적·커리큘럼</code> 등 {zero_n}개가 활성 질문 128개에서 0회였습니다.</li>
+  <li><b>가위질 ② (포화):</b> 이 업종 질문의 35% 이상이 반복하는 단어 — 모두가 쓰는 말이라 차별화가 0입니다. 예: 식당 ‘맛집’ 20개 중 8개(40.0%), ‘추천’ 128개 중 87개(68.0%).</li>
+  <li><b>가위질 ③ (프랜차이즈·브랜드):</b> 프랜차이즈·브랜드 질문에만 나오는 말과 상위 10곳 브랜드명 — 이미 그 브랜드가 차지한 말입니다.</li>
   <li><b>초록 형광펜:</b> 이 업종 GenRank 질문에 실제로 나오는 구체 단어(업종별 손으로 고른 keep 사전) — 살아남은 알맹이입니다. 초록 강조는 같은 자리에 고른 <code>scripts/scissors_lexicon.py</code>의 keep 사전을 그대로 쓴 결과입니다.</li>
 </ul>
 <div class="ev-facts">
@@ -432,6 +462,40 @@ def evidence_html(data: dict, an: dict, sd: dict, place: dict) -> str:
 <p class="ev-note">이 페이지는 2026-12-22에 저장한 스냅샷을 내장하고 있어 바로 열립니다. GitHub Pages에서는 <code>data/genrank_snapshot.json</code>을 불러와 새 측정 주가 열렸는지 확인하고, <code>window.GENRANK_CONFIG.apiBase</code>가 설정된 서버 배포에서는 실시간 API를 호출합니다.</p>
 '''
     return intro + lexicon_table_html(sd) + place_checklist_html(an, place) + BE.build_blindspot_html(an) + BE.build_analysis_html(data, an) + BE.build_index_html(data, an)
+
+
+def evidence_page_html(ev_body: str, sd: dict) -> str:
+    """2차 페이지 — 가위질 기준·데이터 근거 (1차 화면에서 리포트·사각지대 색인 격리)."""
+    meta = sd["meta"]
+    head_part = open(os.path.join(SRC, "part1_head.html"), encoding="utf-8").read()
+    head_html = head_part[: head_part.index("</head>") + len("</head>")]
+    head_html = re.sub(r"<title>.*?</title>",
+                       "<title>가위질 기준 · 데이터 근거 — 소개글 가위질 | GenRank.com 실측</title>",
+                       head_html, count=1, flags=re.S)
+    head_html = re.sub(r'<meta name="description" content="[^"]*">',
+                       '<meta name="description" content="소개글 가위질의 가위질 기준 — 가위질 사전 54개 실측 빈도 · 활성 질문 128개 원문 색인 · 150슬롯 분류 (GenRank.com API v2, 측정 주 ' + esc(meta["week_start"]) + ' · 방법론 v' + esc(meta["methodology_version"]) + ').">',
+                       head_html, count=1)
+    head_html = re.sub(r'<meta property="og:url" content="[^"]*">',
+                       '<meta property="og:url" content="https://56yg27fpg8-alt.github.io/ai-local-prescription/evidence.html">',
+                       head_html, count=1)
+    head_html = re.sub(r'<link rel="canonical" href="[^"]*">',
+                       '<link rel="canonical" href="https://56yg27fpg8-alt.github.io/ai-local-prescription/evidence.html">',
+                       head_html, count=1)
+    head_html = re.sub(r'<meta property="og:title" content="[^"]*">',
+                       '<meta property="og:title" content="가위질 기준 · 데이터 근거 — 소개글 가위질">', head_html, count=1)
+    return (
+        head_html + "\n<body>\n"
+        "<header class=\"masthead\"><div class=\"wrap brand-row\">"
+        "<div class=\"brand\"><span class=\"brand-mark\" aria-hidden=\"true\">"
+        "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"6.2\" cy=\"6\" r=\"2.6\"/><circle cx=\"6.2\" cy=\"18\" r=\"2.6\"/><path d=\"M8.3 7.6 20 17.6M8.3 16.4 20 6.4\"/></svg></span>"
+        "<div><p class=\"brand-name\">소개글 가위질</p><p class=\"brand-sub\">2차 페이지 — 가위질 기준·데이터 근거 (1차 화면에서는 분리)</p></div></div>"
+        "<a class=\"link-btn\" href=\"./\">← 메인 가위질</a></div></header>\n"
+        "<main class=\"wrap\"><section class=\"sheet ev-zone\" id=\"evidence\"><div class=\"ev-body\">"
+        + ev_body +
+        "</div></section></main>\n"
+        "<footer class=\"site-foot\"><div class=\"wrap\"><p><b>출처: GenRank.com</b> · 측정 주 " + esc(meta["week_start"]) + " · 방법론 v" + esc(meta["methodology_version"]) + " · <a href=\"./\">소개글 가위질 메인으로 →</a></p></div></footer>\n"
+        "</body></html>"
+    )
 
 
 # ============================================================================
@@ -478,10 +542,10 @@ def main() -> None:
     next_d = week_d + timedelta(days=7)
     d_left = (next_d - today_kst).days
     week_d_txt = f"(D-{d_left})" if d_left > 0 else ("D-day" if d_left == 0 else "새 측정 주")
+    ev_body = evidence_html(data, an, sd, place)
     blocks = {
         "@@SC_PROOF@@": proof_html(sd, default_cat, bio),
         "@@FIND@@": find_html(sd),
-        "@@EVIDENCE@@": evidence_html(data, an, sd, place),
         "@@REVERSAL@@": (reversal_html(ans, sd) if ans else ""),
         "@@ANSWERS@@": (answers_html(ans) if ans else ""),
     }
@@ -542,6 +606,10 @@ def main() -> None:
 
     with open(OUT, "w", encoding="utf-8") as fh:
         fh.write(html_out)
+
+    # v7 — 데이터 근거(사전 54개 빈도·150슬롯·질문 색인)는 2차 페이지로 격리
+    with open(os.path.join(ROOT, "evidence.html"), "w", encoding="utf-8") as fh:
+        fh.write(evidence_page_html(ev_body, sd))
 
     # 정적 배포에서도 fetch 로 검증할 공개 스냅샷 파일
     with open(SITE_SNAPSHOT, "w", encoding="utf-8") as fh:
