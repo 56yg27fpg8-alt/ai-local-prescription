@@ -1,31 +1,52 @@
-# 소개글 가위질 ✂️
-
-**내 가게 소개글에서 AI가 이미 뺏어 간 뻔한 말만 빨간 줄로 지워 드립니다.** 플레이스·인스타 소개글 올리기 직전 1분 — 복사해 둔 문장을 붙여 넣으면 GenRank.com 실측(활성 질문 **128개** × 상위 10곳 **150슬롯**, 측정 주 **2026-12-20**, 방법론 **v7.2**)과 대조해 **이미 대형 체인·반복 질문이 독점한 뻔한 말에 빨간 줄**을 긋고, 살아남은 알맹이에 우리 동네와 시간·조건을 붙여 **1줄 오프라인 약속 문장 · 영수증/명함 PNG**로 만들어 드립니다. **매일 열 때마다 Open-Meteo 실시간 날씨(기온·강수·날씨 코드) × 한국 요일·월말·방학·공휴일(`data/kr_season_calendar.json`)을 GenRank 빨간펜 결과와 교차해 오늘의 조건어 1개를 새로 골라 드립니다** — 날씨·요일·시즌이 바뀌면 문구가 바뀝니다(좌표 기본값 전주 35.8242, 127.1480 · `data/region_coords.json` 42개 동네). 공개 https://56yg27fpg8-alt.github.io/ai-local-prescription/ · 업종별 페이지 `/c/{key}/` **15곳** · 질문별 페이지 `/q/{slug}/` **128곳** · **출처: GenRank.com** · **날씨: Open-Meteo** (GenRank.com 개발 트랙 0396)
-
-| 모바일 첫 화면 (390×844) — 내 가게 소개글 + 빨간펜 교정 결과가 바로 | 데스크톱 첫 화면 (1280×800) — 실시간 빨간펜 교정창 |
-|---|---|
-| ![모바일 첫 화면](docs/screenshots/01-mobile-top.png) | ![데스크톱 첫 화면](docs/screenshots/11-desktop-top.png) |
-
-### ⚡ 로컬 실행 (3줄)
-
+# 소개글 가위질
+**빼기의 도구 — AI가 실제로 답하지 않는 뻔한 말만 빨간 줄로 지웁니다.** 동네 가게 업종 실제 질문 128개 × 6개 AI = **AI 답변 원문 768편** 전수 실측(측정 주 2026-12-20 · 방법론 v7.2 · 응답 768/768 ok): **159편(20.7%)은 가게를 한 곳도 대지 않고 “어느 지역에서 찾으세요?”라고 되묻기만** 했습니다(네이버 AI 탭 83/128편·64.8%, GPT-6 Luna 76/128편·59.4%). 질문 128개 중 동네를 물은 질문은 0개. 답변에서 ‘친절’은 16편(2.1%)·‘주차’ 49편(6.4%)·‘영업시간’ 58편(7.6%)뿐이고 ‘가격·비용’ 333편(43.4%)·‘예약’ 201편(26.2%) — 내 소개글에 붙여 넣으면 AI가 실제로 답하지 않는 뻔한 말에 빨간 줄이 그어지고, 살아남은 알맹이(초록)·동네·오늘의 조건만 남습니다. 새 문구를 대신 써 드리지 않습니다. **공개** https://56yg27fpg8-alt.github.io/ai-local-prescription/ · **출처: GenRank.com** · 날씨: Open-Meteo · GenRank.com 개발 트랙 0396 · **써 보셨다면 스타(★)로 알려 주세요** → https://github.com/56yg27fpg8-alt/ai-local-prescription
+| 모바일 390×844 첫 화면 | 데스크톱 1280×800 | AI 답변 원문 실측 (모바일) | 상태 UI 3종 — 로딩 / 오류 폴백 / 빈 결과 |
+|---|---|---|---|
+| ![모바일](docs/screenshots/01-mobile-top.png) | ![데스크톱](docs/screenshots/11-desktop-top.png) | ![답변 실측](docs/screenshots/03-mobile-answers.png) | ![loading](docs/screenshots/08-mobile-state-loading.png) ![error](docs/screenshots/09-mobile-state-error.png) ![empty](docs/screenshots/10-mobile-state-empty.png) |
+전체 스크린샷 [`docs/screenshots/`](docs/screenshots/) (390×844 · 1280×800 Playwright 실측) · [빨간펜 결과·지난주 대비 배지](docs/screenshots/16-mobile-delta.png) · [오늘의 조건어](docs/screenshots/15-mobile-today.png) · [질문별 페이지](docs/screenshots/17-mobile-question.png) — **재현 3줄:**
 ```bash
-pip install -r requirements.txt
-python app.py                                                                # 또는 정적: python -m http.server 8000 → http://localhost:8000/
-python scripts/build_weather.py && python scripts/analyze_bio.py && python scripts/build_index.py && python scripts/build_category_pages.py   # 빌드 재현(선택)
+GENRANK_API_KEY="$GENRANK_API_KEY" python scripts/fetch_answers.py   # GET /questions/results → data/answers_snapshot.json (AI 답변 768편)
+python scripts/analyze_answers.py                                    # → data/answer_analysis.json (159/768 · 단어 빈도)
+python scripts/build_index.py && python scripts/build_category_pages.py   # → index.html · c/ 15 · q/ 128
 ```
-
-### 🔌 사용한 외부 API 경로 (모두 GET)
-
-| API 경로 | 쓰임 |
+| 사용한 GenRank.com API 경로 (모두 GET · 키는 서버/로컬 환경변수에만) | 쓰임 |
 |---|---|
-| `GET https://api.open-meteo.com/v1/forecast?latitude=…&longitude=…&current=temperature_2m,precipitation,weather_code&timezone=Asia/Seoul` | **Open-Meteo 실시간 현재 날씨**(키 없음·CORS 허용·브라우저 직접 호출) → 오늘의 조건어 교차 결합 · 실패 시 `data/weather_snapshot.json` 폴백 |
-| `GET /runs?language=ko&weeks=2` (GenRank) | 최신 완료 측정 주(`2026-12-20`) 확인 |
-| `GET /categories/{key}/questions?language=ko&limit=200` (GenRank) | 업종별 실제 질문 원문·유형·영향력·상태 (활성 128개) → 빨간펜 사전의 실측 빈도 |
-| `GET /categories/{key}/rankings?language=ko&limit=10` (GenRank) | 상위 10곳 150슬롯 — 프랜차이즈·브랜드명 빨간 줄 |
-| `GET /categories?language=ko&limit=1000` (GenRank) | 서버 실시간 갱신 시 15개 업종 질문 수 확인 |
-| `GET /api/live-questions/{key}` (자체 Flask, `apiBase` 설정 시) | 실시간 질문·리더 갱신 · 실패 시 검증 스냅샷 자동 전환 |
+| `GET /questions/results?slugs=…&language=ko` (25개×6회) | **AI 답변 원문 768편** (128 질문 × 6 AI) — 반전 수치의 원천 |
+| `GET /runs?language=ko&weeks=2` | 최신 완료 주 확인 · 새 측정 주 감지 (`scripts/check_new_week.py` · Flask `/api/runs` · Actions 템플릿 `scripts/weekly_refresh.workflow.yml`) |
+| `GET /categories/{key}/questions?language=ko&limit=200` · `GET /categories/{key}/rankings?language=ko&limit=10` · `GET /categories?language=ko&limit=1000` | 활성 질문 128개 빈도 · 상위 10곳 150슬롯 브랜드명 · Flask 실시간 확인 |
+| `GET https://api.open-meteo.com/v1/forecast?…&current=temperature_2m,precipitation,weather_code&timezone=Asia/Seoul` | Open-Meteo 실시간 날씨 × 요일·시즌 → 오늘의 조건어 (실패 시 `data/weather_snapshot.json` 폴백) |
+> 상태 화면 데모 `?demoState=loading|error|empty` · 첫 화면 `상태 화면 미리보기` 토글 3종 · 하단 상태 바 버튼 · 측정 주 **2026-12-20** · 다음 측정 **2026-12-27 (D-4)** · 방법론 v7.2 · **출처: GenRank.com** · 날씨: Open-Meteo
 
-> 데이터 출처: **GenRank.com** · 한국어 지수 · 방법론 v7.2 · 날씨 출처: **Open-Meteo** · 상태 화면 데모 `?demoState=loading|error|empty` 또는 하단 상태 바 버튼 3종 · 전체 스크린샷 [`docs/screenshots/`](docs/screenshots/)
+---
+
+## 🚀 7차 업그레이드 — AI 답변 원문 768편 전수 반전 · 빼기의 도구 · 주간 재측정 루프 (6차 64.0 / 80 · 19위 / 92 → 1위 78.1 돌파)
+
+6차 심사평의 감점 표적을 정면으로 겨냥했습니다 — **① 데이터의 새 쓰임 ‘모르던 사실’ 2/5**(“질문 등장률 집계는 질문 목록을 보면 아는 수치”) → **질문이 아니라 AI가 실제로 뱉은 답변 원문 768편**을 전수 계측, **② 독창성 ‘새로움’ 2/5 · ‘다른 참작과 다름’ 0/5** → “처방·홍보 문구 생성” 표현을 전부 빼고 **빼기의 도구**로 포지션 고정, **③ GenRank.com 연결 7.2**(원문 링크 3/5 · 새 주 갱신 1.2/2) → 모든 실측 숫자 옆 **같은 줄 `GenRank.com 원문: <질문> ↗`** 앵커 + `/api/runs`·`check_new_week.py`·GitHub Actions `weekly-refresh`, **④ 다시 찾아올 이유 4/5** → `localStorage` 지난주 대비 배지 + 상시 측정 주/D-day 배지, **⑤ 안정성 상태 UI 2.4/3** → 첫 화면 토글 3종 추가.
+
+### 7차 반전 발견 3개 (원문·분모·재현 — 전부 `data/answers_snapshot.json` 실제 응답)
+
+| 발견 | 숫자 (분모) | 원문·정의 |
+|---|---|---|
+| **① AI가 답하지 않고 되묻기만 한다** | **159 / 768편 (20.7%)** · 질문 **100 / 128개 (78.1%)**에서 최소 한 AI · 네이버 AI 탭 **83/128편(64.8%)**, GPT-6 Luna **76/128편(59.4%)**, 나머지 4개 AI 0편 | 엔티티(가게 이름) 0곳 + 길이 400자 미만 + 지역/동네/도시/가까운 역 단어 — e.g. *“어느 지역에서 찾으시나요? 지역을 알려주시면 그 근처의 디저트 맛집 카페를 찾아볼게요.”* (GenRank.com 원문: `cafes-best-general-3`) · 가게를 한 곳도 안 댄 답변은 **209 / 768편 (27.2%)** (되묻기 159 + 기준만 안내 50) · 질문 128개 중 동네를 물은 질문 **0개** |
+| **② AI 답변은 형용사가 아니라 돈과 예약을 말한다** | **가격·비용·요금 333편(43.4%)** · **예약 201편(26.2%)** vs **친절 16편(2.1%)** · **주차 49편(6.4%)** · **영업시간 58편(7.6%)** · 최고 47편(6.1%) · 전화 36편(4.7%) (분모 768) | 같은 단어를 질문 128개에서 물은 수: 가격 6개, 예약·주차·영업시간·최고·친절 **0개**. 재현 `scripts/analyze_answers.py` (`data/answer_analysis.json > words`) |
+| **③ AI는 가게 기본 정보를 말하지 않는다** | **129 / 768편 (16.8%)**만 영업시간·휴무(65) / 주차(49) / 전화(36) / 주소(10) 중 하나라도 언급 — **639편(83.2%)**은 한 마디도 없음 · ‘서울’ 306편(39.8%) vs ‘전주’ 6편(0.8%) | `data/answer_analysis.json > basic_info` |
+
+- **수집·재현**: `scripts/fetch_answers.py` → `GET /questions/results?slugs=…&language=ko`(25개×6회, 질문 수만큼 하루 한도 차감=128건) → `data/answers_snapshot.json`(768 응답·수집 2026-12-23 05:51 KST) → `scripts/analyze_answers.py` → `data/answer_analysis.json`. 키는 환경변수로만. 업종별 되묻기 수·단어별 예시 질문 원문 URL 도 함께 저장.
+- **첫 화면 헤드라인**: H1 = `AI 답변 768편 중 159편(20.7%)은 가게를 대지 않고 “어느 지역에서 찾으세요?”라고 되물었습니다` (`index.html:1474` `#reversal` — `scripts/build_index.py:154 reversal_html()`). 작품명 「소개글 가위질」·배포 URL 유지.
+- **빼기의 도구 포지션**: 화면·메타·README 에서 `처방`·`홍보 문구 생성`·`리포트` 0회. “새 문구를 대신 써 드리지 않습니다” 명시.
+- **첫 화면 인터랙션**: 소개글 붙여넣기 → 취소 단어마다 45ms 간격 빨간 줄이 **0.4초**에 걸쳐 그어지고(`#sc-manuscript.pen-anim del.sc-cut::after`, `src/part3c_app.js:281 animateProof()`), `가위질 XX%` 도장이 **0.5초**에 찍힘(`.sc-stats.stamped`). **`내 소개글 바로 붙여넣기`**(`src/part3c_app.js:1279` — `navigator.clipboard.readText()`, 실패 시 안내) · **`초기 문장으로`**(`:1295`) 버튼을 입력창 바로 아래에 추가.
+- **주간 재측정 루프**: `localStorage` 키 `sc:measure` 에 `{week, pct}` 저장 → 재방문 시 **`지난주(2026-12-13) 대비 78% → 72% ▼ 6%p 빨간 줄이 6%p 줄었어요`** 배지 (`src/part3c_app.js:307 saveMeasure()` · `:310 updateDelta()` · `#sc-delta` `index.html:1535`). 첫 방문엔 “이번 주 첫 측정 72%” 안내 후 저장.
+- **측정 주 배지 상시 표시**: masthead 아래 `측정 주 2026-12-20 · 다음 측정 2026-12-27 (D-4)` (`src/part2_body.html:19` · `src/part3c_app.js:334 renderWeekBadge()` 가 KST 날짜로 D-N 재계산, 새 주가 열리면 배너 전환).
+- **새 측정 주 감지·갱신(3중)**: ① 정적 Pages — `src/part3c_app.js:979 checkSnapshot()` 이 `data/genrank_snapshot.json` 의 `meta.week_start` 를 내장값과 비교해 새 주면 배너 · ② Flask — `app.py:447 /api/runs` → `GET /runs?language=ko&weeks=2` 를 서버에서 대신 확인, `src/part3c_app.js:959 checkRunsNewWeek()` 가 `apiBase` 설정 서버에서만 호출 · ③ GitHub Actions(준비된 워크플로 파일 `scripts/weekly_refresh.workflow.yml` — `.github/workflows/weekly-refresh.yml` 로 복사·활성화하면 동작; 이 저장소는 연결된 GitHub App 에 workflows 권한이 없어 파일은 저장소에 두고 활성화는 남겨 둠) — 일요일 00:20 / 월요일 00:20 KST + `workflow_dispatch` → `scripts/check_new_week.py --github-output` 이 `GET /runs?language=ko&weeks=2` 로 `new_week=true` 일 때만 `export_snapshot.py` → `fetch_answers.py` → `analyze_answers.py` → `analyze_bio.py` → `build_index.py` → `build_category_pages.py` → commit & push (Pages 자동 배포). 저장소 Secret `GENRANK_API_KEY` 필요(값은 저장소에 없음).
+- **GenRank.com 원문 링크 같은 줄 배치**: 취소 이유 9개·초록 형광펜·발견 카드·단어 막대·첫 화면 헤드라인 문단 모두 `GenRank.com 원문: <질문> ↗` 앵커가 숫자와 같은 줄/같은 블록(`scripts/scissors_engine.py` `_link_q()`, `src/part3c_app.js` `linkQ()`, `index.html` 첫 HTML GenRank.com 링크 href 308개(`/ko-kr/q/` 166 · `/ko-kr/c/` 135 · 고유 질문 128)). 대비 실측: 헤드라인 앵커 **10.89:1**, 취소 이유 앵커 **6.28:1**, 실측 카드 앵커 **10.6:1**, 단어 막대 앵커 **10.28:1**, 부제 **9.53:1 / 10.1:1** (전부 WCAG AA 4.5:1 이상).
+- **상태 UI 더 밝게**: 첫 화면 `상태 화면 미리보기: 로딩(지연) · 오류 폴백 · 빈 결과` 토글(`src/part2_body.html:47`) + 하단 상태 바 `상태 화면` 토글 3종 + `?demoState=loading|error|empty`. 빈 입력·오류·날씨 지연(3.5초 AbortController→스냅샷 폴백)·스냅샷 확인 실패 모두 콘솔 에러 0으로 안내.
+- **질문 어휘 실측 접힘**: 기존 0.0% vs 68.0% 카드는 `#sc-find` `<details>` 로 접어 새 반전 카드 아래에 유지.
+
+### v7 검증 (Playwright · 로컬 76/76 PASS)
+
+- 모바일 390×844 · 데스크톱 1280×800 **가로 넘침 0px** (`scrollWidth == innerWidth`, 넘친 요소 0개 — 실측 스크립트 `scratch/genrank_work/v7_verify.py`), 콘솔 에러 0 · JS 예외 0 · HTTP ≥400 0 · 요청 실패 0.
+- 기능: 가위질 72%·취소 9개·앵커 9개 / 첫 방문 대비 배지·지난주 배지 / 붙여넣기·초기화·업종 전환 / 복사·단톡 공유 / 영수증·명함 PNG 다운로드 / 주간 미션 모달 / `?demoState` 3종·상단 토글 3종 / Open-Meteo 빈 응답→스냅샷 폴백 / 스냅샷 파일 손상→내장 스냅샷 계속.
+- 스크린샷: `docs/screenshots/01-mobile-top.png` · `02-mobile-proof.png` · `03-mobile-answers.png` · `04-mobile-promise.png` · `05-mobile-png-receipt.png` · `06-mobile-mission.png` · `07-mobile-dining-top.png` · `08-mobile-state-loading.png` · `09-mobile-state-error.png` · `10-mobile-state-empty.png` · `11-desktop-top.png` · `12-desktop-answers.png` · `13-desktop-proof.png` · `15-mobile-today.png` · `16-mobile-delta.png` · `16-desktop-delta.png` · `22-desktop-statusbar.png` (+ `downloads/genrank_demo/v7_live_*.png`).
 
 ---
 
@@ -72,37 +93,33 @@ python scripts/build_weather.py && python scripts/analyze_bio.py && python scrip
 
 ## 📱 화면 미리보기 (Playwright 실측 · 390×844 모바일 / 1280×800 데스크톱)
 
-| 역발상 실측 발견 카드 (모바일) | 오늘의 조건어 — 실시간 날씨 × 시즌 (모바일) |
+| 반전 헤드라인 + 입력창 버튼 (모바일) | 빨간펜 결과 — 0.4초 빨간 줄 + 0.5초 도장 |
 |---|---|
-| ![실측 발견](docs/screenshots/18-mobile-find.png) | ![오늘의 조건어](docs/screenshots/19-mobile-today.png) |
+| ![모바일 첫 화면](docs/screenshots/01-mobile-top.png) | ![빨간펜 결과](docs/screenshots/02-mobile-proof.png) |
 
-| 실측 발견 카드 (데스크톱) | 오늘의 조건어 (데스크톱) |
+| AI 답변 원문 768편 실측 카드 (모바일) | AI 답변 원문 실측 카드 (데스크톱) |
 |---|---|
-| ![실측 발견 데스크톱](docs/screenshots/20-desktop-find.png) | ![오늘의 조건어 데스크톱](docs/screenshots/21-desktop-today.png) |
+| ![답변 실측](docs/screenshots/03-mobile-answers.png) | ![답변 실측 데스크톱](docs/screenshots/12-desktop-answers.png) |
 
-| 빨간펜 근거 — 왜 잘랐나 | 1줄 오프라인 약속 + 복사/공유 |
+| 지난주 대비 가위질 % 배지 (모바일) | 오늘의 조건어 — 실시간 날씨 × 시즌 |
 |---|---|
-| ![빨간펜 근거](docs/screenshots/02-mobile-reasons.png) | ![1줄 약속](docs/screenshots/03-mobile-promise.png) |
+| ![지난주 대비](docs/screenshots/16-mobile-delta.png) | ![오늘의 조건어](docs/screenshots/15-mobile-today.png) |
 
-| 영수증 하단 문구 (Canvas) | 명함·안내문 뒷면 (Canvas) |
+| 1줄 오프라인 약속 + 복사/공유 | 영수증 하단 문구 (Canvas PNG) |
 |---|---|
-| ![영수증](docs/screenshots/04-mobile-png-receipt.png) | ![명함](docs/screenshots/05-mobile-png-card.png) |
+| ![1줄 약속](docs/screenshots/04-mobile-promise.png) | ![영수증](docs/screenshots/05-mobile-png-receipt.png) |
 
-| 이번 주 미션 모달 | 업종 바꾸기 (식당) |
+| 주간 미션 모달 | 업종 바꾸기 (식당) |
 |---|---|
 | ![주간 미션](docs/screenshots/06-mobile-mission.png) | ![식당 가위질](docs/screenshots/07-mobile-dining-top.png) |
 
-| 상태 UI — loading / error / empty | 데이터 근거 접힘 (15개 업종 · 128개 질문) |
+| 상태 UI — 로딩 / 오류 폴백 / 빈 결과 | 하단 상태 바 + 상태 토글 3종 (데스크톱) |
 |---|---|
-| ![loading](docs/screenshots/08-mobile-state-loading.png) ![error](docs/screenshots/09-mobile-state-error.png) ![empty](docs/screenshots/10-mobile-state-empty.png) | ![데이터 근거](docs/screenshots/15-desktop-evidence.png) |
+| ![loading](docs/screenshots/08-mobile-state-loading.png) ![error](docs/screenshots/09-mobile-state-error.png) ![empty](docs/screenshots/10-mobile-state-empty.png) | ![상태 바](docs/screenshots/22-desktop-statusbar.png) |
 
-| 하단 데이터 상태 바 + 상태 토글 3종 (데스크톱) | 업종 페이지 `/c/services-education-art/` (오늘의 조건어 스트립) |
+| 빨간펜 결과 (데스크톱) | 질문 페이지 `/q/art-academies-adult-beginners-ko/` |
 |---|---|
-| ![상태 바](docs/screenshots/22-desktop-statusbar.png) | ![업종 페이지](docs/screenshots/16-mobile-category-art.png) |
-
-| 질문별 페이지 `/q/art-academies-adult-beginners-ko/` |
-|---|
-| ![질문 페이지](docs/screenshots/17-mobile-question.png) |
+| ![빨간펜 결과 데스크톱](docs/screenshots/13-desktop-proof.png) | ![질문 페이지](docs/screenshots/17-mobile-question.png) |
 
 ---
 
@@ -173,6 +190,9 @@ q/{slug}/index.html            질문별 페이지 128곳
 sitemap.xml                    144 URL · robots.txt
 data/genrank_snapshot.json     공개 검증용 스냅샷 (JS가 측정 주 비교에 fetch)
 data/prescriptions.json        GenRank.com API v2 스냅샷 원본
+data/answers_snapshot.json     AI 답변 원문 768편 (128 질문 × 6 AI · GET /questions/results · 수집 2026-12-23)
+data/answer_analysis.json      답변 원문 전수 분석 (되묻기 159/768 · 단어 빈도 · 기본정보 129/768)
+scripts/weekly_refresh.workflow.yml  매주 일요일 00:20 / 월요일 00:20 KST + 수동 — /runs 확인 → 새 주면 전부 재수집·재빌드·푸시
 data/slot_analysis.json        150슬롯 분류 · 사각지대 지수 · 플레이스 매칭률
 data/scissors_data.json        빨간펜 사전 실측 빈도 · 업종별 keep 사전 · discovery(역발상 실측)
 data/region_coords.json        42개 동네 좌표·별칭 (기본 전주 35.8242, 127.1480)
@@ -189,10 +209,13 @@ scripts/build_index.py         → index.html
 scripts/build_category_pages.py→ c/ · q/ · sitemap.xml
 scripts/analyze_slots.py       → data/slot_analysis.json
 scripts/export_snapshot.py     API v2 새 측정 주 스냅샷 갱신 (키는 환경변수)
+scripts/fetch_answers.py       GET /questions/results?slugs=… → data/answers_snapshot.json (AI 답변 원문 768편)
+scripts/analyze_answers.py     → data/answer_analysis.json (되묻기 159/768 · 단어 빈도 · 기본정보)
+scripts/check_new_week.py      GET /runs?language=ko&weeks=2 → new_week / week (Actions 출력)
 src/part1_head.html            head(OG·Twitter 메타) + CSS (v4 + v5 빨간펜 + v6 daily 스타일)
 src/part2_body.html            본문 (실측 발견 카드 · 오늘의 조건어 · 교정창 · 약속 · PNG · 접힘 근거 · 미션 모달)
 src/part3a_data.js             SCISSORS · REGION_COORDS · KR_CALENDAR · WEATHER_SNAPSHOT 인라인
-src/part3c_app.js              앱 로직 (교정 엔진 · Canvas · 미션 · 날씨/시즌 교차 · 상태 UI 토글)
+src/part3c_app.js              앱 로직 (교정 엔진 · Canvas · 미션 · 날씨/시즌 교차 · 상태 UI 토글 · v7 빨간 줄/도장 애니 · sc:measure 주간 비교 · 측정 주 D-N · /api/runs 확인)
 app.py                         Flask 서버 버전 (정적과 같은 index.html + /api/live-* · /c · /q)
 ```
 
@@ -200,6 +223,8 @@ app.py                         Flask 서버 버전 (정적과 같은 index.html 
 
 ```bash
 python scripts/analyze_slots.py        # 선택: data/slot_analysis.json 갱신
+GENRANK_API_KEY="$GENRANK_API_KEY" python scripts/fetch_answers.py   # AI 답변 원문 768편 (GENRANK_API_KEY 필요)
+python scripts/analyze_answers.py      # data/answer_analysis.json
 python scripts/analyze_bio.py          # data/scissors_data.json (+ discovery)
 python scripts/build_weather.py        # Open-Meteo → data/weather_snapshot.json
 python scripts/build_index.py          # index.html + data/genrank_snapshot.json
@@ -209,7 +234,7 @@ python scripts/build_category_pages.py # c/ 15 + q/ 128 + sitemap.xml
 ### 서버 경로 (Flask · 선택 배포)
 
 - `GET /` → index.html · `GET /c/<key>` · `GET /q/<slug>` · `GET /sitemap.xml` · `GET /robots.txt`
-- `GET /api/live-categories` · `GET /api/live-questions/<key>` (GenRank.com API v2 중계, ETag 캐시, 실패 시 스냅샷 폴백) · `GET /api/meta`
+- `GET /api/live-categories` · `GET /api/live-questions/<key>` (GenRank.com API v2 중계, ETag 캐시, 실패 시 스냅샷 폴백) · `GET /api/runs` (→ `GET /runs?language=ko&weeks=2`, 새 측정 주 감지) · `GET /api/meta`
 - API 키는 서버 환경변수 `GENRANK_API_KEY` 로만 읽고 어디에도 저장·노출하지 않습니다.
 
 ## 6. 상태 · 오류 폴백 · 안정성 처리

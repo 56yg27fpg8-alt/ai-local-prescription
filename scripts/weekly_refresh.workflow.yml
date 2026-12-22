@@ -1,0 +1,68 @@
+name: weekly-refresh
+
+# GenRank.com 주간 측정(매주 일요일 00:00 KST) 직후 새 측정 주를 확인하고,
+# 새 주가 완료되면 AI 답변 원문과 질문 스냅샷을 다시 받아 화면을 다시 만듭니다.
+#   · 확인: GET /runs?language=ko&weeks=2  (scripts/check_new_week.py)
+#   · 갱신: scripts/export_snapshot.py → scripts/fetch_answers.py → scripts/analyze_answers.py
+#           → scripts/analyze_bio.py → scripts/build_weather.py → scripts/build_index.py
+#           → scripts/build_category_pages.py → commit & push (GitHub Pages 자동 배포)
+# 준비물: 저장소 Settings → Secrets and variables → Actions 에 GENRANK_API_KEY (대회 키, 값은 저장소에 없음)
+
+on:
+  schedule:
+    - cron: '20 15 * * 6'   # 일요일 00:20 KST (토요일 15:20 UTC)
+    - cron: '20 15 * * 0'   # 월요일 00:20 KST 재확인 — 일요일 측정이 늦게 끝난 경우 대비
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check new measurement week (GET /runs?language=ko&weeks=2)
+        id: check
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: python scripts/check_new_week.py --github-output
+
+      - name: Refetch answers and rebuild pages (only when a new week is completed)
+        if: steps.check.outputs.new_week == 'true'
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: |
+          python scripts/export_snapshot.py
+          cp data/prescriptions.json data/genrank_snapshot.json
+          python scripts/fetch_answers.py
+          python scripts/analyze_answers.py
+          python scripts/analyze_bio.py
+          python scripts/build_weather.py
+          python scripts/build_index.py
+          python scripts/build_category_pages.py
+
+      - name: Commit and push (GitHub Pages rebuilds automatically)
+        if: steps.check.outputs.new_week == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data index.html c q sitemap.xml
+          if git diff --cached --quiet; then
+            echo "no changes to commit"
+          else
+            git commit -m "chore: weekly refresh — 새 측정 주 ${{ steps.check.outputs.week }} 반영 (응답 저장 → 재계산)"
+            git push
+          fi

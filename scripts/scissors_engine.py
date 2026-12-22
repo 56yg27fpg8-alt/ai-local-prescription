@@ -128,6 +128,16 @@ def find_spans(text: str, cat_key: str, sd: dict) -> list[dict]:
     return merged
 
 
+def _clip(txt: str, n: int = 24) -> str:
+    txt = (txt or "").strip()
+    return txt if len(txt) <= n else txt[: n - 1].rstrip() + "…"
+
+
+def _link_q(txt: str) -> str:
+    """같은 줄에 붙는 명확한 앵커 텍스트 — 'GenRank.com 원문: <질문> ↗'."""
+    return f"GenRank.com 원문: {_clip(txt)} ↗"
+
+
 def cut_reason(t: dict, cat_key: str, cat: dict, sd: dict, k_cat: int, pct_cat: float) -> dict:
     """빨간펜 이유 한 줄 + 근거 링크. 수치는 data/scissors_data.json 의 실측값 그대로."""
     short = cat.get("short", "")
@@ -145,13 +155,13 @@ def cut_reason(t: dict, cat_key: str, cat: dict, sd: dict, k_cat: int, pct_cat: 
                 "kind": "saturated",
                 "detail": f"이 업종 질문 {n_cat}개 중 {k_cat}개({pct_cat:.1f}%)가 이 말을 씀 — 모두가 쓰는 포화 단어",
                 "link": ex["u"],
-                "link_label": "질문 원문 ↗",
+                "link_label": _link_q(ex["t"]),
                 "tip": ex["t"],
             }
         return {
             "kind": "saturated",
             "detail": f"이 업종 질문 {n_cat}개 중 {k_cat}개({pct_cat:.1f}%)가 이 말을 씀 — 모두가 쓰는 포화 단어",
-            "link": cat_url, "link_label": f"GenRank {short} 질문 {n_cat}개 보기 ↗", "tip": "",
+            "link": cat_url, "link_label": f"GenRank.com 원문: {short} 질문 {n_cat}개 ↗", "tip": "",
         }
 
     # (2) 이 업종 질문에는 한 번도 없음
@@ -161,7 +171,7 @@ def cut_reason(t: dict, cat_key: str, cat: dict, sd: dict, k_cat: int, pct_cat: 
                 "kind": "zero",
                 "detail": "GenRank 활성 질문 128개 중 0개(0.0%) — AI가 묻지 않는 말",
                 "link": cat_url,
-                "link_label": f"GenRank {short} 질문 {n_cat}개 보기 ↗",
+                "link_label": f"GenRank.com 원문: {short} 질문 {n_cat}개 ↗",
                 "tip": "128개 질문에 한 번도 안 나온 말 — AI는 이 말을 묻지 않습니다.",
             }
         ex0 = t["examples"][0] if t.get("examples") else None
@@ -169,20 +179,20 @@ def cut_reason(t: dict, cat_key: str, cat: dict, sd: dict, k_cat: int, pct_cat: 
             return {
                 "kind": "zero",
                 "detail": f"이 업종 질문 {n_cat}개 중 0개 · 전체 128개 중 {t['q_all']}개({t['pct']}%) — '{ex0['t']}' 같은 다른 업종 질문에만",
-                "link": ex0["u"], "link_label": "질문 원문 ↗", "tip": ex0["t"],
+                "link": ex0["u"], "link_label": _link_q(ex0["t"]), "tip": ex0["t"],
             }
         return {"kind": "zero", "detail": f"이 업종 질문 {n_cat}개 중 0개 · 전체 128개 중 {t['q_all']}개({t['pct']}%)",
-                "link": cat_url, "link_label": f"GenRank {short} 질문 {n_cat}개 보기 ↗", "tip": ""}
+                "link": cat_url, "link_label": f"GenRank.com 원문: {short} 질문 {n_cat}개 ↗", "tip": ""}
 
     # (3) 이 업종 질문에 나오긴 하지만, 프랜차이즈·브랜드 질문에만 (by_cat_nf == 0)
     if k_nf == 0 and cat_ex:
         return {
             "kind": "franchise",
             "detail": f"이 업종 질문 {n_cat}개 중 0개 — 프랜차이즈·브랜드 질문('{cat_ex['t']}')에만 나오는 말",
-            "link": cat_ex["u"], "link_label": "질문 원문 ↗", "tip": cat_ex["t"],
+            "link": cat_ex["u"], "link_label": _link_q(cat_ex["t"]), "tip": cat_ex["t"],
         }
     return {"kind": "zero", "detail": f"이 업종 질문 {n_cat}개 중 0개", "link": cat_url,
-            "link_label": f"GenRank {short} 질문 {n_cat}개 보기 ↗", "tip": ""}
+            "link_label": f"GenRank.com 원문: {short} 질문 {n_cat}개 ↗", "tip": ""}
 
 
 def brand_reason(b: dict, cat: dict, sd: dict) -> dict:
@@ -194,7 +204,7 @@ def brand_reason(b: dict, cat: dict, sd: dict) -> dict:
         "kind": "brand",
         "detail": f"GenRank {short} 상위 10곳 {b['rank']}위 브랜드명 '{b['name']}'{sc_txt} — 이미 그 브랜드가 차지한 말",
         "link": cat_url,
-        "link_label": f"GenRank {short} 상위 10곳 보기 ↗",
+        "link_label": f"GenRank.com 원문: {short} 상위 10곳 ↗",
         "tip": "",
     }
 
@@ -271,7 +281,7 @@ def manuscript_html(pieces: list[dict]) -> str:
             r = p["reason"]
             tip = f"{p['no']}. {p['label']} — {r['detail']}"
             out.append(
-                f'<del class="sc-cut" title="{esc(tip)}" aria-label="{esc(tip)}" data-no="{p["no"]}">'
+                f'<del class="sc-cut" title="{esc(tip)}" aria-label="{esc(tip)}" data-no="{p["no"]}" style="--i:{p["no"]}">'
                 f'{esc(p["text"])}<span class="sc-cutno" aria-hidden="true">{p["no"]}</span></del>'
             )
         elif p["kind"] == "keep":

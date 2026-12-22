@@ -69,6 +69,8 @@ function termsFor(catKey) {
   return list;
 }
 
+function clipQ(txt, n) { txt = String(txt || '').trim(); n = n || 22; return txt.length <= n ? txt : txt.slice(0, n - 1).replace(/\s+$/, '') + '…'; }
+function linkQ(txt) { return 'GenRank.com 원문: ' + clipQ(txt) + ' ↗'; }
 function cutReason(t, catKey, kCat, pctCat) {
   const cat = SD.cats[catKey];
   const short = cat.short || '';
@@ -81,30 +83,30 @@ function cutReason(t, catKey, kCat, pctCat) {
 
   if (kCat > 0 && pctCat >= sat) {
     return ex
-      ? { kind: 'saturated', detail: `이 업종 질문 ${nCat}개 중 ${kCat}개(${pctCat.toFixed(1)}%)가 이 말을 씀 — 모두가 쓰는 포화 단어`, link: ex.u, linkLabel: '질문 원문 ↗', tip: ex.t }
-      : { kind: 'saturated', detail: `이 업종 질문 ${nCat}개 중 ${kCat}개(${pctCat.toFixed(1)}%)가 이 말을 씀 — 모두가 쓰는 포화 단어`, link: catUrl, linkLabel: `GenRank ${short} 질문 ${nCat}개 보기 ↗`, tip: '' };
+      ? { kind: 'saturated', detail: `이 업종 질문 ${nCat}개 중 ${kCat}개(${pctCat.toFixed(1)}%)가 이 말을 씀 — 모두가 쓰는 포화 단어`, link: ex.u, linkLabel: linkQ(ex.t), tip: ex.t }
+      : { kind: 'saturated', detail: `이 업종 질문 ${nCat}개 중 ${kCat}개(${pctCat.toFixed(1)}%)가 이 말을 씀 — 모두가 쓰는 포화 단어`, link: catUrl, linkLabel: `GenRank.com 원문: ${short} 질문 ${nCat}개 ↗`, tip: '' };
   }
   if (kCat === 0) {
     if (t.q_all === 0) {
-      return { kind: 'zero', detail: 'GenRank 활성 질문 128개 중 0개(0.0%) — AI가 묻지 않는 말', link: catUrl, linkLabel: `GenRank ${short} 질문 ${nCat}개 보기 ↗`, tip: '128개 질문에 한 번도 안 나온 말 — AI는 이 말을 묻지 않습니다.' };
+      return { kind: 'zero', detail: 'GenRank 활성 질문 128개 중 0개(0.0%) — AI가 묻지 않는 말', link: catUrl, linkLabel: `GenRank.com 원문: ${short} 질문 ${nCat}개 ↗`, tip: '128개 질문에 한 번도 안 나온 말 — AI는 이 말을 묻지 않습니다.' };
     }
     const ex0 = (t.examples && t.examples[0]) || null;
     if (ex0) {
-      return { kind: 'zero', detail: `이 업종 질문 ${nCat}개 중 0개 · 전체 128개 중 ${t.q_all}개(${t.pct}%) — '${ex0.t}' 같은 다른 업종 질문에만`, link: ex0.u, linkLabel: '질문 원문 ↗', tip: ex0.t };
+      return { kind: 'zero', detail: `이 업종 질문 ${nCat}개 중 0개 · 전체 128개 중 ${t.q_all}개(${t.pct}%) — '${ex0.t}' 같은 다른 업종 질문에만`, link: ex0.u, linkLabel: linkQ(ex0.t), tip: ex0.t };
     }
-    return { kind: 'zero', detail: `이 업종 질문 ${nCat}개 중 0개 · 전체 128개 중 ${t.q_all}개(${t.pct}%)`, link: catUrl, linkLabel: `GenRank ${short} 질문 ${nCat}개 보기 ↗`, tip: '' };
+    return { kind: 'zero', detail: `이 업종 질문 ${nCat}개 중 0개 · 전체 128개 중 ${t.q_all}개(${t.pct}%)`, link: catUrl, linkLabel: `GenRank.com 원문: ${short} 질문 ${nCat}개 ↗`, tip: '' };
   }
   if (kCat > 0 && kNf === 0 && catEx) {
-    return { kind: 'franchise', detail: `이 업종 질문 ${nCat}개 중 0개 — 프랜차이즈·브랜드 질문('${catEx.t}')에만 나오는 말`, link: catEx.u, linkLabel: '질문 원문 ↗', tip: catEx.t };
+    return { kind: 'franchise', detail: `이 업종 질문 ${nCat}개 중 0개 — 프랜차이즈·브랜드 질문('${catEx.t}')에만 나오는 말`, link: catEx.u, linkLabel: linkQ(catEx.t), tip: catEx.t };
   }
-  return { kind: 'zero', detail: `이 업종 질문 ${nCat}개 중 0개`, link: catUrl, linkLabel: `GenRank ${short} 질문 ${nCat}개 보기 ↗`, tip: '' };
+  return { kind: 'zero', detail: `이 업종 질문 ${nCat}개 중 0개`, link: catUrl, linkLabel: `GenRank.com 원문: ${short} 질문 ${nCat}개 ↗`, tip: '' };
 }
 
 function brandReason(b, catKey) {
   const cat = SD.cats[catKey];
   const catUrl = cat.url || ('https://www.genrank.com/ko-kr/c/' + catKey);
   const sc = (typeof b.score === 'number') ? ` (${b.score.toFixed(1)}점)` : '';
-  return { kind: 'brand', detail: `GenRank ${cat.short} 상위 10곳 ${b.rank}위 브랜드명 '${b.name}'${sc} — 이미 그 브랜드가 차지한 말`, link: catUrl, linkLabel: `GenRank ${cat.short} 상위 10곳 보기 ↗`, tip: '' };
+  return { kind: 'brand', detail: `GenRank ${cat.short} 상위 10곳 ${b.rank}위 브랜드명 '${b.name}'${sc} — 이미 그 브랜드가 차지한 말`, link: catUrl, linkLabel: `GenRank.com 원문: ${cat.short} 상위 10곳 ↗`, tip: '' };
 }
 
 function cleanSurv(s) {
@@ -218,7 +220,7 @@ function manuscriptHTML(res) {
   res.pieces.forEach((p) => {
     if (p.kind === 'cut') {
       const tip = `${p.no}. ${p.label} — ${p.reason.detail}`;
-      out += `<del class="sc-cut" title="${esc(tip)}" aria-label="${esc(tip)}" data-no="${p.no}">${esc(p.text)}<span class="sc-cutno" aria-hidden="true">${p.no}</span></del>`;
+      out += `<del class="sc-cut" title="${esc(tip)}" aria-label="${esc(tip)}" data-no="${p.no}" style="--i:${p.no}">${esc(p.text)}<span class="sc-cutno" aria-hidden="true">${p.no}</span></del>`;
     } else if (p.kind === 'keep') {
       const k = p.term;
       const tip = (k && k.q && k.q[0]) ? `GenRank 질문에 실제로 나오는 말 — '${k.q[0].t}'` : 'GenRank 질문에 실제로 나오는 말';
@@ -270,6 +272,85 @@ function renderProof(res) {
   }
   const sv = $('sc-survive');
   if (sv) sv.textContent = res.surviveLines.length ? ('남은 줄 — ' + res.surviveLines.map((l) => '“' + l + '”').join(' · ')) : '남은 줄이 없어요';
+  animateProof(res, empty);
+  updateDelta(res, empty);
+}
+
+/* ---------- v7 — 빨간 줄 그어짐(0.4초) + ‘가위질 XX%’ 도장(0.5초) ---------- */
+let lastProofSig = null;
+function animateProof(res, empty) {
+  const sig = [state.cat, res.cutCount, res.cutChars, empty ? 'e' : 't'].join('|');
+  if (sig === lastProofSig) return;
+  lastProofSig = sig;
+  const manu = $('sc-manuscript'), stats = $('sc-stats');
+  if (manu) {
+    manu.classList.remove('pen-anim');
+    void manu.offsetWidth;
+    if (!empty && res.cutCount > 0) manu.classList.add('pen-anim');
+  }
+  if (stats) {
+    stats.classList.remove('stamped');
+    void stats.offsetWidth;
+    if (!empty && res.cutCount > 0) stats.classList.add('stamped');
+  }
+}
+
+/* ---------- v7 — 주간 재측정 루프: localStorage 에 지난 측정 주·가위질 % 저장 ---------- */
+const MEASURE_KEY = 'sc:measure';
+let PREV_MEASURE = null, measureTimer = null;
+function loadMeasure() {
+  try {
+    const d = JSON.parse(lsGet(MEASURE_KEY) || 'null');
+    return (d && d.week && typeof d.pct === 'number') ? d : null;
+  } catch (e) { return null; }
+}
+function saveMeasure(pct) {
+  lsSet(MEASURE_KEY, JSON.stringify({ week: META.week_start, pct: pct, at: Date.now() }));
+}
+function updateDelta(res, empty) {
+  const el = $('sc-delta'); if (!el) return;
+  if (empty) { el.hidden = true; el.textContent = ''; return; }
+  const cur = res.cutPct;
+  if (PREV_MEASURE) {
+    const prev = PREV_MEASURE.pct;
+    const d = cur - prev;
+    const sameWeek = PREV_MEASURE.week === META.week_start;
+    const label = sameWeek ? '지난 방문 대비' : ('지난주(' + PREV_MEASURE.week + ') 대비');
+    const arrow = d < 0 ? ('▼ ' + Math.abs(d) + '%p') : d > 0 ? ('▲ ' + d + '%p') : '= 0%p';
+    const tail = d < 0 ? '빨간 줄이 ' + Math.abs(d) + '%p 줄었어요' : d > 0 ? '빨간 줄이 ' + d + '%p 늘었어요' : '그대로예요';
+    el.className = 'sc-delta ' + (d < 0 ? 'down' : d > 0 ? 'up' : 'same');
+    el.innerHTML = '<span class="sd-k">' + esc(label) + '</span> <span class="sd-v">' + prev + '% → <b>' + cur + '%</b></span> <span class="sd-d">' + arrow + '</span> <span class="sd-t">' + tail + '</span>';
+    el.hidden = false;
+  } else {
+    el.className = 'sc-delta first';
+    el.innerHTML = '<span class="sd-k">이번 주 첫 측정</span> <span class="sd-v"><b>' + cur + '%</b></span> <span class="sd-t">이 기기에 저장해 두었다가, 다시 열면 ‘지난주 대비’ 변화를 보여 드려요</span>';
+    el.hidden = false;
+  }
+  clearTimeout(measureTimer);
+  measureTimer = setTimeout(() => { saveMeasure(cur); }, 700);
+}
+
+/* ---------- v7 — 측정 주 배지: 측정 주 2026-12-20 · 다음 측정 2026-12-27 (D-N) ---------- */
+function renderWeekBadge() {
+  const now = kstNow();
+  const todayKey = ymd(now);
+  const curWeek = weekStartKey(now);
+  const metaWeek = META.week_start || curWeek;
+  const nextWeek = addDays(metaWeek, 7);
+  const dLeft = Math.round((Date.parse(nextWeek + 'T00:00:00Z') - Date.parse(todayKey + 'T00:00:00Z')) / 86400000);
+  const elW = $('week-badge-wk'), elN = $('week-badge-next'), elD = $('week-badge-d'), elB = $('week-badge');
+  if (elW) elW.textContent = metaWeek;
+  if (elN) elN.textContent = nextWeek;
+  const due = curWeek > metaWeek || dLeft <= 0;
+  if (elD) {
+    elD.textContent = due ? (curWeek > metaWeek ? '새 측정 주 열림' : 'D-day') : ('(D-' + dLeft + ')');
+    if (due) elD.classList.add('due'); else elD.classList.remove('due');
+  }
+  if (elB) elB.classList.toggle('due', due);
+  if (curWeek > metaWeek) {
+    showWarning('<b>새 측정 주(' + esc(curWeek) + ')가 열렸어요.</b> 이 화면은 ' + esc(metaWeek) + ' 스냅샷 기준입니다 — 새로고침하면 새 주 질문으로 다시 잘립니다. <span class="lw-sub">자동 갱신 <code>scripts/check_new_week.py</code> 가 <code>GET /runs?language=ko&amp;weeks=2</code> 로 새 주를 확인해 스냅샷과 화면을 다시 만듭니다(GitHub Actions <code>scripts/weekly_refresh.workflow.yml</code>).</span>');
+  }
+  return { curWeek: curWeek, metaWeek: metaWeek, nextWeek: nextWeek, dLeft: dLeft };
 }
 
 /* ---------- 카테고리 칩 · 조건 예시 ---------- */
@@ -415,7 +496,7 @@ function shareText() {
   const rec = todayRec();
   const out = [head, line];
   if (rec) out.push(`오늘의 조건어: ${rec.condition} (${rec.date} ${rec.weekday} · ${rec.temp === null ? '' : Number(rec.temp).toFixed(1) + '℃ ' + rec.weather} · Open-Meteo)`);
-  out.push(`내 소개글에서 AI가 이미 뺏어 간 뻔한 말만 빨간 줄로 지워 드립니다 → ${url}`);
+  out.push(`AI 답변 768편 중 159편(20.7%)은 가게를 대지 않고 ‘어느 지역에서 찾으세요?’라고 되물었습니다 — 내 소개글에서 뻔한 말만 빨간 줄로 지웁니다 → ${url}`);
   out.push('출처: GenRank.com (측정 주 ' + META.week_start + ' · 방법론 v' + META.methodology_version + ')');
   return out.join('\n');
 }
@@ -875,6 +956,26 @@ function resetDemoState() {
   toast('초기 문장(미술학원 · 전주 경원동)으로 되돌렸어요');
 }
 
+async function checkRunsNewWeek() {
+  // 실시간 경로: window.GENRANK_CONFIG.apiBase 가 설정된 서버(Flask)에서만 호출 —
+  // 서버 /api/runs 가 GenRank.com  GET /runs?language=ko&weeks=2  를 대신 불러 줍니다.
+  if (!API_BASE || IS_STATIC_HOST) return;
+  try {
+    const r = await fetch(API_BASE.replace(/\/$/, '') + '/runs?language=ko&weeks=2', { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    const wk = d && (d.latest_completed || d.week_start);
+    if (wk && wk > META.week_start) {
+      showWarning(`<b>GenRank.com 새 측정 주(${esc(wk)})가 열렸어요.</b> 이 화면은 ${esc(META.week_start)} 스냅샷 기준입니다 — 새로고침하면 새 주 질문으로 다시 잘립니다. <span class="lw-sub">확인 경로: <code>/api/runs</code> → <code>GET /runs?language=ko&amp;weeks=2</code></span>`);
+      setStatusNote(`/runs?language=ko&weeks=2 → 새 측정 주 ${wk} 감지 (완료 ${d.served_as || 'live'})`);
+    } else if (wk) {
+      setStatusNote(`/runs?language=ko&weeks=2 확인 — 최신 완료 주 ${wk} (측정 주 ${META.week_start} 그대로)`);
+    }
+  } catch (e) {
+    setStatusNote(`정적 검증 스냅샷 v${META.methodology_version} · /api/runs 확인 실패 — 내장 스냅샷으로 계속 사용`);
+  }
+}
+
 async function checkSnapshot() {
   if (!/^https?:$/.test(location.protocol)) { setStatusNote(`정적 검증 스냅샷 v${META.methodology_version} · 내장 스냅샷 사용 중`); return; }
   try {
@@ -886,12 +987,13 @@ async function checkSnapshot() {
       showWarning(`<b>새 측정 주(${esc(wk)})가 열렸습니다.</b> 이 화면은 ${esc(META.week_start)} 스냅샷으로 자르고 있어요 — 새로고침하면 새 주 질문으로 다시 잘립니다.`);
       setStatusNote(`새 측정 주 ${wk} 감지 — 새로고침하면 최신 질문으로 갱신`);
     } else if (wk) {
-      setStatusNote(`정적 검증 스냅샷 v${META.methodology_version} · data/genrank_snapshot.json 확인됨 (측정 주 ${wk})`);
+      setStatusNote(`정적 검증 스냅샷 v${META.methodology_version} · data/genrank_snapshot.json 확인됨 (측정 주 ${wk}) · 새 주는 scripts/check_new_week.py (GET /runs) 가 확인`);
     }
     lsSet('sc:lastcheck', String(Date.now()));
   } catch (e) {
     setStatusNote(`정적 검증 스냅샷 v${META.methodology_version} · 스냅샷 파일 확인 실패 — 내장 스냅샷으로 계속 사용`);
   }
+  checkRunsNewWeek();
 }
 
 /* =====================================================================
@@ -1126,6 +1228,8 @@ function fetchLiveWeather() {
    부트
    ===================================================================== */
 function boot() {
+  PREV_MEASURE = loadMeasure();
+  renderWeekBadge();
   const draft = restoreDraft();
   const pCat = getParamCat();
   state.cat = pCat || (draft && SD.cats[draft.cat] ? draft.cat : DEFAULT_CAT);
@@ -1170,6 +1274,30 @@ function boot() {
     state.textEdited = true;
     clearTimeout(inTimer);
     inTimer = setTimeout(() => refresh(), 40);
+  });
+  // v7 — 내 소개글 바로 붙여넣기 · 초기 문장으로 (입력창 바로 옆)
+  const pasteBtn = $('btn-paste');
+  if (pasteBtn) pasteBtn.addEventListener('click', async () => {
+    let txt = '';
+    try {
+      if (navigator.clipboard && navigator.clipboard.readText) txt = await navigator.clipboard.readText();
+    } catch (e) { txt = ''; }
+    if (!txt || !txt.trim()) {
+      toast('클립보드가 비어 있거나 읽기 권한이 없어요 — 입력창을 길게 눌러 붙여넣어 주세요');
+      const ta = $('bio-input'); if (ta) ta.focus();
+      return;
+    }
+    $('bio-input').value = txt.trim().slice(0, 1200);
+    state.textEdited = true;
+    refresh();
+    toast('붙여넣은 소개글에 빨간 줄을 그었어요');
+  });
+  const resetInputBtn = $('btn-reset-input');
+  if (resetInputBtn) resetInputBtn.addEventListener('click', () => {
+    const c = SD.cats[state.cat];
+    $('bio-input').value = c.example_bio; state.text = c.example_bio; state.textEdited = false;
+    refresh();
+    toast('초기 문장으로 되돌렸어요');
   });
   // 약속 한 줄 입력
   ['inp-dong', 'inp-core', 'inp-cond'].forEach((id) => {

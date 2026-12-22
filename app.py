@@ -8,6 +8,8 @@ GET  /api/live-categories       live question counts for the 15 업종 from GenR
 GET  /api/live-questions/<key>  live questions + top-10 leaders for one 업종
                                 (GET /categories/{key}/questions + /rankings), ETag-cached,
                                 falls back to the committed snapshot (data/prescriptions.json)
+GET  /api/runs                  new measurement week check (GET /runs?language=ko&weeks=2),
+                                falls back to the snapshot week
 GET  /c/<key>                   server-rendered category page (first HTML already has the questions)
 GET  /q/<slug>                  server-rendered question page
 GET  /sitemap.xml, /robots.txt
@@ -440,6 +442,48 @@ def sitemap():
 def robots():
     base = request.url_root.rstrip("/")
     return Response(f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n", mimetype="text/plain")
+
+
+@app.get("/api/runs")
+def api_runs():
+    """새 측정 주 감지 — GenRank.com GET /runs?language=ko&weeks=2 를 서버에서 대신 확인한다.
+
+    응답: { served_as, source, api_route, week_start(화면 스냅샷 주), latest_completed(최신 완료 주),
+           methodology_version, runs[], checked_at }
+    업스트림 실패·키 없음 → served_as:"snapshot" 으로 스냅샷 주를 그대로 알려 준다(오류 화면 없음).
+    """
+    snap = load_snapshot()
+    try:
+        weeks = max(1, min(26, int(request.args.get("weeks", "2"))))
+    except ValueError:
+        weeks = 2
+    data, status = gr_get("/runs", {"language": "ko", "scope": "national", "weeks": weeks})
+    if data and isinstance(data.get("runs"), list):
+        runs = [{"week_start": r.get("week_start"), "status": r.get("status"),
+                 "questions_total": r.get("questions_total"), "questions_completed": r.get("questions_completed"),
+                 "completed_at": r.get("completed_at")} for r in data["runs"]]
+        done = [r for r in runs if r.get("status") == "completed"]
+        return jsonify({
+            "served_as": "live" if status in ("live", "cached") else "stale",
+            "source": "GenRank.com",
+            "api_route": "GET /runs?language=ko&weeks=%d" % weeks,
+            "week_start": snap["meta"].get("week_start"),
+            "latest_completed": done[0]["week_start"] if done else None,
+            "methodology_version": (data.get("meta") or {}).get("methodology_version"),
+            "runs": runs,
+            "checked_at": datetime.now(KST).isoformat(timespec="seconds"),
+        })
+    return jsonify({
+        "served_as": "snapshot",
+        "fallback_reason": status,
+        "source": "GenRank.com",
+        "api_route": "GET /runs?language=ko&weeks=%d" % weeks,
+        "week_start": snap["meta"].get("week_start"),
+        "latest_completed": snap["meta"].get("week_start"),
+        "methodology_version": snap["meta"].get("methodology_version"),
+        "runs": [],
+        "checked_at": datetime.now(KST).isoformat(timespec="seconds"),
+    })
 
 
 @app.get("/api/meta")

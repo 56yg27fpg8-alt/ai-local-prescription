@@ -217,7 +217,7 @@ def masthead_html(home_href: str, home_label: str) -> str:
     </a>
     <a class="brand-name" href="{home_href}">{esc(SITE_NAME)}</a>
     <a class="brand-home" href="{home_href}">{esc(home_label)}</a>
-    <p class="brand-sub">내 가게 소개글에서 AI가 이미 뺏어 간 뻔한 말만 빨간 줄로 지워 드립니다</p>
+    <p class="brand-sub">빼기의 도구 — AI가 실제로 답하지 않는 뻔한 말만 빨간 줄로 지웁니다</p>
   </div>
 </header>
 """

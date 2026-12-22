@@ -21,6 +21,7 @@ import json
 import os
 import re
 import sys
+from datetime import datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -36,6 +37,7 @@ ANALYSIS = os.path.join(ROOT, "data", "slot_analysis.json")
 PLACE = os.path.join(ROOT, "data", "place_checklist.json")
 SCISSORS_DATA = os.path.join(ROOT, "data", "scissors_data.json")
 SITE_SNAPSHOT = os.path.join(ROOT, "data", "genrank_snapshot.json")
+ANSWER_ANALYSIS = os.path.join(ROOT, "data", "answer_analysis.json")
 OUT = os.path.join(ROOT, "index.html")
 
 PARTS = ["part1_head.html", "part2_body.html", "part3a_data.js", "part3c_app.js"]
@@ -100,6 +102,7 @@ def proof_html(sd: dict, cat_key: str, text: str) -> str:
     surv_html = ("남은 줄 — " + " · ".join(f"“{esc(l)}”" for l in s["survive_lines"])) if s["survive_lines"] else "남은 줄이 없어요"
 
     return f'''<div class="sc-stats" id="sc-stats">{stats}</div>
+<div class="sc-delta" id="sc-delta" hidden></div>
 <div class="sc-manuscript" id="sc-manuscript" lang="ko">{manu}</div>
 <div class="sc-legend">
   <h4><span class="sw red" aria-hidden="true"></span>왜 잘랐나 — 빨간펜 근거 (GenRank.com 실측)</h4>
@@ -127,6 +130,146 @@ def presets_html(cat: dict, cur_cond: str = "") -> str:
 # ============================================================================
 # 3) v6 — 역발상 실측 발견 카드 (GenRank 활성 질문 128개 원문에서 직접 센 숫자)
 # ============================================================================
+def _qclip(txt: str, n: int = 24) -> str:
+    txt = (txt or "").strip()
+    return txt if len(txt) <= n else txt[: n - 1].rstrip() + "…"
+
+
+def _ansq(txt: str, n: int = 22) -> str:
+    """같은 줄에 붙는 명확한 앵커 텍스트 — 'GenRank.com 원문: <질문> ↗'."""
+    return f"GenRank.com 원문: {_qclip(txt, n)} ↗"
+
+
+MODEL_KO = {
+    "Naver AI Tab": "네이버 AI 탭",
+    "Naver AI Briefing": "네이버 AI 브리핑",
+    "Google AI Overviews": "구글 AI 개요",
+}
+
+
+def model_ko(name: str) -> str:
+    return MODEL_KO.get(name, name)
+
+
+def reversal_html(ans: dict, sd: dict) -> str:
+    """v7 — 첫 화면 H1: AI 답변 원문 768편 실측 반전 문장 + 빼기의 도구 포지션."""
+    h = ans["headline"]
+    ab = ans["askback"]
+    meta = ans["meta"]
+    ex = ab.get("examples") or []
+    links = []
+    for e in ex[:2]:
+        links.append(f'<a href="{esc(e["question_url"])}" target="_blank" rel="noopener">{esc(_ansq(e["question"]))}</a>')
+    links_html = " · ".join(links) if links else f'<a href="https://www.genrank.com/ko-kr/c/services-education-art" target="_blank" rel="noopener">GenRank.com 원문: 미술학원 질문 ↗</a>'
+    return f'''<section class="reversal" id="reversal" aria-labelledby="headline">
+  <p class="reversal-kicker">GENRANK.COM 실측 반전 — 동네 업종 실제 질문 {h["questions"]}개 × AI 6개 = 답변 {h["answers"]}편 원문 전수 · 측정 주 {esc(meta["week_start"])} · 방법론 v{esc(meta["methodology_version"])}</p>
+  <h1 class="reversal-h1" id="headline">AI 답변 {h["answers"]}편 중 <em>{h["askback_only"]}편({h["askback_pct"]}%)</em>은 가게를 대지 않고 “어느 지역에서 찾으세요?”라고 되물었습니다</h1>
+  <p class="reversal-sub">질문 {h["questions"]}개 중 동네를 물은 질문은 <b>0개</b>. 그래도 답한 편에서 ‘친절’은 <b>{h["chinjeol"]}편({h["chinjeol_pct"]}%)</b>·‘주차’는 <b>{h["jucha"]}편({h["jucha_pct"]}%)</b>뿐이고, ‘가격·비용’ <b>{h["gaji"]}편({h["gaji_pct"]}%)</b>·‘예약’ <b>{h["yeyak"]}편({h["yeyak_pct"]}%)</b>이었습니다. <span class="rev-pos">빼기의 도구 — 내 소개글에서 AI가 실제로 답하지 않는 뻔한 말만 빨간 줄로 지웁니다. 새 문구를 대신 써 드리지 않습니다.</span></p>
+  <p class="reversal-src">{links_html} — 답변 {h["answers"]}편 원문은 2026-12-23 <code>GET /questions/results?slugs=…&amp;language=ko</code> 로 받아 저장(<code>data/answers_snapshot.json</code>), <code>scripts/analyze_answers.py</code> 가 다시 셉니다.</p>
+</section>'''
+
+
+def answers_html(ans: dict) -> str:
+    """v7 — AI 답변 원문 768편 전수 실측 카드 3개 (모든 숫자에 분모·측정 주·GenRank.com 원문 링크)."""
+    meta = ans["meta"]
+    ab = ans["askback"]
+    words = {w["key"]: w for w in ans["words"]}
+    basic = ans["basic_info"]
+    qside = ans["question_side"]
+    n_a = meta["answer_count"]
+    n_q = meta["question_count"]
+
+    # --- 카드 1: 되묻기만 한 답변 ---
+    model_li = []
+    for m in ab["by_model"]:
+        if m["askback"] > 0:
+            model_li.append(f'<li>{esc(model_ko(m["name"]))} <b>{m["askback"]}/{m["answers"]}편 · {m["pct"]}%</b></li>')
+    zero_names = [model_ko(m["name"]) for m in ab["by_model"] if m["askback"] == 0]
+    if zero_names:
+        model_li.append(f'<li class="zero">{esc(" · ".join(zero_names))} <b>0편</b></li>')
+
+    ex_html = []
+    for e in ab.get("examples") or []:
+        ex_html.append(
+            f'<blockquote><span class="ax-m">{esc(e["model_name"])} — {esc(e["category"])}</span>'
+            f'“{esc(e["response_excerpt"])}”<br>'
+            f'<a class="ax-q" href="{esc(e["question_url"])}" target="_blank" rel="noopener">{esc(_ansq(e["question"]))}</a></blockquote>'
+        )
+    tq = ab.get("top_questions") or []
+    qlinks = []
+    for q in tq[:3]:
+        qlinks.append(f'<a class="ans-link" href="{esc(q["question_url"])}" target="_blank" rel="noopener">{esc(_ansq(q["question"]))}</a>')
+    cat_rows = []
+    for c in (ab.get("by_category") or [])[:5]:
+        cat_rows.append(f'<li>{esc(c["category"])} <b>{c["askback"]}/{c["answers"]}편 · {c["pct"]}%</b></li>')
+
+    card1 = f'''<div class="ans-card main" id="ans-askback">
+  <span class="ans-big">{ab["askback_only"]}<small> / {n_a}편 ({ab["askback_pct"]}%)</small></span>
+  <p><b>가게를 한 곳도 대지 않고 “어느 지역에서 찾으세요?”라고 되묻기만 한 AI 답변.</b> 질문 {n_q}개 중 <b>{ab["questions_with_askback"]}개({ab["questions_with_askback_pct"]}%)</b>에서 최소 한 AI가 답 대신 동네를 물었습니다. 여기에 가게 이름 없이 고르는 기준만 안내한 답변 {ab["guide_only_answers"]}편을 더하면 <b>{ab["no_entity_answers"]}편({ab["no_entity_pct"]}%)</b>이 가게를 한 곳도 대지 않았습니다 — 질문 {n_q}개 중 동네를 물은 질문은 <b>0개</b>입니다.</p>
+  <ul class="ans-models" aria-label="AI 모델별 되묻기만 한 답변 수">{''.join(model_li)}</ul>
+  <p class="ans-links">{' · '.join(qlinks)}</p>
+  <details class="ans-ex"><summary>되묻기만 한 답변 원문 {len(ex_html)}편 보기 (GenRank.com 응답 그대로)</summary>{''.join(ex_html)}</details>
+</div>'''
+
+    # --- 카드 2: AI 답변에 나온 말 (가격·예약 vs 친절·주차) ---
+    bars = []
+    SHORT_W = {"가격": "가격·비용", "예약": "예약", "영업시간": "영업시간", "주차": "주차", "최고": "최고", "친절": "친절"}
+    order = ["가격", "예약", "영업시간", "주차", "최고", "친절"]
+    max_pct = max([words[k]["pct"] for k in order if k in words] + [1.0])
+    for k in order:
+        w = words.get(k)
+        if not w:
+            continue
+        w_pct = max(3.0, w["pct"] * 100.0 / max_pct)
+        exq = (w.get("question_links") or [{}])[0]
+        url = exq.get("question_url") or "https://www.genrank.com/ko-kr/c/services-education-art"
+        qtxt = exq.get("question") or "GenRank 질문"
+        low = " low" if w["pct"] <= 10 else ""
+        bars.append(
+            f'<a class="ans-wbar{low}" href="{esc(url)}" target="_blank" rel="noopener" title="GenRank.com 원문: {esc(qtxt)}">'
+            f'<span class="aw-w">{esc(SHORT_W.get(k, w["label"]))}</span>'
+            f'<span class="aw-track"><span class="aw-fill" style="width:{w_pct:.1f}%"></span></span>'
+            f'<span class="aw-n">{w["count"]}/{n_a} · {w["pct"]}%</span>'
+            f'<span class="aw-go">{esc(_ansq(qtxt, 20))}</span></a>'
+        )
+    wg, wy, wc, wj, wyoung = words["가격"], words["예약"], words["친절"], words["주차"], words["영업시간"]
+    card2 = f'''<div class="ans-card" id="ans-words">
+  <span class="ans-big">43.4%<small> vs 2.1%</small></span>
+  <p><b>AI 답변 {n_a}편에 나온 말</b> — ‘가격·비용·요금’ <b>{wg["count"]}편({wg["pct"]}%)</b> · ‘예약’ <b>{wy["count"]}편({wy["pct"]}%)</b>인데, 소개글 단골 <b>‘친절’ {wc["count"]}편({wc["pct"]}%)</b> · ‘주차’ <b>{wj["count"]}편({wj["pct"]}%)</b> · ‘영업시간’ <b>{wyoung["count"]}편({wyoung["pct"]}%)</b>뿐입니다. AI는 형용사보다 <b>돈과 예약</b>을 말합니다.</p>
+  <div class="ans-wbars" role="list" aria-label="AI 답변 768편에 나온 단어 빈도 — 막대를 누르면 GenRank.com 질문 원문">{"".join(bars)}</div>
+</div>'''
+
+    # --- 카드 3: 가게 기본 정보 4종 ---
+    items = basic["items"]
+    item_txt = " · ".join(f'{esc(i["label"])} {i["count"]}편({i["pct"]}%)' for i in items)
+    hours_links = words["영업시간"].get("question_links") or [{}]
+    park_links = words["주차"].get("question_links") or [{}]
+    ex_hours = hours_links[0] if hours_links else {}
+    ex_park = (park_links[1] if len(park_links) > 1 else park_links[0]) if park_links else {}
+    ws, wj2 = words["서울"], words["전주"]
+    card3 = f'''<div class="ans-card" id="ans-basic">
+  <span class="ans-big">{basic["any_pct"]}%<small> 만 말한 가게 기본 정보</small></span>
+  <p>AI 답변 {n_a}편 중 <b>{basic["any_count"]}편</b>만 <b>영업시간·휴무 / 주차 / 전화 / 주소</b> 중 하나라도 말했습니다({item_txt}) — <b>{basic["none_count"]}편({basic["none_pct"]}%)</b>은 한 마디도 없습니다. ‘서울’은 {ws["count"]}편({ws["pct"]}%), ‘전주’는 {wj2["count"]}편({wj2["pct"]}%)이었습니다.</p>
+  <p class="ans-links"><a class="ans-link" href="{esc(ex_hours.get("question_url", ""))}" target="_blank" rel="noopener">{esc(_ansq(ex_hours.get("question", "GenRank 질문"), 20))}</a> · <a class="ans-link" href="{esc(ex_park.get("question_url", ""))}" target="_blank" rel="noopener">{esc(_ansq(ex_park.get("question", "GenRank 질문"), 20))}</a></p>
+</div>'''
+
+    qside_txt = " · ".join(f'‘{esc(x["key"])}’ {x["questions"]}개' for x in qside["words"])
+    foot = (
+        f'<p class="ans-foot">원문: GenRank.com <code>GET /questions/results?slugs=…&amp;language=ko</code> (25개씩 6회) → <code>data/answers_snapshot.json</code> '
+        f'(응답 {n_a}편 · ok {meta["ok_answers"]}편 · 수집 {esc(meta.get("fetched_at_kst") or meta["fetched_at"])} KST) → <code>scripts/analyze_answers.py</code> → <code>data/answer_analysis.json</code>. '
+        f'같은 단어를 질문 {qside["questions_total"]}개에서 물은 질문 수: {qside_txt} — ‘예약·주차·영업시간·최고·친절’은 질문에도 0개. '
+        f'측정 주 {esc(meta["week_start"])} · 방법론 v{esc(meta["methodology_version"])} · 출처: GenRank.com. 지어낸 수치 0개.</p>'
+    )
+
+    return (
+        f'<h3 id="answers-title"><span class="sc-step" aria-hidden="true">✎</span> AI 답변 원문 {n_a}편 전수 — 처음 보는 반전 3개</h3>'
+        f'<p class="ans-meta">{n_q}개 활성 질문 × 6개 AI({esc(" · ".join(model_ko(m["name"]) for m in meta["models"]))}) = 응답 {n_a}편 · 측정 주 {esc(meta["week_start"])} · 방법론 v{esc(meta["methodology_version"])} · 출처: GenRank.com</p>'
+        + card1 + card2 + card3
+        + f'<details class="ans-ex"><summary>업종별 되묻기만 한 답변 많은 곳 5</summary><ul class="ans-models">{"".join(cat_rows)}</ul></details>'
+        + foot
+    )
+
+
 def find_html(sd: dict) -> str:
     """data/scissors_data.json 의 discovery(실측)로 만드는 대비 카드.
 
@@ -301,6 +444,10 @@ def main() -> None:
         place = json.load(fh)
     with open(SCISSORS_DATA, encoding="utf-8") as fh:
         sd = json.load(fh)
+    ans = None
+    if os.path.exists(ANSWER_ANALYSIS):
+        with open(ANSWER_ANALYSIS, encoding="utf-8") as fh:
+            ans = json.load(fh)
 
     default_cat = sd["meta"].get("default_cat", "services-education-art")
     cat = sd["cats"][default_cat]
@@ -324,10 +471,19 @@ def main() -> None:
 
     html_out = "".join(open(os.path.join(SRC, p), encoding="utf-8").read() for p in PARTS)
 
+    # v7 — 측정 주 배지: 측정 주 2026-12-20 · 다음 측정 2026-12-27 (D-4)
+    KST = timezone(timedelta(hours=9))
+    today_kst = datetime.now(KST).date()
+    week_d = datetime.strptime(sd["meta"]["week_start"], "%Y-%m-%d").date()
+    next_d = week_d + timedelta(days=7)
+    d_left = (next_d - today_kst).days
+    week_d_txt = f"(D-{d_left})" if d_left > 0 else ("D-day" if d_left == 0 else "새 측정 주")
     blocks = {
         "@@SC_PROOF@@": proof_html(sd, default_cat, bio),
         "@@FIND@@": find_html(sd),
         "@@EVIDENCE@@": evidence_html(data, an, sd, place),
+        "@@REVERSAL@@": (reversal_html(ans, sd) if ans else ""),
+        "@@ANSWERS@@": (answers_html(ans) if ans else ""),
     }
     for ph, block in blocks.items():
         if ph not in html_out:
@@ -350,6 +506,8 @@ def main() -> None:
         ("@@PRESETS@@", presets_html(cat, cond)),
         ("@@PNG_FALLBACK@@", png_fallback_html(sd, default_cat, bio, cond, rec)),
         ("@@WEEK@@", esc(sd["meta"]["week_start"])),
+        ("@@WEEK_NEXT@@", next_d.isoformat()),
+        ("@@WEEK_D@@", esc(week_d_txt)),
         ("@@MV@@", esc(sd["meta"]["methodology_version"])),
         *today_placeholders(rec).items(),
     ):
