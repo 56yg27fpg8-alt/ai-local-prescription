@@ -22,7 +22,17 @@ from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SNAP = os.path.join(ROOT, "data", "prescriptions.json")
+CHECKLIST = os.path.join(ROOT, "data", "place_checklist.json")
 OUT = os.path.join(ROOT, "data", "slot_analysis.json")
+
+# 사각지대 지수(Blind-Spot Score) 가중치 — 계산식을 화면·README와 같이 공개한다
+BLINDSPOT_WEIGHTS = {"local_pct": 0.50, "nonbest_pct": 0.25, "nonbrand_pct": 0.25}
+BLINDSPOT_FORMULA = (
+    "사각지대 지수(0~100) = 0.50 × 지역·독립 점유율(상위 10곳 중 지역·독립 %) "
+    "+ 0.25 × 비추천형 질문 비율(가격·조건형 + 유형 미지정 질문 %) "
+    "+ 0.25 × 비브랜드 질문 비율(프랜차이즈·체인·브랜드 단서가 없는 질문 %)"
+)
+BOOKING_RE = re.compile(r"예약|상담|문의|전화|카톡|카카오톡|방문")
 
 KST = timezone(timedelta(hours=9))
 
@@ -80,9 +90,21 @@ def pct(n: int, d: int) -> float:
     return round(n * 100.0 / d, 1) if d else 0.0
 
 
+def match_fields(text: str, rules: dict) -> list:
+    """질문 원문에 플레이스 체크리스트 필드 키워드가 들어 있는지 판정한다."""
+    hits = []
+    for fid, words in rules.items():
+        if any(w in text for w in words):
+            hits.append(fid)
+    return hits
+
+
 def main() -> None:
     with open(SNAP, encoding="utf-8") as f:
         snap = json.load(f)
+    with open(CHECKLIST, encoding="utf-8") as f:
+        checklist = json.load(f)
+    rules = checklist.get("match_rules", {})
 
     meta = snap["meta"]
     categories = snap["categories"]
@@ -98,6 +120,7 @@ def main() -> None:
     for c in categories:
         key = c["key"]
         leaders = c.get("leaders", [])[:10]
+        cat_meta = checklist.get("categories", {}).get(key, {})
         local_names = LOCAL_LEADERS.get(key, [])
         leader_names = [l["name"] for l in leaders]
         missing_local = [n for n in local_names if n not in leader_names]
@@ -124,6 +147,10 @@ def main() -> None:
         ret_total += len(retired)
 
         ic = {"best": 0, "transactional": 0, "compare": 0, "choose": 0, "unset": 0}
+        c_flags = {k: 0 for k in ("region", "price", "time", "franchise", "recommend_ending", "skill", "booking")}
+        field_hits = {f["id"]: 0 for f in checklist.get("fields", [])}
+        matched_q = 0
+        unmatched_q = []
         for q in active:
             it = q.get("intent")
             k = it if it in ic and it else "unset"
@@ -132,6 +159,20 @@ def main() -> None:
                 score_missing += 1
             total_active_for_checks += 1
             t = q.get("text") or ""
+            if REGION_RE.search(t):
+                c_flags["region"] += 1
+            if PRICE_RE.search(t):
+                c_flags["price"] += 1
+            if TIME_RE.search(t):
+                c_flags["time"] += 1
+            if FRANCHISE_RE.search(t):
+                c_flags["franchise"] += 1
+            if RECOMMEND_ENDING_RE.search(t):
+                c_flags["recommend_ending"] += 1
+            if SKILL_RE.search(t):
+                c_flags["skill"] += 1
+            if BOOKING_RE.search(t):
+                c_flags["booking"] += 1
             if REGION_RE.search(t):
                 text_flags["region"] += 1
             if PRICE_RE.search(t):
@@ -144,8 +185,50 @@ def main() -> None:
                 text_flags["recommend_ending"] += 1
             if SKILL_RE.search(t):
                 text_flags["skill"] += 1
+            # 플레이스 필수 항목(업체명·업종)은 모든 질문에 업종 단어가 들어가므로 active 전체가 매칭된다
+            for f in checklist.get("fields", []):
+                if f["id"] == "name":
+                    field_hits["name"] += 1
+            # 프랜차이즈·체인·브랜드·순위를 묻는 질문은 동네 가게의 플레이스 항목으로 답할 수 없어 매칭에서 뺀다
+            if FRANCHISE_RE.search(t):
+                fh = []
+            else:
+                cat_rules = dict(rules)
+                cat_rules["intro"] = list(rules.get("intro", [])) + list(cat_meta.get("intro_words", []))
+                fh = match_fields(t, cat_rules)
+            for fid in fh:
+                if fid in field_hits:
+                    field_hits[fid] += 1
+            if fh:
+                matched_q += 1
+            else:
+                unmatched_q.append(q["slug"])
         for k in ic:
             intent_total[k] += ic[k]
+
+        n_active = len(active)
+        local_pct_v = pct(n_local, len(leaders))
+        nonbest_pct = pct(n_active - ic["best"], n_active)
+        nonbrand_pct = pct(n_active - c_flags["franchise"], n_active)
+        blindspot_score = round(
+            BLINDSPOT_WEIGHTS["local_pct"] * local_pct_v
+            + BLINDSPOT_WEIGHTS["nonbest_pct"] * nonbest_pct
+            + BLINDSPOT_WEIGHTS["nonbrand_pct"] * nonbrand_pct, 1)
+        field_ids = [f["id"] for f in checklist.get("fields", [])]
+        match_fields_hit = [fid for fid in field_ids if field_hits.get(fid, 0) > 0]
+        blind_fields = [fid for fid in field_ids if field_hits.get(fid, 0) == 0]
+        place_match = {
+            "matched_questions": matched_q,
+            "unmatched_questions": len(unmatched_q),
+            "unmatched_slugs": unmatched_q,
+            "match_rate": pct(matched_q, n_active),
+            "field_hits": field_hits,
+            "field_hits_pct": {fid: pct(field_hits.get(fid, 0), n_active) for fid in field_ids},
+            "covered_fields": match_fields_hit,
+            "blind_fields": blind_fields,
+            "time_cues": c_flags["time"],
+            "best_slot": "thu1900" if c_flags["time"] > 0 else "mon0900",
+        }
 
         scored = [q["score"] for q in active if q.get("score") is not None]
         cat_rows.append({
@@ -159,6 +242,17 @@ def main() -> None:
             "intent": ic,
             "avg_score": round(sum(scored) / len(scored), 1) if scored else None,
             "scored_questions": len(scored),
+            "text_flags": c_flags,
+            "blindspot": {
+                "score": blindspot_score,
+                "local_pct": local_pct_v,
+                "nonbest_pct": nonbest_pct,
+                "nonbrand_pct": nonbrand_pct,
+                "nonbest_n": n_active - ic["best"],
+                "nonbrand_n": n_active - c_flags["franchise"],
+                "active_questions": n_active,
+            },
+            "place_match": place_match,
             "slots": len(leaders),
             "big": n_big,
             "local": n_local,
@@ -176,7 +270,37 @@ def main() -> None:
     assert slots_total == 150, slots_total
     assert act_total == meta.get("active_question_count"), (act_total, meta.get("active_question_count"))
 
-    # 정렬: 지역·독립 비중 내림차순 (같으면 지역 수, 이름)
+    # 사각지대 지수 순위 (내림차순: 1위 = 가장 먼저 빈틈을 잡기 쉬운 업종)
+    ranked = sorted(cat_rows, key=lambda r: (-r["blindspot"]["score"], -r["local"], r["key"]))
+    for i, r in enumerate(ranked, 1):
+        r["blindspot"]["rank"] = i
+    blindspot_summary = {
+        "formula": BLINDSPOT_FORMULA,
+        "weights": BLINDSPOT_WEIGHTS,
+        "ranking": [
+            {"rank": r["blindspot"]["rank"], "key": r["key"], "name_ko": r["name_ko"],
+             "score": r["blindspot"]["score"], "local_pct": r["blindspot"]["local_pct"],
+             "nonbest_pct": r["blindspot"]["nonbest_pct"], "nonbrand_pct": r["blindspot"]["nonbrand_pct"],
+             "match_rate": r["place_match"]["match_rate"]}
+            for r in ranked
+        ],
+        "top3_easy": [{"rank": r["blindspot"]["rank"], "key": r["key"], "name_ko": r["name_ko"], "score": r["blindspot"]["score"]} for r in ranked[:3]],
+        "top3_crowded": [{"rank": r["blindspot"]["rank"], "key": r["key"], "name_ko": r["name_ko"], "score": r["blindspot"]["score"]} for r in ranked[-3:][::-1]],
+        "findings": {
+            "region_word_questions": text_flags["region"],
+            "active_questions": act_total,
+            "big_slots": tot_big,
+            "slots_total": slots_total,
+            "big_pct": pct(tot_big, slots_total),
+            "local_pct": pct(tot_local, slots_total),
+            "franchise_questions": text_flags["franchise"],
+        },
+        "place_checklist_source": checklist.get("source_note"),
+        "match_rules": rules,
+        "post_slots": checklist.get("post_slots"),
+    }
+
+    # 정렬: 지역·독립 비중 내림차순 (같으면 지역 수, 이름) — categories 의 순서는 그대로 두고 blindspot.rank 로 순위 표시
     sorted_rows = sorted(cat_rows, key=lambda r: (-r["local"], -r["local_pct"], r["key"]))
 
     summary = {
@@ -213,6 +337,8 @@ def main() -> None:
                 "total_checked": total_active_for_checks,
             },
         },
+        "blindspot": blindspot_summary,
+        "place_fields": checklist.get("fields"),
         "categories": sorted_rows,
     }
 
@@ -229,8 +355,13 @@ def main() -> None:
     print(f"text flags: {summary['questions']['text_flags']}")
     print("by category (local desc):")
     for r in sorted_rows:
+        bs = r["blindspot"]
+        pm = r["place_match"]
         print(f"  {r['key']:30s} local {r['local']}/{r['slots']}  active {r['active_questions']:2d}  "
-              f"intent {r['intent']}  avg {r['avg_score']}")
+              f"intent {r['intent']}  avg {r['avg_score']}  "
+              f"blindspot {bs['score']:5.1f} (#{bs['rank']})  match {pm['match_rate']:5.1f}% blind {pm['blind_fields']}")
+    print("blindspot top3 easy:", [(x['name_ko'], x['score']) for x in blindspot_summary['top3_easy']])
+    print("blindspot top3 crowded:", [(x['name_ko'], x['score']) for x in blindspot_summary['top3_crowded']])
 
 
 if __name__ == "__main__":

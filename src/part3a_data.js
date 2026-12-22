@@ -1,11 +1,15 @@
 <script>
 /* =====================================================================
-   「동네 사장님 AI 입소문 처방전」 — data & copy packs
+   「오픈 5분 전 AI 사각지대 레이더」 — data & copy packs
    RX : GenRank.com API v2 snapshot (see data/prescriptions.json)
+   ANALYSIS : 150슬롯 실측 · 사각지대 지수(Blind-Spot Score) · 플레이스 항목 매칭률 (data/slot_analysis.json)
+   PLACE : 15개 업종 플레이스 필수 항목 체크 기준표 (data/place_checklist.json)
    PACKS : hand-written copy frames per 업종; values come from the user's
            choices + the live/snapshot question texts. No invented ranks.
    ===================================================================== */
 const RX = __RX_DATA__;
+const ANALYSIS = __ANALYSIS_DATA__;
+const PLACE = __PLACE_DATA__;
 
 const ICONS = {
   cafe: '<path d="M4 9h12v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M16 10h2a2.5 2.5 0 0 1 0 5h-2"/><path d="M8 3v3M12 3v3"/>',

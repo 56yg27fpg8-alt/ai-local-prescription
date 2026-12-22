@@ -28,8 +28,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SNAP = os.path.join(ROOT, "data", "prescriptions.json")
 ANALYSIS = os.path.join(ROOT, "data", "slot_analysis.json")
+PLACE = os.path.join(ROOT, "data", "place_checklist.json")
 SITE = "https://56yg27fpg8-alt.github.io/ai-local-prescription/"
-SITE_NAME = "동네 사장님 AI 입소문 처방전"
+SITE_NAME = "오픈 5분 전 AI 사각지대 레이더"
 OG_IMAGE = SITE + "static/og.png"
 
 SHORT = {
@@ -161,6 +162,35 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .site-foot{border-top:1.5px solid var(--line-2);background:var(--paper-3);padding:18px 0 26px;font-size:12.5px;color:var(--muted);line-height:1.65}
 .site-foot a{color:var(--forest-2);font-weight:600;text-decoration:underline;text-underline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+.ob-banner{margin:10px 0 0;padding:9px 12px;border-radius:10px;background:var(--terra);color:#FFF8F2;font-size:12.5px;line-height:1.45;display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px}
+.ob-banner .ob-when{font-family:var(--mono);font-size:10.5px;font-weight:700;background:rgba(250,246,238,.22);padding:2px 8px;border-radius:999px;white-space:nowrap}
+.ob-banner b{font-weight:800}
+.bs-box{margin-top:12px;border:1.5px solid var(--forest);border-radius:12px;background:var(--forest-tint);padding:12px 13px}
+.bs-box.hard{border-color:var(--terra);background:var(--terra-tint)}
+.bs-box .bs-k{display:block;font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--forest);letter-spacing:.02em}
+.bs-box.hard .bs-k{color:var(--terra-ink)}
+.bs-box .bs-line{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px 12px;margin-top:3px}
+.bs-box .bs-score{font-family:var(--serif);font-weight:800;font-size:34px;line-height:1;color:var(--forest)}
+.bs-box .bs-score small{font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:2px}
+.bs-box .bs-rank{font-size:12.5px;font-weight:700;padding-bottom:3px}
+.bs-box .bs-rank b{color:var(--terra-ink)}
+.bs-box .bs-desc{font-size:12px;color:var(--muted);line-height:1.55;margin-top:6px}
+.bs-box .bs-desc a{color:var(--forest-2);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.mt-box{margin-top:10px;border:1.5px dashed var(--line-2);border-radius:12px;background:var(--paper-3);padding:11px 12px}
+.mt-box .mt-rate{font-size:13px;line-height:1.5}
+.mt-box .mt-rate b{font-family:var(--serif);font-size:21px;color:var(--forest)}
+.mt-rows{margin-top:7px;display:flex;flex-direction:column;gap:3px}
+.mt-row{display:grid;grid-template-columns:86px minmax(0,1fr) 40px;align-items:center;gap:6px;font-size:11px}
+.mt-row .k{font-weight:700;white-space:nowrap}
+.mt-row .bar{display:block;height:7px;border-radius:3px;background:rgba(27,67,50,.12);overflow:hidden;margin:0;border:0}
+.mt-row .bar i{display:block;height:100%;background:var(--forest-2)}
+.mt-row.zero .k{color:var(--muted)}
+.mt-row .num{font-family:var(--mono);font-size:10px;color:var(--muted);text-align:right}
+.mt-box .mt-note{font-size:12px;line-height:1.55;margin-top:7px}
+.mt-box .mt-note b{color:var(--terra-ink)}
+.mt-box .mt-sub{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:4px}
+.mt-box .mt-slot{font-size:11.5px;line-height:1.5;margin-top:4px}
+.mt-box .mt-slot b{font-family:var(--mono);color:var(--forest)}
 """
 
 MAP_SCRIPT = """
@@ -218,13 +248,21 @@ FILTER_SCRIPT = """
 """
 
 
+def _band_label(score: float) -> str:
+    if score >= 50:
+        return "빈틈 넓음 · 먼저 선점"
+    if score >= 35:
+        return "중간 · 좁은 틈새부터"
+    return "치열 · 세부 조건으로"
+
+
 def intent_badges(intent: str | None) -> str:
     if not intent:
         return '<span class="badge plain">유형 미지정</span>'
     return f'<span class="badge{" terra" if intent == "transactional" else ""}">{esc(INTENT_KO.get(intent, intent))}</span>'
 
 
-def build_category_page(cat: dict, an: dict, snap_meta: dict, all_keys: list[str], today: str) -> str:
+def build_category_page(cat: dict, an: dict, snap_meta: dict, all_keys: list[str], today: str, place: dict | None = None, analysis: dict | None = None) -> str:
     key = cat["key"]
     name = cat["name_ko"]
     short = SHORT.get(key, name)
@@ -243,14 +281,18 @@ def build_category_page(cat: dict, an: dict, snap_meta: dict, all_keys: list[str
     ic = an.get("intent", {})
     other_n = ic.get("compare", 0) + ic.get("choose", 0)
 
-    title = f"{name} AI 추천 질문 {len(active_qs)}개 · 상위 10곳 중 지역·독립 {local_n}곳 실측 — {SITE_NAME}"
+    bs = an.get("blindspot", {})
+    pm = an.get("place_match", {})
+    bs_score = float(bs.get("score", 0))
+    bs_rank = bs.get("rank", "—")
+    title = f"{name} AI 사각지대 지수 {bs_score:.1f}점 ({bs_rank}위) — 활성 질문 {len(active_qs)}개 · 상위 10곳 중 지역·독립 {local_n}곳 | {SITE_NAME}"
     desc = (
-        f"{name} 업종에서 GenRank.com이 6대 AI에 실제로 측정한 활성 질문 {len(active_qs)}개와 "
-        f"상위 10곳(지역·독립 {local_n}곳·전국·대형 {big_n}곳) 실측을 한 페이지에 정리했습니다. "
-        f"질문 원문 링크, 네이버 지도 실제 검색, 복사해서 쓰는 홍보 처방전으로 바로 이어집니다. "
-        f"(측정 주 {week} · 방법론 v{mv})"
+        f"{name} 업종 사각지대 지수(Blind-Spot Score) {bs_score:.1f}/100, 15개 업종 중 {bs_rank}위. "
+        f"GenRank.com이 6대 AI에 실제로 측정한 활성 질문 {len(active_qs)}개와 상위 10곳(지역·독립 {local_n}곳·전국·대형 {big_n}곳), "
+        f"플레이스 필수 항목 매칭률 {float(pm.get('match_rate', 0)):.1f}%를 한 페이지에 정리했습니다. "
+        f"질문 원문 링크, 네이버 지도 실제 검색, 복사해서 쓰는 홍보 문구로 바로 이어집니다. (측정 주 {week} · 방법론 v{mv} · 출처: GenRank.com)"
     )
-    og_title = f"{name} — AI 추천 질문 {len(active_qs)}개와 상위 10곳 실측 ({SITE_NAME})"
+    og_title = f"{name} AI 사각지대 지수 {bs_score:.1f}점 — 활성 질문 {len(active_qs)}개와 상위 10곳 실측 | {SITE_NAME}"
 
     # ---- 10슬롯 표 (slot_analysis.json의 kind 사용) ----
     slot_rows = []
@@ -337,6 +379,46 @@ def build_category_page(cat: dict, an: dict, snap_meta: dict, all_keys: list[str
     }
     ld_json = json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
 
+    # ---- 사각지대 지수 박스 ----
+    bs_cls = "bs-box hard" if bs_score < 35 else "bs-box"
+    bs_html = (
+        f'<div class="{bs_cls}">'
+        f'<span class="bs-k">사각지대 지수 · Blind-Spot Score</span>'
+        f'<div class="bs-line"><span class="bs-score">{bs_score:.1f}<small>/ 100</small></span>'
+        f'<span class="bs-rank">15개 업종 중 <b>{bs_rank}위</b> · {esc(_band_label(bs_score))}</span></div>'
+        f'<p class="bs-desc">계산식: 0.50 × 지역·독립 점유율 + 0.25 × 비추천형 질문 비율 + 0.25 × 비브랜드 질문 비율. '
+        f'<a href="../../#blindspot">15개 업종 전체 순위 보기 →</a> · <a href="{esc(url)}" target="_blank" rel="noopener">GenRank.com ‘{esc(name)}’ 원문 ↗</a></p>'
+        f'</div>'
+    )
+
+    # ---- 플레이스 필수 항목 매칭률 박스 ----
+    labels = {f["id"]: f["label"] for f in (place or {}).get("fields", [])}
+    ex = ((place or {}).get("categories") or {}).get(key, {})
+    mt_rows = []
+    for fid in labels:
+        n = pm.get("field_hits", {}).get(fid, 0)
+        p = pm.get("field_hits_pct", {}).get(fid, 0.0)
+        mt_rows.append(
+            f'<div class="mt-row{" zero" if n == 0 else ""}"><span class="k">{esc(labels[fid])}</span>'
+            f'<span class="bar"><i style="width:{p:.1f}%"></i></span><span class="num">{n}/{len(active_qs)}</span></div>'
+        )
+    blind = " · ".join(f"<b>{esc(labels.get(fid, fid))}</b>" for fid in pm.get("blind_fields", [])) or "없음"
+    slots = (place or {}).get("post_slots") or []
+    best = next((x for x in slots if x["id"] == pm.get("best_slot")), slots[0] if slots else None)
+    best_txt = ""
+    if best:
+        best_txt = (f' · 이 업종 먼저: <b>{esc(best["day"])} {esc(best["time"])}</b> '
+                    + (f'(시간 단서 질문 {pm.get("time_cues", 0)}개)' if pm.get("time_cues", 0) > 0 else "(시간 단서 질문 0개)"))
+    mt_html = (
+        f'<div class="mt-box">'
+        f'<p class="mt-rate">AI 사각지대 질문 × 플레이스 필수 항목 매칭률 <b>{float(pm.get("match_rate", 0)):.1f}%</b> — 활성 질문 {len(active_qs)}개 중 {pm.get("matched_questions", 0)}개가 플레이스 필수 항목으로 바로 답할 수 있는 질문입니다.</p>'
+        f'<div class="mt-rows">{"".join(mt_rows)}</div>'
+        f'<p class="mt-note">AI 질문이 직접 묻지 않는 항목: {blind} — 질문이 없어도 플레이스에 먼저 채워 두면 AI 답변의 ‘동네 이름’ 단서가 됩니다.</p>'
+        f'<p class="mt-sub">작성 예시 — 소개글: “{esc(ex.get("intro_example", ""))}” · 영업시간: {esc(ex.get("hours_example", ""))} · 예약: {esc(ex.get("booking_example", ""))}</p>'
+        f'<p class="mt-slot">추천 게시 슬롯: <b>월 09:00</b> 오픈 5분 전 · <b>목 19:00</b> 주말 검색 전{best_txt}</p>'
+        f'</div>'
+    )
+
     return f"""<!doctype html>
 <html lang="ko">
 <head>
@@ -376,21 +458,28 @@ def build_category_page(cat: dict, an: dict, snap_meta: dict, all_keys: list[str
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
     </a>
     <a class="brand-name" href="../../">{esc(SITE_NAME)}</a>
-    <a class="brand-home" href="../../">← 메인 처방전</a>
+    <a class="brand-home" href="../../">← 메인 레이더</a>
   </div>
 </header>
 
 <main class="wrap">
+  <div class="ob-banner" role="note">
+    <span class="ob-when">언제 여나요?</span>
+    <b>매주 월요일 오전 9시 오픈 전 5분</b>
+    <span>— 네이버 플레이스·인스타 문구 올리기 직전에 여는 15개 업종 빈 질문 틈새 레이더</span>
+  </div>
   <nav class="crumbs" aria-label="위치"><a href="../../">홈</a> <span aria-hidden="true">›</span> <a href="../../#data-index">업종별 페이지</a> <span aria-hidden="true">›</span> <span>{esc(name)}</span></nav>
 
   <article class="sheet">
     <p class="kicker">업종별 독립 페이지 · {esc(key)}</p>
-    <h1>{esc(name)} — AI가 실제로 묻는 질문 {len(active_qs)}개와 상위 10곳 실측</h1>
+    <h1>{esc(name)} — AI 사각지대 지수 {bs_score:.1f}점 · 활성 질문 {len(active_qs)}개</h1>
     <p class="lead">GenRank.com 한국어 지수(측정 주 <b class="mono">{esc(week)}</b> · 방법론 <b class="mono">v{esc(mv)}</b>)에서 <b>{esc(name)}</b> 업종의 활성 질문 {len(active_qs)}개와 상위 10곳(10슬롯)을 전수 정리했습니다. 질문 원문은 GenRank.com으로, 동네 경쟁 환경은 네이버 지도 실제 검색으로 바로 이어집니다.</p>
     <div class="cta-row">
-      <a class="btn-cta" href="../../?cat={esc(key)}">이 업종으로 처방받기 →</a>
+      <a class="btn-cta" href="../../?cat={esc(key)}">이 업종으로 사각지대 레이더 켜기 →</a>
       <a class="btn-line" href="{esc(url)}" target="_blank" rel="noopener">GenRank.com ‘{esc(name)}’ 업종 페이지 ↗</a>
     </div>
+    {bs_html}
+    {mt_html}
 
     <section aria-labelledby="slots-h">
       <h2 id="slots-h">① 상위 10곳 슬롯 요약 — 지역·독립 {local_n}곳 vs 전국·대형 {big_n}곳</h2>
@@ -461,7 +550,7 @@ def build_category_page(cat: dict, an: dict, snap_meta: dict, all_keys: list[str
 <footer class="site-foot">
   <div class="wrap">
     <p><b>데이터 출처: GenRank.com</b> API v2 한국어 지수 · 측정 주 <span class="mono">{esc(week)}</span> · 방법론 <span class="mono">v{esc(mv)}</span> · 이 페이지는 <span class="mono">{esc(today)}</span> 스냅샷 기준입니다.</p>
-    <p><a href="../../">메인 처방전으로</a> · <a href="../../#analysis">150슬롯 실측 분석</a> · <a href="../../#data-index">GenRank 원문 색인</a> · <a href="https://www.genrank.com/methodology" target="_blank" rel="noopener">GenRank.com 방법론</a> · <a href="https://www.genrank.com/api/v2/docs.md" target="_blank" rel="noopener">GenRank API 문서</a></p>
+    <p><a href="../../">메인 사각지대 레이더로</a> · <a href="../../#blindspot">15개 업종 사각지대 지수 순위</a> · <a href="../../#analysis">150슬롯 실측 분석</a> · <a href="../../#data-index">GenRank 원문 색인</a> · <a href="https://www.genrank.com/methodology" target="_blank" rel="noopener">GenRank.com 방법론</a> · <a href="https://www.genrank.com/api/v2/docs.md" target="_blank" rel="noopener">GenRank API 문서</a></p>
   </div>
 </footer>
 {MAP_SCRIPT}{FILTER_SCRIPT}
@@ -497,6 +586,10 @@ def main() -> None:
         snap = json.load(f)
     with open(ANALYSIS, encoding="utf-8") as f:
         analysis = json.load(f)
+    place = None
+    if os.path.exists(PLACE):
+        with open(PLACE, encoding="utf-8") as f:
+            place = json.load(f)
 
     an_by_key = {c["key"]: c for c in analysis["categories"]}
     cats = snap["categories"]
@@ -512,7 +605,7 @@ def main() -> None:
         out_dir = os.path.join(ROOT, "c", key)
         os.makedirs(out_dir, exist_ok=True)
         out_path = os.path.join(out_dir, "index.html")
-        page = build_category_page(cat, an, snap["meta"], all_keys, today)
+        page = build_category_page(cat, an, snap["meta"], all_keys, today, place, analysis)
         with open(out_path, "w", encoding="utf-8") as f:
             f.write(page)
         written.append((key, len(page.encode("utf-8"))))

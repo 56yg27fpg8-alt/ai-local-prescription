@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-22T16:40:11+09:00",
+ "generated_at": "2026-12-22T17:59:48+09:00",
  "source": "GenRank.com API v2 snapshot (data/prescriptions.json)",
  "week_start": "2026-12-20",
  "methodology_version": "7.2",
@@ -54,6 +54,361 @@
    "total_checked": 128
   }
  },
+ "blindspot": {
+  "formula": "사각지대 지수(0~100) = 0.50 × 지역·독립 점유율(상위 10곳 중 지역·독립 %) + 0.25 × 비추천형 질문 비율(가격·조건형 + 유형 미지정 질문 %) + 0.25 × 비브랜드 질문 비율(프랜차이즈·체인·브랜드 단서가 없는 질문 %)",
+  "weights": {
+   "local_pct": 0.5,
+   "nonbest_pct": 0.25,
+   "nonbrand_pct": 0.25
+  },
+  "ranking": [
+   {
+    "rank": 1,
+    "key": "services-pets-vets",
+    "name_ko": "동물병원",
+    "score": 74.4,
+    "local_pct": 80.0,
+    "nonbest_pct": 37.5,
+    "nonbrand_pct": 100.0,
+    "match_rate": 100.0
+   },
+   {
+    "rank": 2,
+    "key": "services-home-cleaning",
+    "name_ko": "청소업체",
+    "score": 59.4,
+    "local_pct": 50.0,
+    "nonbest_pct": 37.5,
+    "nonbrand_pct": 100.0,
+    "match_rate": 100.0
+   },
+   {
+    "rank": 3,
+    "key": "services-pets-grooming",
+    "name_ko": "반려동물 미용",
+    "score": 58.6,
+    "local_pct": 60.0,
+    "nonbest_pct": 42.9,
+    "nonbrand_pct": 71.4,
+    "match_rate": 71.4
+   },
+   {
+    "rank": 4,
+    "key": "services-events-photography",
+    "name_ko": "사진 스튜디오",
+    "score": 51.2,
+    "local_pct": 40.0,
+    "nonbest_pct": 37.5,
+    "nonbrand_pct": 87.5,
+    "match_rate": 87.5
+   },
+   {
+    "rank": 5,
+    "key": "services-education-english",
+    "name_ko": "영어학원",
+    "score": 46.2,
+    "local_pct": 30.0,
+    "nonbest_pct": 25.0,
+    "nonbrand_pct": 100.0,
+    "match_rate": 100.0
+   },
+   {
+    "rank": 6,
+    "key": "services-fitness-yoga",
+    "name_ko": "요가 및 필라테스 스튜디오",
+    "score": 43.1,
+    "local_pct": 30.0,
+    "nonbest_pct": 25.0,
+    "nonbrand_pct": 87.5,
+    "match_rate": 87.5
+   },
+   {
+    "rank": 7,
+    "key": "services-beauty-skincare",
+    "name_ko": "에스테틱 및 피부관리샵",
+    "score": 40.0,
+    "local_pct": 30.0,
+    "nonbest_pct": 12.5,
+    "nonbrand_pct": 87.5,
+    "match_rate": 87.5
+   },
+   {
+    "rank": 8,
+    "key": "services-beauty-nails",
+    "name_ko": "네일샵",
+    "score": 38.8,
+    "local_pct": 40.0,
+    "nonbest_pct": 25.0,
+    "nonbrand_pct": 50.0,
+    "match_rate": 50.0
+   },
+   {
+    "rank": 9,
+    "key": "services-home-remodeling",
+    "name_ko": "인테리어 및 리모델링 업체",
+    "score": 38.1,
+    "local_pct": 20.0,
+    "nonbest_pct": 25.0,
+    "nonbrand_pct": 87.5,
+    "match_rate": 87.5
+   },
+   {
+    "rank": 10,
+    "key": "services-education-art",
+    "name_ko": "미술학원",
+    "score": 35.0,
+    "local_pct": 20.0,
+    "nonbest_pct": 25.0,
+    "nonbrand_pct": 75.0,
+    "match_rate": 75.0
+   },
+   {
+    "rank": 11,
+    "key": "services-beauty-hair",
+    "name_ko": "미용실",
+    "score": 31.2,
+    "local_pct": 0.0,
+    "nonbest_pct": 37.5,
+    "nonbrand_pct": 87.5,
+    "match_rate": 87.5
+   },
+   {
+    "rank": 12,
+    "key": "places-dining",
+    "name_ko": "식당",
+    "score": 26.2,
+    "local_pct": 10.0,
+    "nonbest_pct": 5.0,
+    "nonbrand_pct": 80.0,
+    "match_rate": 80.0
+   },
+   {
+    "rank": 13,
+    "key": "services-fitness-gyms",
+    "name_ko": "헬스장",
+    "score": 18.8,
+    "local_pct": 0.0,
+    "nonbest_pct": 37.5,
+    "nonbrand_pct": 37.5,
+    "match_rate": 37.5
+   },
+   {
+    "rank": 14,
+    "key": "places-cafes",
+    "name_ko": "카페 및 베이커리",
+    "score": 17.5,
+    "local_pct": 10.0,
+    "nonbest_pct": 12.5,
+    "nonbrand_pct": 37.5,
+    "match_rate": 37.5
+   },
+   {
+    "rank": 15,
+    "key": "places-study-cafes",
+    "name_ko": "스터디카페 및 독서실",
+    "score": 15.0,
+    "local_pct": 0.0,
+    "nonbest_pct": 20.0,
+    "nonbrand_pct": 40.0,
+    "match_rate": 40.0
+   }
+  ],
+  "top3_easy": [
+   {
+    "rank": 1,
+    "key": "services-pets-vets",
+    "name_ko": "동물병원",
+    "score": 74.4
+   },
+   {
+    "rank": 2,
+    "key": "services-home-cleaning",
+    "name_ko": "청소업체",
+    "score": 59.4
+   },
+   {
+    "rank": 3,
+    "key": "services-pets-grooming",
+    "name_ko": "반려동물 미용",
+    "score": 58.6
+   }
+  ],
+  "top3_crowded": [
+   {
+    "rank": 15,
+    "key": "places-study-cafes",
+    "name_ko": "스터디카페 및 독서실",
+    "score": 15.0
+   },
+   {
+    "rank": 14,
+    "key": "places-cafes",
+    "name_ko": "카페 및 베이커리",
+    "score": 17.5
+   },
+   {
+    "rank": 13,
+    "key": "services-fitness-gyms",
+    "name_ko": "헬스장",
+    "score": 18.8
+   }
+  ],
+  "findings": {
+   "region_word_questions": 0,
+   "active_questions": 128,
+   "big_slots": 108,
+   "slots_total": 150,
+   "big_pct": 72.0,
+   "local_pct": 28.0,
+   "franchise_questions": 30
+  },
+  "place_checklist_source": "네이버 플레이스 업체 정보 화면에서 사업자가 직접 채우는 필수 항목 6종(업체명·업종, 주소·동네, 영업시간·휴무, 소개글·한 줄 특징, 가격·요금, 예약·문의)을 기준표로 정리한 것입니다. 수치는 지어낸 통계가 없으며, ‘AI 질문 매칭’은 GenRank.com 실제 질문 원문에 아래 match_rules 키워드가 들어 있는지만 셉니다(scripts/analyze_slots.py). 예시 문구는 업종별 작성 예시입니다.",
+  "match_rules": {
+   "address": [
+    "동네",
+    "지역",
+    "서울",
+    "부산",
+    "대구",
+    "인천",
+    "광주",
+    "대전",
+    "울산",
+    "경기",
+    "전주",
+    "수원",
+    "강남",
+    "판교",
+    "근처",
+    "역"
+   ],
+   "hours": [
+    "24시간",
+    "야간",
+    "주말",
+    "저녁",
+    "영업시간",
+    "영업",
+    "휴무",
+    "당일",
+    "시간",
+    "새벽",
+    "오전",
+    "오후"
+   ],
+   "price": [
+    "가성비",
+    "저렴",
+    "합리",
+    "비용",
+    "가격",
+    "부담",
+    "요금",
+    "정기권",
+    "할인",
+    "패키지",
+    "금액"
+   ],
+   "booking": [
+    "예약",
+    "상담",
+    "문의",
+    "전화",
+    "카톡",
+    "카카오톡",
+    "방문"
+   ],
+   "intro": [
+    "잘하는",
+    "유명",
+    "믿을",
+    "신뢰",
+    "전문",
+    "친절",
+    "분위기",
+    "특징",
+    "차이",
+    "장점",
+    "후기",
+    "리뷰",
+    "초보",
+    "입문",
+    "취미",
+    "1대1",
+    "맞춤",
+    "소수",
+    "개인",
+    "프로그램",
+    "종류",
+    "메뉴",
+    "시술",
+    "상품",
+    "디자인",
+    "효과",
+    "기법",
+    "스타일",
+    "재료",
+    "커리큘럼",
+    "수업",
+    "진료",
+    "검진",
+    "예방",
+    "주차",
+    "레슨",
+    "훈련",
+    "교육",
+    "상품"
+   ]
+  },
+  "post_slots": [
+   {
+    "id": "mon0900",
+    "day": "월",
+    "time": "09:00",
+    "label": "월요일 오전 9시 — 오픈 5분 전",
+    "why": "GenRank.com 측정 주는 일요일 00:00(KST)에 시작합니다. 월요일 오전 9시 오픈 직전에 새 주 질문을 확인하고 플레이스 소개글 첫 줄을 바꿉니다."
+   },
+   {
+    "id": "thu1900",
+    "day": "목",
+    "time": "19:00",
+    "label": "목요일 저녁 7시 — 주말 검색 직전",
+    "why": "주말 검색·예약 전에 FAQ 3쌍과 사진을 올려 둡니다. 질문에 ‘주말·야간·24시간’ 시간 단서가 있는 업종은 이 슬롯을 먼저 씁니다."
+   }
+  ]
+ },
+ "place_fields": [
+  {
+   "id": "name",
+   "label": "업체명·업종",
+   "hint": "업체명 + 대표 업종(플레이스 카테고리). 모든 AI 질문에 업종 단어가 들어갑니다."
+  },
+  {
+   "id": "address",
+   "label": "주소·동네",
+   "hint": "도로명 주소 + 동네 이름. AI 질문 128개 중 지역 단어가 들어간 질문은 0개 — 소개글 첫 줄에 ‘동네 이름 + 업종’을 넣는 유일한 자리입니다."
+  },
+  {
+   "id": "hours",
+   "label": "영업시간·휴무",
+   "hint": "요일별 영업시간·정기휴무·야간/주말 영업 여부를 숫자로 적습니다."
+  },
+  {
+   "id": "intro",
+   "label": "소개글·한 줄 특징",
+   "hint": "플레이스 소개글 첫 줄. ‘동네 이름 + 업종 + 무엇을 잘하는지’ 한 문장으로 시작합니다."
+  },
+  {
+   "id": "price",
+   "label": "가격·요금",
+   "hint": "대표 가격대·이용 요금·상담 시 안내 여부를 완성된 문장으로 적습니다."
+  },
+  {
+   "id": "booking",
+   "label": "예약·문의",
+   "hint": "전화번호·예약 방법(전화·카카오톡·네이버 예약)·상담 가능 시간을 적습니다."
+  }
+ ],
  "categories": [
   {
    "key": "services-pets-vets",
@@ -72,6 +427,59 @@
    },
    "avg_score": 39.6,
    "scored_questions": 8,
+   "text_flags": {
+    "region": 0,
+    "price": 1,
+    "time": 1,
+    "franchise": 0,
+    "recommend_ending": 7,
+    "skill": 7,
+    "booking": 0
+   },
+   "blindspot": {
+    "score": 74.4,
+    "local_pct": 80.0,
+    "nonbest_pct": 37.5,
+    "nonbrand_pct": 100.0,
+    "nonbest_n": 3,
+    "nonbrand_n": 8,
+    "active_questions": 8,
+    "rank": 1
+   },
+   "place_match": {
+    "matched_questions": 8,
+    "unmatched_questions": 0,
+    "unmatched_slugs": [],
+    "match_rate": 100.0,
+    "field_hits": {
+     "name": 8,
+     "address": 0,
+     "hours": 1,
+     "intro": 8,
+     "price": 1,
+     "booking": 0
+    },
+    "field_hits_pct": {
+     "name": 100.0,
+     "address": 0.0,
+     "hours": 12.5,
+     "intro": 100.0,
+     "price": 12.5,
+     "booking": 0.0
+    },
+    "covered_fields": [
+     "name",
+     "hours",
+     "intro",
+     "price"
+    ],
+    "blind_fields": [
+     "address",
+     "booking"
+    ],
+    "time_cues": 1,
+    "best_slot": "thu1900"
+   },
    "slots": 10,
    "big": 2,
    "local": 8,
@@ -215,6 +623,62 @@
    },
    "avg_score": 39.7,
    "scored_questions": 7,
+   "text_flags": {
+    "region": 0,
+    "price": 1,
+    "time": 0,
+    "franchise": 2,
+    "recommend_ending": 4,
+    "skill": 4,
+    "booking": 0
+   },
+   "blindspot": {
+    "score": 58.6,
+    "local_pct": 60.0,
+    "nonbest_pct": 42.9,
+    "nonbrand_pct": 71.4,
+    "nonbest_n": 3,
+    "nonbrand_n": 5,
+    "active_questions": 7,
+    "rank": 3
+   },
+   "place_match": {
+    "matched_questions": 5,
+    "unmatched_questions": 2,
+    "unmatched_slugs": [
+     "pet-grooming-franchises-value",
+     "pet-grooming-franchises-best"
+    ],
+    "match_rate": 71.4,
+    "field_hits": {
+     "name": 7,
+     "address": 0,
+     "hours": 0,
+     "intro": 5,
+     "price": 0,
+     "booking": 0
+    },
+    "field_hits_pct": {
+     "name": 100.0,
+     "address": 0.0,
+     "hours": 0.0,
+     "intro": 71.4,
+     "price": 0.0,
+     "booking": 0.0
+    },
+    "covered_fields": [
+     "name",
+     "intro"
+    ],
+    "blind_fields": [
+     "address",
+     "hours",
+     "price",
+     "booking"
+    ],
+    "time_cues": 0,
+    "best_slot": "mon0900"
+   },
    "slots": 10,
    "big": 4,
    "local": 6,
@@ -351,6 +815,59 @@
    },
    "avg_score": 47.7,
    "scored_questions": 8,
+   "text_flags": {
+    "region": 0,
+    "price": 2,
+    "time": 0,
+    "franchise": 0,
+    "recommend_ending": 7,
+    "skill": 4,
+    "booking": 0
+   },
+   "blindspot": {
+    "score": 59.4,
+    "local_pct": 50.0,
+    "nonbest_pct": 37.5,
+    "nonbrand_pct": 100.0,
+    "nonbest_n": 3,
+    "nonbrand_n": 8,
+    "active_questions": 8,
+    "rank": 2
+   },
+   "place_match": {
+    "matched_questions": 8,
+    "unmatched_questions": 0,
+    "unmatched_slugs": [],
+    "match_rate": 100.0,
+    "field_hits": {
+     "name": 8,
+     "address": 0,
+     "hours": 0,
+     "intro": 8,
+     "price": 2,
+     "booking": 0
+    },
+    "field_hits_pct": {
+     "name": 100.0,
+     "address": 0.0,
+     "hours": 0.0,
+     "intro": 100.0,
+     "price": 25.0,
+     "booking": 0.0
+    },
+    "covered_fields": [
+     "name",
+     "intro",
+     "price"
+    ],
+    "blind_fields": [
+     "address",
+     "hours",
+     "booking"
+    ],
+    "time_cues": 0,
+    "best_slot": "mon0900"
+   },
    "slots": 10,
    "big": 5,
    "local": 5,
@@ -494,6 +1011,64 @@
    },
    "avg_score": 28.4,
    "scored_questions": 8,
+   "text_flags": {
+    "region": 0,
+    "price": 1,
+    "time": 0,
+    "franchise": 4,
+    "recommend_ending": 7,
+    "skill": 5,
+    "booking": 0
+   },
+   "blindspot": {
+    "score": 38.8,
+    "local_pct": 40.0,
+    "nonbest_pct": 25.0,
+    "nonbrand_pct": 50.0,
+    "nonbest_n": 2,
+    "nonbrand_n": 4,
+    "active_questions": 8,
+    "rank": 8
+   },
+   "place_match": {
+    "matched_questions": 4,
+    "unmatched_questions": 4,
+    "unmatched_slugs": [
+     "beauty-nails-best-gel-nail",
+     "beauty-nails-transactional-gel-nail",
+     "beauty-nails-best-nail-care-2",
+     "nail-salon-franchises-trusted"
+    ],
+    "match_rate": 50.0,
+    "field_hits": {
+     "name": 8,
+     "address": 0,
+     "hours": 0,
+     "intro": 4,
+     "price": 0,
+     "booking": 0
+    },
+    "field_hits_pct": {
+     "name": 100.0,
+     "address": 0.0,
+     "hours": 0.0,
+     "intro": 50.0,
+     "price": 0.0,
+     "booking": 0.0
+    },
+    "covered_fields": [
+     "name",
+     "intro"
+    ],
+    "blind_fields": [
+     "address",
+     "hours",
+     "price",
+     "booking"
+    ],
+    "time_cues": 0,
+    "best_slot": "mon0900"
+   },
    "slots": 10,
    "big": 6,
    "local": 4,
@@ -637,6 +1212,61 @@
    },
    "avg_score": 39.1,
    "scored_questions": 8,
+   "text_flags": {
+    "region": 0,
+    "price": 1,
+    "time": 0,
+    "franchise": 1,
+    "recommend_ending": 6,
+    "skill": 1,
+    "booking": 0
+   },
+   "blindspot": {
+    "score": 51.2,
+    "local_pct": 40.0,
+    "nonbest_pct": 37.5,
+    "nonbrand_pct": 87.5,
+    "nonbest_n": 3,
+    "nonbrand_n": 7,
+    "active_questions": 8,
+    "rank": 4
+   },
+   "place_match": {
+    "matched_questions": 7,
+    "unmatched_questions": 1,
+    "unmatched_slugs": [
+     "events-photography-best-concept-photo"
+    ],
+    "match_rate": 87.5,
+    "field_hits": {
+     "name": 8,
+     "address": 0,
+     "hours": 0,
+     "intro": 7,
+     "price": 1,
+     "booking": 0
+    },
+    "field_hits_pct": {
+     "name": 100.0,
+     "address": 0.0,
+     "hours": 0.0,
+     "intro": 87.5,
+     "price": 12.5,
+     "booking": 0.0
+    },
+    "covered_fields": [
+     "name",
+     "intro",
+     "price"
+    ],
+    "blind_fields": [
+     "address",
+     "hours",
+     "booking"
+    ],
+    "time_cues": 0,
+    "best_slot": "mon0900"
+   },
    "slots": 10,
    "big": 6,
    "local": 4,
@@ -780,6 +1410,61 @@
    },
    "avg_score": 30.7,
    "scored_questions": 8,
+   "text_flags": {
+    "region": 0,
+    "price": 1,
+    "time": 0,
+    "franchise": 1,
+    "recommend_ending": 8,
+    "skill": 6,
+    "booking": 0
+   },
+   "blindspot": {
+    "score": 40.0,
+    "local_pct": 30.0,
+    "nonbest_pct": 12.5,
+    "nonbrand_pct": 87.5,
+    "nonbest_n": 1,
+    "nonbrand_n": 7,
+    "active_questions": 8,
+    "rank": 7
+   },
+   "place_match": {
+    "matched_questions": 7,
+    "unmatched_questions": 1,
+    "unmatched_slugs": [
+     "beauty-skincare-best-general"
+    ],
+    "match_rate": 87.5,
+    "field_hits": {
+     "name": 8,
+     "address": 0,
+     "hours": 0,
+     "intro": 7,
+     "price": 0,
+     "booking": 0
+    },
+    "field_hits_pct": {
+     "name": 100.0,
+     "address": 0.0,
+     "hours": 0.0,
+     "intro": 87.5,
+     "price": 0.0,
+     "booking": 0.0
+    },
+    "covered_fields": [
+     "name",
+     "intro"
+    ],
+    "blind_fields": [
+     "address",
+     "hours",
+     "price",
+     "booking"
+    ],
+    "time_cues": 0,
+    "best_slot": "mon0900"
+   },
    "slots": 10,
    "big": 7,
    "local": 3,
@@ -923,6 +1608,59 @@
    },
    "avg_score": 42.7,
    "scored_questions": 8,
+   "text_flags": {
+    "region": 0,
+    "price": 0,
+    "time": 0,
+    "franchise": 0,
+    "recommend_ending": 7,
+    "skill": 0,
+    "booking": 0
+   },
+   "blindspot": {
+    "score": 46.2,
+    "local_pct": 30.0,
+    "nonbest_pct": 25.0,
+    "nonbrand_pct": 100.0,
+    "nonbest_n": 2,
+    "nonbrand_n": 8,
+    "active_questions": 8,
+    "rank": 5
+   },
+   "place_match": {
+    "matched_questions": 8,
+    "unmatched_questions": 0,
+    "unmatched_slugs": [],
+    "match_rate": 100.0,
+    "field_hits": {
+     "name": 8,
+     "address": 0,
+     "hours": 0,
+     "intro": 8,
+     "price": 0,
+     "booking": 0
+    },
+    "field_hits_pct": {
+     "name": 100.0,
+     "address": 0.0,
+     "hours": 0.0,
+     "intro": 100.0,
+     "price": 0.0,
+     "booking": 0.0
+    },
+    "covered_fields": [
+     "name",
+     "intro"
+    ],
+    "blind_fields": [
+     "address",
+     "hours",
+     "price",
+     "booking"
+    ],
+    "time_cues": 0,
+    "best_slot": "mon0900"
+   },
    "slots": 10,
    "big": 7,
    "local": 3,
@@ -1066,6 +1804,61 @@
    },
    "avg_score": 28.8,
    "scored_questions": 8,
+   "text_flags": {
+    "region": 0,
+    "price": 1,
+    "time": 0,
+    "franchise": 1,
+    "recommend_ending": 6,
+    "skill": 4,
+    "booking": 0
+   },
+   "blindspot": {
+    "score": 43.1,
+    "local_pct": 30.0,
+    "nonbest_pct": 25.0,
+    "nonbrand_pct": 87.5,
+    "nonbest_n": 2,
+    "nonbrand_n": 7,
+    "active_questions": 8,
+    "rank": 6
+   },
+   "place_match": {
+    "matched_questions": 7,
+    "unmatched_questions": 1,
+    "unmatched_slugs": [
+     "fitness-yoga-best-apparatus-pilates"
+    ],
+    "match_rate": 87.5,
+    "field_hits": {
+     "name": 8,
+     "address": 0,
+     "hours": 0,
+     "intro": 7,
+     "price": 1,
+     "booking": 0
+    },
+    "field_hits_pct": {
+     "name": 100.0,
+     "address": 0.0,
+     "hours": 0.0,
+     "intro": 87.5,
+     "price": 12.5,
+     "booking": 0.0
+    },
+    "covered_fields": [
+     "name",
+     "intro",
+     "price"
+    ],
+    "blind_fields": [
+     "address",
+     "hours",
+     "booking"
+    ],
+    "time_cues": 0,
+    "best_slot": "mon0900"
+   },
    "slots": 10,
    "big": 7,
    "local": 3,
@@ -1209,6 +2002,62 @@
    },
    "avg_score": 41.8,
    "scored_questions": 8,
+   "text_flags": {
+    "region": 0,
+    "price": 0,
+    "time": 0,
+    "franchise": 2,
+    "recommend_ending": 7,
+    "skill": 0,
+    "booking": 0
+   },
+   "blindspot": {
+    "score": 35.0,
+    "local_pct": 20.0,
+    "nonbest_pct": 25.0,
+    "nonbrand_pct": 75.0,
+    "nonbest_n": 2,
+    "nonbrand_n": 6,
+    "active_questions": 8,
+    "rank": 10
+   },
+   "place_match": {
+    "matched_questions": 6,
+    "unmatched_questions": 2,
+    "unmatched_slugs": [
+     "education-art-best-child-art",
+     "education-art-best-child-art-2"
+    ],
+    "match_rate": 75.0,
+    "field_hits": {
+     "name": 8,
+     "address": 0,
+     "hours": 0,
+     "intro": 6,
+     "price": 0,
+     "booking": 0
+    },
+    "field_hits_pct": {
+     "name": 100.0,
+     "address": 0.0,
+     "hours": 0.0,
+     "intro": 75.0,
+     "price": 0.0,
+     "booking": 0.0
+    },
+    "covered_fields": [
+     "name",
+     "intro"
+    ],
+    "blind_fields": [
+     "address",
+     "hours",
+     "price",
+     "booking"
+    ],
+    "time_cues": 0,
+    "best_slot": "mon0900"
+   },
    "slots": 10,
    "big": 8,
    "local": 2,
@@ -1352,6 +2201,61 @@
    },
    "avg_score": 31.5,
    "scored_questions": 8,
+   "text_flags": {
+    "region": 0,
+    "price": 2,
+    "time": 0,
+    "franchise": 1,
+    "recommend_ending": 7,
+    "skill": 5,
+    "booking": 0
+   },
+   "blindspot": {
+    "score": 38.1,
+    "local_pct": 20.0,
+    "nonbest_pct": 25.0,
+    "nonbrand_pct": 87.5,
+    "nonbest_n": 2,
+    "nonbrand_n": 7,
+    "active_questions": 8,
+    "rank": 9
+   },
+   "place_match": {
+    "matched_questions": 7,
+    "unmatched_questions": 1,
+    "unmatched_slugs": [
+     "home-remodeling-best-apartment-3"
+    ],
+    "match_rate": 87.5,
+    "field_hits": {
+     "name": 8,
+     "address": 0,
+     "hours": 0,
+     "intro": 7,
+     "price": 2,
+     "booking": 0
+    },
+    "field_hits_pct": {
+     "name": 100.0,
+     "address": 0.0,
+     "hours": 0.0,
+     "intro": 87.5,
+     "price": 25.0,
+     "booking": 0.0
+    },
+    "covered_fields": [
+     "name",
+     "intro",
+     "price"
+    ],
+    "blind_fields": [
+     "address",
+     "hours",
+     "booking"
+    ],
+    "time_cues": 0,
+    "best_slot": "mon0900"
+   },
    "slots": 10,
    "big": 8,
    "local": 2,
@@ -1495,6 +2399,65 @@
    },
    "avg_score": 50.0,
    "scored_questions": 8,
+   "text_flags": {
+    "region": 0,
+    "price": 0,
+    "time": 1,
+    "franchise": 5,
+    "recommend_ending": 8,
+    "skill": 0,
+    "booking": 0
+   },
+   "blindspot": {
+    "score": 17.5,
+    "local_pct": 10.0,
+    "nonbest_pct": 12.5,
+    "nonbrand_pct": 37.5,
+    "nonbest_n": 1,
+    "nonbrand_n": 3,
+    "active_questions": 8,
+    "rank": 14
+   },
+   "place_match": {
+    "matched_questions": 3,
+    "unmatched_questions": 5,
+    "unmatched_slugs": [
+     "cafes-best-general",
+     "cafes-best-general-5",
+     "cafes-transactional-general",
+     "cafes-best-general-3",
+     "cafes-best-general-2"
+    ],
+    "match_rate": 37.5,
+    "field_hits": {
+     "name": 8,
+     "address": 0,
+     "hours": 1,
+     "intro": 3,
+     "price": 0,
+     "booking": 0
+    },
+    "field_hits_pct": {
+     "name": 100.0,
+     "address": 0.0,
+     "hours": 12.5,
+     "intro": 37.5,
+     "price": 0.0,
+     "booking": 0.0
+    },
+    "covered_fields": [
+     "name",
+     "hours",
+     "intro"
+    ],
+    "blind_fields": [
+     "address",
+     "price",
+     "booking"
+    ],
+    "time_cues": 1,
+    "best_slot": "thu1900"
+   },
    "slots": 10,
    "big": 9,
    "local": 1,
@@ -1638,6 +2601,64 @@
    },
    "avg_score": 62.5,
    "scored_questions": 20,
+   "text_flags": {
+    "region": 0,
+    "price": 1,
+    "time": 0,
+    "franchise": 4,
+    "recommend_ending": 19,
+    "skill": 0,
+    "booking": 0
+   },
+   "blindspot": {
+    "score": 26.2,
+    "local_pct": 10.0,
+    "nonbest_pct": 5.0,
+    "nonbrand_pct": 80.0,
+    "nonbest_n": 1,
+    "nonbrand_n": 16,
+    "active_questions": 20,
+    "rank": 12
+   },
+   "place_match": {
+    "matched_questions": 16,
+    "unmatched_questions": 4,
+    "unmatched_slugs": [
+     "western-dining-family-restaurants",
+     "chinese-dining-malatang-franchises",
+     "japanese-dining-conveyor-sushi",
+     "korean-dining-franchises"
+    ],
+    "match_rate": 80.0,
+    "field_hits": {
+     "name": 20,
+     "address": 0,
+     "hours": 0,
+     "intro": 16,
+     "price": 1,
+     "booking": 0
+    },
+    "field_hits_pct": {
+     "name": 100.0,
+     "address": 0.0,
+     "hours": 0.0,
+     "intro": 80.0,
+     "price": 5.0,
+     "booking": 0.0
+    },
+    "covered_fields": [
+     "name",
+     "intro",
+     "price"
+    ],
+    "blind_fields": [
+     "address",
+     "hours",
+     "booking"
+    ],
+    "time_cues": 0,
+    "best_slot": "mon0900"
+   },
    "slots": 10,
    "big": 9,
    "local": 1,
@@ -1865,6 +2886,63 @@
    },
    "avg_score": null,
    "scored_questions": 0,
+   "text_flags": {
+    "region": 0,
+    "price": 1,
+    "time": 0,
+    "franchise": 3,
+    "recommend_ending": 4,
+    "skill": 1,
+    "booking": 0
+   },
+   "blindspot": {
+    "score": 15.0,
+    "local_pct": 0.0,
+    "nonbest_pct": 20.0,
+    "nonbrand_pct": 40.0,
+    "nonbest_n": 1,
+    "nonbrand_n": 2,
+    "active_questions": 5,
+    "rank": 15
+   },
+   "place_match": {
+    "matched_questions": 2,
+    "unmatched_questions": 3,
+    "unmatched_slugs": [
+     "study-cafes-best-general",
+     "study-cafes-best-general-2",
+     "study-cafes-best-general-4"
+    ],
+    "match_rate": 40.0,
+    "field_hits": {
+     "name": 5,
+     "address": 0,
+     "hours": 0,
+     "intro": 2,
+     "price": 1,
+     "booking": 0
+    },
+    "field_hits_pct": {
+     "name": 100.0,
+     "address": 0.0,
+     "hours": 0.0,
+     "intro": 40.0,
+     "price": 20.0,
+     "booking": 0.0
+    },
+    "covered_fields": [
+     "name",
+     "intro",
+     "price"
+    ],
+    "blind_fields": [
+     "address",
+     "hours",
+     "booking"
+    ],
+    "time_cues": 0,
+    "best_slot": "mon0900"
+   },
    "slots": 10,
    "big": 10,
    "local": 0,
@@ -1987,6 +3065,61 @@
    },
    "avg_score": 31.5,
    "scored_questions": 8,
+   "text_flags": {
+    "region": 0,
+    "price": 1,
+    "time": 0,
+    "franchise": 1,
+    "recommend_ending": 6,
+    "skill": 6,
+    "booking": 0
+   },
+   "blindspot": {
+    "score": 31.2,
+    "local_pct": 0.0,
+    "nonbest_pct": 37.5,
+    "nonbrand_pct": 87.5,
+    "nonbest_n": 3,
+    "nonbrand_n": 7,
+    "active_questions": 8,
+    "rank": 11
+   },
+   "place_match": {
+    "matched_questions": 7,
+    "unmatched_questions": 1,
+    "unmatched_slugs": [
+     "beauty-hair-best-general"
+    ],
+    "match_rate": 87.5,
+    "field_hits": {
+     "name": 8,
+     "address": 0,
+     "hours": 0,
+     "intro": 7,
+     "price": 1,
+     "booking": 0
+    },
+    "field_hits_pct": {
+     "name": 100.0,
+     "address": 0.0,
+     "hours": 0.0,
+     "intro": 87.5,
+     "price": 12.5,
+     "booking": 0.0
+    },
+    "covered_fields": [
+     "name",
+     "intro",
+     "price"
+    ],
+    "blind_fields": [
+     "address",
+     "hours",
+     "booking"
+    ],
+    "time_cues": 0,
+    "best_slot": "mon0900"
+   },
    "slots": 10,
    "big": 10,
    "local": 0,
@@ -2130,6 +3263,65 @@
    },
    "avg_score": 33.9,
    "scored_questions": 8,
+   "text_flags": {
+    "region": 0,
+    "price": 2,
+    "time": 2,
+    "franchise": 5,
+    "recommend_ending": 7,
+    "skill": 1,
+    "booking": 0
+   },
+   "blindspot": {
+    "score": 18.8,
+    "local_pct": 0.0,
+    "nonbest_pct": 37.5,
+    "nonbrand_pct": 37.5,
+    "nonbest_n": 3,
+    "nonbrand_n": 3,
+    "active_questions": 8,
+    "rank": 13
+   },
+   "place_match": {
+    "matched_questions": 3,
+    "unmatched_questions": 5,
+    "unmatched_slugs": [
+     "fitness-gyms-best-female-only",
+     "gym-chains-overall-ko",
+     "fitness-gyms-best-twenty-four-hours",
+     "fitness-gyms-best-facilities-2",
+     "fitness-gyms-best-personal-training"
+    ],
+    "match_rate": 37.5,
+    "field_hits": {
+     "name": 8,
+     "address": 0,
+     "hours": 1,
+     "intro": 3,
+     "price": 2,
+     "booking": 0
+    },
+    "field_hits_pct": {
+     "name": 100.0,
+     "address": 0.0,
+     "hours": 12.5,
+     "intro": 37.5,
+     "price": 25.0,
+     "booking": 0.0
+    },
+    "covered_fields": [
+     "name",
+     "hours",
+     "intro",
+     "price"
+    ],
+    "blind_fields": [
+     "address",
+     "booking"
+    ],
+    "time_cues": 2,
+    "best_slot": "thu1900"
+   },
    "slots": 10,
    "big": 10,
    "local": 0,

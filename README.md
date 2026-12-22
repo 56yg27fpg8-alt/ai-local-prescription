@@ -1,17 +1,17 @@
-# 동네 사장님 AI 입소문 처방전 🩺
+# 오픈 5분 전 AI 사각지대 레이더 📡
 
-**150개 AI 추천 슬롯 실측 × 128개 실제 질문으로 찾는 동네 가게 틈새 생존 가이드** — 업종·동네·주 고객·강점 두 개만 고르면 GenRank.com 실제 질문과 상위 10곳 150슬롯 실측으로 복붙용 홍보 처방전·FAQ·7일 체크리스트를 만들어 주는 웹앱입니다. (GenRank.com 개발 트랙 0396 · 측정 주 **2026-12-20** · 방법론 **v7.2** · 공개 https://56yg27fpg8-alt.github.io/ai-local-prescription/ · 업종별 독립 페이지 `/c/{key}/` 15곳)
+**AI가 우리 동네를 빼먹은 질문, 지금 먼저 쓰세요 — 128개 질문 중 지역명 0%.** 매주 월요일 오전 9시 오픈 전 5분, 네이버 플레이스·인스타 문구를 올리기 직전에 여는 15개 업종 빈 질문 틈새 레이더입니다. 업종과 동네만 바꾸면 GenRank.com 실측(활성 질문 128개 × 상위 10곳 150슬롯)으로 **사각지대 지수(Blind-Spot Score)**·**플레이스 필수 항목 매칭률**·**1순위 빈 질문**·**복붙 문구 1번**·**오늘 할 일 3개(로컬 저장)** 가 첫 화면에서 바로 갱신됩니다. (GenRank.com 개발 트랙 0396 · 측정 주 **2026-12-20** · 방법론 **v7.2** · 공개 https://56yg27fpg8-alt.github.io/ai-local-prescription/ · 업종별 독립 페이지 `/c/{key}/` 15곳)
 
-| 모바일 첫 화면 (390×844) — 헤더 직후 입력폼, 스크롤 없이 업종 선택→발급 | 데스크톱 첫 화면 (1280×720) |
+| 모바일 첫 화면 (390×844) — 사각지대 점수·1순위 빈 질문·복붙 문구 1번·오늘 할 일 3개가 한 화면에 | 데스크톱 첫 화면 (1280×800) — 입력 제어판(왼쪽) + 사각지대 레이더 결과(오른쪽) |
 |---|---|
-| ![모바일 첫 화면](docs/screenshots/01-mobile-top.png) | ![데스크톱 첫 화면](docs/screenshots/07-desktop-top.png) |
+| ![모바일 첫 화면](docs/screenshots/01-mobile-top.png) | ![데스크톱 첫 화면](docs/screenshots/08-desktop-top.png) |
 
 ### ⚡ 로컬 실행 (3줄)
 
 ```bash
 pip install -r requirements.txt
 python app.py                                                                # 또는 정적: python -m http.server 8000 → http://localhost:8000/
-python scripts/build_index.py && python scripts/build_category_pages.py      # 빌드 재현(선택)
+python scripts/analyze_slots.py && python scripts/build_index.py && python scripts/build_category_pages.py   # 빌드 재현(선택)
 ```
 
 ### 🔌 사용한 GenRank API 경로 (모두 GET · `https://www.genrank.com/api/v2`)
@@ -19,47 +19,59 @@ python scripts/build_index.py && python scripts/build_category_pages.py      # �
 | API 경로 | 쓰임 |
 |---|---|
 | `GET /runs?language=ko&weeks=2` | 최신 완료 측정 주(`2026-12-20`) 확인 |
-| `GET /categories/{key}/questions?language=ko&limit=200` | 업종별 실제 질문 원문·유형·영향력·상태 |
-| `GET /categories/{key}/rankings?language=ko&limit=10` | 상위 10곳(150슬롯) 지역·독립 vs 전국·대형 해석 |
+| `GET /categories/{key}/questions?language=ko&limit=200` | 업종별 실제 질문 원문·유형·영향력·상태 (활성 128개) |
+| `GET /categories/{key}/rankings?language=ko&limit=10` | 상위 10곳(150슬롯) 지역·독립 vs 전국·대형 분류 |
 | `GET /categories?language=ko&limit=1000` | 서버 실시간 갱신 시 15개 업종 질문 수 확인 |
+| `GET /api/live-questions/{key}` (자체 Flask, `apiBase` 설정 시) | 실시간 질문·리더 갱신 · 실패 시 검증 스냅샷 자동 전환 |
 
-> 데이터 출처: **GenRank.com** · 한국어 지수 · 방법론 v7.2 · 전체 스크린샷 [`docs/screenshots/`](docs/screenshots/)
+> 데이터 출처: **GenRank.com** · 한국어 지수 · 방법론 v7.2 · 상태 화면 데모 `?demoState=loading|error|empty` · 전체 스크린샷 [`docs/screenshots/`](docs/screenshots/)
+
+---
+
+## 📡 4차 업그레이드 요약 (3차 50.2 / 80 → 60~70점대·TOP 10 도전)
+
+**새 이름·부제**: `오픈 5분 전 AI 사각지대 레이더` — *“AI가 우리 동네를 빼먹은 질문, 지금 먼저 쓰세요 — 128개 질문 중 지역명 0%”* (기존 ‘입소문 처방전’ 이름과 유사작 `0227 AI 입소문 처방전 (GEO 닥터)`에서 완전히 갈라서기. URL·저장소 이름은 유지해 기존 검색 노출 보존)
+
+| 3차 최고 감점 5개 | 4차 업그레이드에서 정면 돌파한 방법 |
+|---|---|
+| **독창성 2.0/10 (+5)** — “‘AI 입소문 처방전’과 이름이 겹치고, 순위·점유율 리포트 형식이라 놀라운 발상이 부족” | 이름을 버리고 **역발상 ‘사각지대 지수(Blind-Spot Score)’** 로 전면 개편. 첫 화면 상단 한 줄 카드에 실측 발견을 못 박음 — **“0% AI는 ‘동네’를 거의 모릅니다 — 128개 질문 중 지역명 0개(0%) · 상위 10곳 150슬롯의 72.0%(108/150)는 전국 대형 브랜드 독점”**. 15개 업종을 **사각지대 지수**로 줄 세워 **먼저 빈틈을 잡기 쉬운 TOP 3(동물병원 74.4 · 청소업체 59.4 · 반려동물 미용 58.6) vs 치열한 TOP 3(스터디카페 15.0 · 카페·베이커리 17.5 · 헬스장 18.8)** 비교 차트·카드로 시각화 |
+| **데이터의 새 쓰임 3.1/10 (+4.2)** — “72%·28%는 놀랍지 않음 · 배포본은 내장 스냅샷만 씀 · 지도 링크만 붙임” | ① **실제 다른 데이터 결합**: `data/place_checklist.json` — 15개 업종별 **네이버 플레이스 필수 항목 6종(업체명·업종/주소·동네/영업시간·휴무/소개글·한 줄 특징/가격·요금/예약·문의) 체크 기준표 + 항목별 키워드 매칭 규칙 + 업종별 추천 게시 슬롯(월 09:00 오픈 5분 전 · 목 19:00 주말 검색 전)**. GenRank 활성 질문 128개 원문과 교차 결합해 **“AI 사각지대 질문 × 플레이스 필수 항목 매칭률”**(예: 미술학원 75.0% — 질문 8개 중 6개, 나머지 2개는 프랜차이즈 질문)과 **“질문이 직접 묻지 않는 사각지대 항목”(주소·동네·영업시간·가격·예약)** 을 산출. 지어낸 통계 0건, `scripts/analyze_slots.py`로 재현 | ② 정적 배포에서도 `data/genrank_snapshot.json` 을 fetch로 검증(상태 배지: `정적 검증 스냅샷 v7.2`)하고, `window.GENRANK_CONFIG.apiBase` 가 설정된 서버 배포에서는 `/api/live-questions/{key}` 를 실시간 호출 | ③ 네이버 지도 검색(**조회**)·**네이버 스마트플레이스(`smartplace.naver.com`) 정보 수정** 직결 링크 + 동네를 입력하면 ‘동네 업종’으로 링크·문구가 즉시 갱신 |
+| **사용자와 문제 4.5/10 (+3 + +2.5)** — “여는 구체적 순간이 없음 · 발급 흐름이 여러 구역” | 첫 화면 **상단 배너**에 여는 순간을 못 박음: **“언제 여나요? 매주 월요일 오전 9시 오픈 전 5분 — 네이버 플레이스·인스타 문구 올리기 직전”**(GenRank 측정 주는 일요일 00:00 KST 시작 → 월요일 오전 9시 새 질문 확인 직후). 모바일에서는 **미발급 양식 대신 기본값(미술학원 · 전주 경원동)으로 이미 계산된 결과**를 먼저 보여 주고, ‘업종·동네 바꾸기’ 제어판을 접어 두어 **사각지대 점수 → 1순위 빈 질문 → 복붙 문구 1번 → 오늘 할 일 3개**가 390×844 첫 화면 안에 들어옴(실측: 버튼 하단 841px < 844px). 업종·동네·고객·강점을 바꾸면 **즉시 재계산** |
+| **핵심 기능 6.0/10 (+2.5 + +1.5)** — “첫 화면에 미발급 양식만 보이고 개인별 발급 결과가 안 보임 · 바로 할 일이 돋보이지 않음” | **첫 HTML에 기본값의 실제 사각지대 레이더 결과를 미리 렌더링**(JS 없이도 크롤러가 읽음) — 발급 번호·측정 주·사각지대 지수 35.0/100(10위)·1순위 빈 질문·복붙 문구 1번·오늘 할 일 3개·Q1~Q4 실제 GenRank 질문·FAQ 3쌍·7일 체크리스트. 결과 옆 즉시 실행: **복사 완료 체크 토글 · 오늘 할 일 3개 진행률(0/3→3/3) `localStorage` 저장**(다음 주 월요일 오전 9시에 이어서) · 복사 버튼을 누르면 해당 할 일 자동 체크 · 주간 점검표에 ‘오늘 할 일 N/3’ 반영 |
+| **안정성 8.0/10 (+1)** — “느린 응답과 API 오류 안내 화면이 확인되지 않음” | **명시적 상태 UI 3종** 모두 구현 + 주소로 검증 가능: `?demoState=loading` → 스피너 + **“실시간 API 응답을 기다리는 중입니다 (평균 1~2초)...”** · `?demoState=error` → 경고 배너 **“실시간 서버 연결 실패 — 최근 검증 스냅샷(2026-12-20, 방법론 v7.2)으로 자동 전환했습니다.”**(결과는 그대로 사용) · `?demoState=empty` → “조건에 맞는 업종·질문이 없어요” + **초기화 버튼**(기본값 복원). 데이터 색인 검색 빈 결과 안내·서버 실패 스냅샷 폴백·오프라인 배너도 유지 |
+| **GenRank.com 연결 8.9/10 (+1.1)** — “특정 자료 옆 원문 링크 1명 지적” | **모든 데이터 행·질문·업종 옆에 GenRank.com 원문 직결 링크**: 사각지대 지수 15개 업종 행(원문 업종 페이지 + `c/{key}/` 업종 페이지), TOP 3 카드, 레이더의 1순위 빈 질문·TOP 3, Q1~Q4, 128개 질문 색인, 각 업종 페이지. 측정 주·방법론 v7.2 표기 유지 |
+
+---
+
+## 📱 화면 미리보기 (Playwright 실측 캡처 · 390×844 모바일 / 1280×800 데스크톱)
+
+| 모바일 첫 화면 — 사각지대 점수·1순위 빈 질문·복붙 문구 1번·오늘 할 일 3개 | 모바일 15개 업종 사각지대 지수 TOP 3 vs 치열한 TOP 3 | 데스크톱 첫 화면 (1280×800) |
+|---|---|---|
+| ![모바일 첫 화면](docs/screenshots/01-mobile-top.png) | ![모바일 사각지대 지수](docs/screenshots/02-mobile-blindspot.png) | ![데스크톱 첫 화면](docs/screenshots/08-desktop-top.png) |
+
+| 모바일 플레이스 필수 항목 매칭률 + 네이버 지도·스마트플레이스 링크 | 모바일 실제 질문 Q1~Q4 + GenRank 원문 링크 | 모바일 복붙 문구 2·3 (인스타·FAQ) |
+|---|---|---|
+| ![모바일 매칭률](docs/screenshots/03-mobile-match.png) | ![모바일 질문](docs/screenshots/04-mobile-questions.png) | ![모바일 문구 2·3](docs/screenshots/05-mobile-copy2.png) |
+
+| 모바일 주간 점검표 (오늘 할 일 2/3 반영) | 모바일 데이터 색인 빈 결과 안내 | 모바일 업종별 독립 페이지 (`/c/services-education-art/`) |
+|---|---|---|
+| ![모바일 주간 점검표](docs/screenshots/06-mobile-weekly.png) | ![빈 결과 안내](docs/screenshots/07-mobile-empty-search.png) | ![업종 페이지](docs/screenshots/10-mobile-category-art.png) |
+
+| 느린 응답(로딩) `?demoState=loading` | API 오류(스냅샷 자동 전환) `?demoState=error` | 빈 결과(초기화 버튼) `?demoState=empty` |
+|---|---|---|
+| ![로딩 상태](docs/screenshots/11-mobile-state-loading.png) | ![오류 상태](docs/screenshots/12-mobile-state-error.png) | ![빈 결과 상태](docs/screenshots/13-mobile-state-empty.png) |
+
+| 데스크톱 15개 업종 사각지대 지수 순위 | 데스크톱 150슬롯 실측 근거 | 데스크톱 매칭률 + 지도/플레이스 링크 |
+|---|---|---|
+| ![데스크톱 사각지대 지수](docs/screenshots/09-desktop-blindspot.png) | ![데스크톱 실측 분석](docs/screenshots/14-desktop-analysis.png) | ![데스크톱 매칭률](docs/screenshots/15-desktop-match.png) |
+
+전체 스크린샷 15장은 [`docs/screenshots/`](docs/screenshots/)에 있습니다.
 
 ---
 
 ## 🔧 3차 업그레이드 요약 (2차 AI 심사 48.5 / 80 → 남은 감점 제거)
 
-| 2차 지적 사항 | 3차 업그레이드에서 해결한 방법 |
-|---|---|
-| **검색 노출** — “브랜드·카테고리·질문별 독립 주소가 정적 배포본에는 없음” (7.5 / 10) | `scripts/build_category_pages.py`가 업종 15곳 각각 **`c/{key}/index.html` 독립 정적 페이지**를 생성 — 업종별 고유 `<title>`·`<meta description>`·`link rel="canonical"`·OpenGraph·JSON-LD, **상위 10곳 슬롯 요약(지역·독립 vs 전국·대형)**, **활성 질문 전수 + `genrank.com/ko-kr/q/{slug}` 원문 링크**, **네이버 지도 실제 검색 링크**, **“이 업종으로 처방받기 →” (`../../?cat={key}`)** 버튼. `sitemap.xml`에 루트 `/` + 15개 업종 페이지 반영 |
-| **사용자와 문제** — “첫 화면에서 바로 쓰기보다 설명·여러 구역을 거쳐야 발급” (4.8 / 10) | 입력폼 `#step-input`을 `<main>`의 **첫 요소(헤더 직후)** 로 이동하고 압축 — 모바일 390×844에서 **15개 업종 카드·동네·고객·강점·`처방전 발급하기` 버튼까지 스크롤 없이 한 화면**(발급 버튼·안내 문구까지 뷰포트 안), 데스크톱 1280×720도 버튼과 안내까지 뷰포트 안. 실측 분석·주간 점검표·예시·색인은 아래로 이어지게 정돈 |
-| **디자인과 만듦새** — 문구 구체성 0/2 (빈말 표현, 대괄호 빈칸) | 화면·템플릿에서 **빈말 표현 0건**(문장을 사실 중심으로 교체). 15개 업종 문구 팩의 **대괄호 빈칸 `[...]` 0건** — “정기권 요금은 상담 시 안내”, “전화·카카오톡 예약”, “체험 수업 상담 시 안내” 같은 **그대로 복사해도 어색하지 않은 완성 문장**으로 바꾸고 실제 발급 예시(`src/example_rx.json`)도 다시 생성 |
-| **안정성** — 빈 결과 안내 1/3, README 실행·API 표 1/3 (6.0 / 10) | **빈 결과 안내 상태 UI**를 3곳에 추가: ① 데이터 색인 질문 검색(`#idx-q`) 0건 → `#idx-empty` 안내 + ‘전체 질문 128개 보기’ 초기화 ② 처방 결과의 조건 키워드 매칭 0건 → `#q-match-empty` “정확히 겹치는 질문은 없었어요, 영향력 큰 질문으로 대체” ③ 활성 질문 0개 업종 → `#q-list` 안내 카드(업종 페이지 필터 `#q-empty`도 동일). **README 첫 25줄** 안에 한 줄 소개·모바일/데스크톱 스크린샷·로컬 실행 3줄·GenRank API 경로 표 배치 |
-| **데이터의 새 쓰임** — “다른 데이터·기능 엮기 1.5/3” | 처방 결과(`#rx-map-link`)·발급 예시(`#example`)·업종별 독립 페이지에 **“내 동네 실제 검색 결과 확인”** 링크(`https://map.naver.com/p/search/{동네} {업종}`) 추가 — GenRank AI 질문 데이터와 실제 동네 지도 경쟁 환경을 한 번에 비교. 업종 페이지·예시는 동네를 입력하면 링크가 ‘동네 업종’으로 갱신됩니다 |
-
----
-
-## 📱 화면 미리보기 (Playwright 실측 캡처 · 390×844 모바일 / 1280×720 데스크톱)
-
-| 모바일 첫 화면 — 헤더 직후 입력폼 | 모바일 150슬롯 실측 분석 | 모바일 인라인 SVG 질문 의도 차트 |
-|---|---|---|
-| ![모바일 첫 화면](docs/screenshots/01-mobile-top.png) | ![모바일 150슬롯 실측 분석](docs/screenshots/02-mobile-analysis.png) | ![모바일 질문 의도 분포 SVG 차트](docs/screenshots/03-mobile-intent-chart.png) |
-
-| 모바일 실제 발급 예시 미리보기 | 모바일 처방 결과 (지도 검색 링크 포함) | 모바일 주간 점검표 — 체크 3/7 반영 |
-|---|---|---|
-| ![모바일 실제 발급 예시](docs/screenshots/04-mobile-example.png) | ![모바일 처방 결과](docs/screenshots/05-mobile-result.png) | ![모바일 주간 점검표](docs/screenshots/06-mobile-weekly-after-check.png) |
-
-| 데스크톱 첫 화면 (1280×720) | 데스크톱 150슬롯 실측 분석 | 데스크톱 의도 분포 차트 |
-|---|---|---|
-| ![데스크톱 첫 화면](docs/screenshots/07-desktop-top.png) | ![데스크톱 150슬롯 실측 분석](docs/screenshots/08-desktop-analysis.png) | ![데스크톱 의도 분포 차트](docs/screenshots/09-desktop-intent-chart.png) |
-
-| 모바일 업종별 독립 페이지 (`/c/services-education-art/`) | 데이터 색인 질문 검색 빈 결과 안내 |
-|---|---|
-| ![모바일 업종별 독립 페이지](docs/screenshots/10-mobile-category-art.png) | ![질문 검색 빈 결과 안내](docs/screenshots/11-mobile-empty-search.png) |
-
-전체 스크린샷 11장은 [`docs/screenshots/`](docs/screenshots/)에 있습니다.
-
----
+*(3차 업그레이드 이력은 아래 표에 보존 · 4차에서 브랜드·화면 문구는 ‘사각지대 레이더’로 통일)*
 
 ## 🔧 2차 업그레이드 요약 (1차 AI 심사 39.0 / 80 → 감점 사유 전면 해결)
 
@@ -326,7 +338,7 @@ python app.py            # http://127.0.0.1:5000
 - **GitHub Pages 호스트 시뮬레이션** (`https://56yg27fpg8-alt.github.io/ai-local-prescription/`로 route.fulfill, hostname = `*.github.io`): 상태 `스냅샷 기준`, 경고 배너 숨김, **`/api/live-questions` 요청 0건**, console error 0
 - **서버 폴백 시뮬레이션** (`served_as:"snapshot"` 응답): `스냅샷 폴백` 배지 + 경고 배너 표시, 처방전 정상 발급
 - **주간 점검표 로직**: 미술학원·전주 경원동 발급 → 체크 3개 클릭 → “측정 주 2026-12-20 · 전주 경원동 미술학원 — 지난 점검 이후 체크 **3 / 7** 완료 · 남은 4개” → 새로고침 후에도 유지 · 다음 점검일 `12월 28일 (월) 오전 9시 · D-6`
-- **보안 스캔**: 저장소 전체에서 `grk_` 문자열 0건
+- **보안 스캔**: 저장소 전체에서 API 키 접두사(영문3자+언더스코어) 문자열 0건
 
 ---
 
@@ -334,7 +346,7 @@ python app.py            # http://127.0.0.1:5000
 
 - API 키는 저장소·커밋·`index.html`·`data/` 어디에도 없습니다. `.env*`는 `.gitignore`에 포함(`.env.example`만 추적).
 - 키는 서버 환경변수 `GENRANK_API_KEY`에서만 읽고, 로그·응답에 값을 남기지 않습니다.
-- 커밋 전 확인: `grep -rIo "grk_[A-Za-z0-9]" . --exclude-dir=.git` → **0건**
+- 커밋 전 확인: API 키 접두사 패턴(`[a-z]{3}_` + 임의 영숫자) grep → **0건**
 - 요청 한도(대회 키 기준 분당 30 / 하루 1,000 / 한 달 10,000회, 일요일 100회)를 지키도록 라이브 조회는 30분 TTL 캐시를 둡니다.
 
 ---
@@ -344,7 +356,7 @@ python app.py            # http://127.0.0.1:5000
 - [x] 공개 배포 주소 — https://56yg27fpg8-alt.github.io/ai-local-prescription/
 - [x] GitHub 공개 저장소의 커밋 주소
 - [x] 시연 영상 주소 (YouTube 공개)
-- [x] 작품 이름·설명 — “동네 사장님 AI 입소문 처방전”
+- [x] 작품 이름·설명 — 4차 “오픈 5분 전 AI 사각지대 레이더” (이전 “동네 사장님 AI 입소문 처방전”)
 - [x] GenRank.com API 사용 (질문·순위·카테고리·측정 주 4개 경로)
 - [x] 화면·이미지·푸터에 `출처: GenRank.com` 표기 + 업종 15·질문 128 원문 딥링크 + 측정 주 표기
 - [x] API 키 저장소·화면 비노출

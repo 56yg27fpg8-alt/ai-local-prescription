@@ -6,6 +6,19 @@ const $ = (id) => document.getElementById(id);
 const RX_BY_KEY = Object.fromEntries(RX.categories.map(c => [c.key, c]));
 const INTENT_KO = { best: '추천형', transactional: '가격·조건형', compare: '비교형', choose: '선택형' };
 const INTENT_ICON = { best: '추천', transactional: '가격', compare: '비교', choose: '선택' };
+const BS_BY_KEY = Object.fromEntries(ANALYSIS.categories.map(c => [c.key, c.blindspot]));
+const PM_BY_KEY = Object.fromEntries(ANALYSIS.categories.map(c => [c.key, c.place_match]));
+const PLACE_FIELD_LABEL = Object.fromEntries((PLACE.fields || []).map(f => [f.id, f.label]));
+const TASKS = [
+  { id: 'naver', label: '① 네이버 플레이스 소개글 첫 줄을 ‘복사’ 문구로 바꾸기', short: '① 소개글 바꾸기' },
+  { id: 'insta', label: '② 인스타그램·스레드에 초안 올리기', short: '② 인스타 올리기' },
+  { id: 'faq',   label: '③ FAQ 3쌍을 플레이스 FAQ 칸에 등록하기', short: '③ FAQ 등록' }
+];
+const DEFAULT_STATE = { cat: 'services-education-art', target: 'student', strengths: ['custom', 'expert'], dong: '전주 경원동', feature: '입시미술 1:1 소수정예' };
+const STATIC_API_BASE = (window.GENRANK_CONFIG && window.GENRANK_CONFIG.apiBase) || '';
+function catShort(key) { return CARD_LABEL[key] || (RX_BY_KEY[key] && RX_BY_KEY[key].name_ko) || key; }
+function catUrl(key) { const c = RX_BY_KEY[key]; return (c && (c.category_url || c.url)) || ('https://www.genrank.com/ko-kr/c/' + key); }
+function bandLabel(score) { return score >= 50 ? '빈틈 넓음 · 먼저 선점' : score >= 35 ? '중간 · 좁은 틈새부터' : '치열 · 세부 조건으로'; }
 /* 첫 화면 업종 카드용 짧은 이름 — 모바일 4열 그리드에서 한 줄에 들어가는 길이로 다듬었다 */
 const CARD_LABEL = {
   'places-cafes': '카페·베이커리',
@@ -15,17 +28,20 @@ const CARD_LABEL = {
   'services-education-english': '영어학원',
   'services-beauty-hair': '미용실',
   'services-beauty-nails': '네일샵',
-  'services-beauty-skincare': '에스테틱·피부',
+  'services-beauty-skincare': '에스테틱',
   'services-fitness-gyms': '헬스장',
-  'services-fitness-yoga': '요가·필라테스',
+  'services-fitness-yoga': '요가·필라',
   'services-pets-vets': '동물병원',
-  'services-pets-grooming': '반려동물 미용',
+  'services-pets-grooming': '반려동물',
   'services-home-cleaning': '청소업체',
   'services-home-remodeling': '인테리어',
-  'services-events-photography': '사진 스튜디오'
+  'services-events-photography': '사진스튜디오'
 };
 const state = { cat: null, target: null, strengths: [], dong: '', feature: '' };
 let currentRx = null;
+let booted = false;
+let debounceTimer = null;
+function getDemoState() { const v = new URLSearchParams(location.search).get('demoState'); return (v === 'loading' || v === 'error' || v === 'empty') ? v : null; }
 
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -93,16 +109,17 @@ function updateWeeklyHistory() {
   let v = null;
   try { v = JSON.parse(lsGet('rx:lastvisit') || 'null'); } catch (e) { v = null; }
   if (!v || !v.sig) {
-    el.innerHTML = '아직 점검 기록이 없어요 — 첫 처방전을 받고 체크리스트를 시작해 보세요.';
+    el.innerHTML = '아직 점검 기록이 없어요 — 위 사각지대 레이더의 ‘오늘 할 일 3개’부터 체크해 보세요.';
     return;
   }
   const done = chkDoneCount(v.sig);
+  const taskDone = TASKS.filter(t => lsGet(taskKey(v.sig, t.id)) === '1').length;
   const week = esc(v.week || RX.meta.week_start);
   const title = esc(v.title || '내 처방전');
   const tail = done >= 7
-    ? '<span class="sub">7일 처방 완주! 새 측정 주가 열리면 새 질문으로 다시 점검해 보세요.</span>'
-    : `<span class="sub">남은 ${7 - done}개 — 체크리스트에서 이어서 지워 보세요.</span>`;
-  el.innerHTML = `측정 주 <b>${week}</b> · ${title} — 지난 점검 이후 체크 <b>${done} / 7</b> 완료${tail}`;
+    ? '<span class="sub">7일 체크 완주! 새 측정 주가 열리면 새 질문으로 다시 점검해 보세요.</span>'
+    : `<span class="sub">오늘 할 일 ${taskDone} / 3 · 남은 체크리스트 ${7 - done}개 — 이어서 지워 보세요.</span>`;
+  el.innerHTML = `측정 주 <b>${week}</b> · ${title} — 지난 점검 이후 체크 <b>${done} / 7</b> 완료 · 오늘 할 일 <b>${taskDone} / 3</b>${tail}`;
 }
 function recordVisit(rx) {
   lsSet('rx:lastvisit', JSON.stringify({ sig: rx.sig, week: rx.week, title: `${rx.D} ${rx.short}`, at: new Date().toISOString() }));
@@ -148,6 +165,8 @@ function selectCategory(key) {
   ch.classList.add('on');
   persistDraft();
   updateIssueState();
+  updateIntakeMoreState();
+  liveUpdate();
 }
 
 function renderTargetChips() {
@@ -160,6 +179,8 @@ function renderTargetChips() {
     el.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-checked', b.dataset.target === state.target ? 'true' : 'false'));
     persistDraft();
     updateIssueState();
+    updateIntakeMoreState();
+    liveUpdate();
   });
 }
 
@@ -180,7 +201,26 @@ function renderStrengthChips() {
     syncStrengthChips();
     persistDraft();
     updateIssueState();
+    updateIntakeMoreState();
+    liveUpdate();
   });
+}
+function updateIntakeMoreState() {
+  const el = $('intake-more-state');
+  if (el) {
+    const t = TARGETS.find(x => x.id === state.target);
+    const ss = state.strengths.map(id => STRENGTHS[id] && STRENGTHS[id].label).filter(Boolean);
+    el.textContent = `${t ? t.label : '고객'} · ${ss.length ? ss.join(' + ') : '강점 미선택'}`;
+  }
+  const sl = $('intake-summary-label');
+  if (sl && state.cat) sl.textContent = `${catShort(state.cat)} · ${($('inp-dong').value || '').trim() || '우리 동네'}`;
+}
+function syncIntakePanel() {
+  const panel = $('intake-panel');
+  if (!panel) return;
+  const q = new URLSearchParams(location.search).get('cat');
+  // 데스크톱(2단)에서는 늘 펼침 · 모바일에서는 결과를 먼저 보여 주려고 접어 둔다 (?cat= 로 들어오면 펼침)
+  panel.open = window.innerWidth >= 1040 || !!q;
 }
 function syncStrengthChips() {
   document.querySelectorAll('#strength-chips .chip').forEach(b => {
@@ -200,13 +240,13 @@ function updateIssueState() {
   h.classList.toggle('ready', ready);
   if (ready) {
     const p = PACKS[state.cat];
-    h.textContent = `${p.short} · ${TARGETS.find(t => t.id === state.target).label} · 강점 2개 — 처방전을 발급할 수 있어요.`;
+    h.textContent = `${p.short} · ${TARGETS.find(t => t.id === state.target).label} · 강점 2개 — 바꾼 조건으로 바로 계산했어요.`;
   } else {
     const miss = [];
     if (!state.cat) miss.push('업종');
     if (!state.target) miss.push('주 고객');
     if (state.strengths.length < 2) miss.push(`강점 ${2 - state.strengths.length}개`);
-    h.textContent = `${miss.join(' · ')}를 고르면 발급 버튼이 열려요.`;
+    h.textContent = `${miss.join(' · ')}를 고르면 강점까지 반영해 다시 계산해요.`;
   }
 }
 
@@ -227,18 +267,20 @@ function restoreDraft() {
     if (!state.cat && d.cat && PACKS[d.cat]) state.cat = d.cat;
     if (d.target && TARGETS.some(t => t.id === d.target)) state.target = d.target;
     if (Array.isArray(d.strengths)) state.strengths = d.strengths.filter((s, i, a) => STRENGTHS[s] && a.indexOf(s) === i).slice(0, 2);
-    if (typeof d.dong === 'string') $('inp-dong').value = d.dong.slice(0, 18);
-    if (typeof d.feature === 'string') $('inp-feature').value = d.feature.slice(0, 36);
+    if (typeof d.dong === 'string' && d.dong) $('inp-dong').value = d.dong.slice(0, 18);
+    if (typeof d.feature === 'string' && d.feature) $('inp-feature').value = d.feature.slice(0, 36);
   }
-  if (state.cat) {
-    state.cat = state.cat;
-    selectCategory(state.cat);
-  }
-  if (state.target) {
-    document.querySelectorAll('#target-chips .chip').forEach(b => b.setAttribute('aria-checked', b.dataset.target === state.target ? 'true' : 'false'));
-  }
+  // 첫 방문 기본값: 미술학원 · 전주 경원동 — 첫 HTML에 미리 렌더링된 사각지대 레이더와 같은 조건
+  if (!state.cat) state.cat = DEFAULT_STATE.cat;
+  if (!state.target) state.target = DEFAULT_STATE.target;
+  if (!state.strengths.length) state.strengths = DEFAULT_STATE.strengths.slice();
+  if (!$('inp-dong').value) $('inp-dong').value = DEFAULT_STATE.dong;
+  if (!$('inp-feature').value) $('inp-feature').value = DEFAULT_STATE.feature;
+  selectCategory(state.cat);
+  document.querySelectorAll('#target-chips .chip').forEach(b => b.setAttribute('aria-checked', b.dataset.target === state.target ? 'true' : 'false'));
   syncStrengthChips();
   updateIssueState();
+  updateIntakeMoreState();
 }
 
 /* ---------- question selection ---------- */
@@ -332,24 +374,118 @@ function buildPrescription() {
   const mapKw = rawDong ? rawDong + ' ' + p.short : p.short;
   const mapUrl = 'https://map.naver.com/p/search/' + encodeURIComponent(mapKw);
 
+  const anCat = ANALYSIS.categories.find(c => c.key === state.cat) || {};
+  const bs = anCat.blindspot || { score: 0, rank: 15, local_pct: 0, nonbest_pct: 0, nonbrand_pct: 0, nonbest_n: 0, nonbrand_n: 0, active_questions: activeCount };
+  const pm = PM_BY_KEY[state.cat] || { match_rate: 0, matched_questions: 0, unmatched_questions: 0, field_hits: {}, field_hits_pct: {}, covered_fields: [], blind_fields: [], time_cues: 0, best_slot: 'mon0900' };
+  const placeEx = (PLACE.categories || {})[state.cat] || {};
+
   return {
     no, sig, catKey: state.cat, D, F, short: p.short, full: cat.name_ko, noun: p.noun,
     targetLabel: T.label, sLabels: S.map(s => s.label), sLong: S.map(s => s.long), sShort: S.map(s => s.short),
     week: RX.meta.week_start, mv: RX.meta.methodology_version,
     activeCount, totalCount: cat.total_questions,
     questions, leaderNote: p.leaderNote, aiChecks: p.aiChecks.slice(),
-    naver, insta, faq, faqText, checklist, catUrl: cat.url, mapKw, mapUrl
+    naver, insta, faq, faqText, checklist, catUrl: cat.url, mapKw, mapUrl,
+    radar: bs, radarLocalN: anCat.local || 0, radarSlots: anCat.slots || 10,
+    match: pm, placeEx, placeUrl: 'https://smartplace.naver.com/'
   };
 }
 
 /* ---------- render the prescription ---------- */
+function radarHTML(rx) {
+  const b = rx.radar || {};
+  const t3e = (ANALYSIS.blindspot && ANALYSIS.blindspot.top3_easy) || [];
+  const t3c = (ANALYSIS.blindspot && ANALYSIS.blindspot.top3_crowded) || [];
+  const fnd = (ANALYSIS.blindspot && ANALYSIS.blindspot.findings) || { active_questions: 128, region_word_questions: 0 };
+  const row = (x) => `<li class="${x.key === rx.catKey ? 'cur' : ''}"><a href="${esc(catUrl(x.key))}" target="_blank" rel="noopener">${esc(catShort(x.key))} ↗</a><span class="mono">${Number(x.score).toFixed(1)}</span></li>`;
+  const br = (k, w, pct, v) => `<div class="rb-row"><span class="rb-k">${k} <em>×${w}</em></span><span class="rb-bar"><i style="width:${Math.max(0, Math.min(100, Number(pct) || 0))}%"></i></span><span class="rb-v mono">${v}</span></div>`;
+  const sc = Number(b.score || 0);
+  const anCat = ANALYSIS.categories.find(c => c.key === rx.catKey) || {};
+  const bigPct = anCat.big_pct != null ? Number(anCat.big_pct) : Math.max(0, 100 - Number(b.local_pct || 0));
+  const q1 = rx.questions && rx.questions[0];
+  const q1Html = q1 ? `<p class="radar-q1"><span class="rq-t">1순위 빈 질문</span>“${esc(q1.text)}” <a href="${esc(q1.url)}" target="_blank" rel="noopener">GenRank 원문 ↗</a></p>` : '';
+  return `<span class="radar-label">사각지대 지수 <em>Blind-Spot Score</em></span>
+    <div class="radar-top">
+      <span class="radar-score">${sc.toFixed(1)}<small>/ 100</small></span>
+      <span class="radar-rank">15개 업종 중 <b>${b.rank || '—'}위</b> · ${esc(bandLabel(sc))}</span>
+    </div>
+    ${q1Html}
+    <details class="radar-break-wrap" id="radar-break-wrap"${window.innerWidth < 700 ? '' : ' open'}><summary>지수 구성 요소 3가지 · 독점도 ${bigPct.toFixed(1)}% × 지역명 공백률 100%</summary>
+    <div class="radar-break">
+      ${br('지역·독립 점유율', '0.50', b.local_pct, `${rx.radarLocalN}/${rx.radarSlots} · ${Number(b.local_pct || 0).toFixed(1)}%`)}
+      ${br('비추천형 질문', '0.25', b.nonbest_pct, `${b.nonbest_n || 0}/${b.active_questions || rx.activeCount} · ${Number(b.nonbest_pct || 0).toFixed(1)}%`)}
+      ${br('비브랜드 질문', '0.25', b.nonbrand_pct, `${b.nonbrand_n || 0}/${b.active_questions || rx.activeCount} · ${Number(b.nonbrand_pct || 0).toFixed(1)}%`)}
+    </div>
+    <p class="radar-note">AI 추천 슬롯 독점도(전국·대형) <b>${bigPct.toFixed(1)}%</b> → 지역·독립 점유율 <b>${Number(b.local_pct || 0).toFixed(1)}%</b> × 지역명 공백률 <b>${fnd.region_word_questions === 0 ? '100' : (100 - fnd.region_word_questions * 100 / fnd.active_questions).toFixed(1)}%</b>(질문 ${fnd.active_questions}개 중 지역 단어 ${fnd.region_word_questions}개) = 선점 가능 <b>${sc.toFixed(1)}점</b></p></details>
+    <details class="radar-more"><summary>먼저 빈틈을 잡기 쉬운 TOP 3 vs 치열한 TOP 3 · 계산식 보기</summary>
+      <div class="radar-mini">
+        <div class="rm-box easy"><span class="rm-t">먼저 빈틈을 잡기 쉬운 TOP 3</span><ul class="rm-list">${t3e.map(row).join('')}</ul></div>
+        <div class="rm-box"><span class="rm-t">치열한 TOP 3</span><ul class="rm-list">${t3c.map(row).join('')}</ul></div>
+      </div>
+      <p class="radar-formula">계산식: 0.50 × 지역·독립 점유율 + 0.25 × 비추천형 질문 비율 + 0.25 × 비브랜드 질문 비율. 업종 이름을 누르면 GenRank.com 원문 페이지가 열리고, 15개 업종 전체 순위는 아래 ‘사각지대 지수’ 섹션에 있습니다.</p>
+    </details>`;
+}
+function matchHTML(rx) {
+  const pm = rx.match || {};
+  const ex = rx.placeEx || {};
+  const fields = (PLACE.fields || []).map(f => {
+    const n = (pm.field_hits && pm.field_hits[f.id]) || 0;
+    const p = (pm.field_hits_pct && pm.field_hits_pct[f.id]) || 0;
+    return `<div class="mf-row${n ? '' : ' zero'}"><span class="mf-k">${esc(f.label)}</span><span class="mf-bar"><i style="width:${p}%"></i></span><span class="mono">${n}/${rx.activeCount}</span></div>`;
+  }).join('');
+  const blindLabels = (pm.blind_fields || []).map(id => `<b>${esc(PLACE_FIELD_LABEL[id] || id)}</b>`).join(' · ');
+  const slots = PLACE.post_slots || [];
+  const best = slots.find(x => x.id === pm.best_slot) || slots[0] || null;
+  const bestTxt = best ? `<b>${esc(best.day)} ${esc(best.time)}</b> ${pm.time_cues > 0 ? `(‘주말·야간·24시간’ 시간 단서 질문 ${pm.time_cues}개 → 이 슬롯 먼저)` : '(시간 단서 질문 0개 → 월요일 슬롯 먼저)'}` : '';
+  const unmatched = pm.unmatched_questions ? ` 나머지 ${pm.unmatched_questions}개는 프랜차이즈·체인·브랜드 질문이라 동네 가게가 답하기 어려워 뺐습니다.` : '';
+  return `<p class="match-rate">AI 사각지대 질문 × 플레이스 필수 항목 매칭률 <b>${Number(pm.match_rate || 0).toFixed(1)}%</b> — 활성 질문 ${rx.activeCount}개 중 ${pm.matched_questions || 0}개가 플레이스 필수 항목으로 바로 답할 수 있는 질문입니다.${unmatched}</p>
+    <div class="match-fields">${fields}</div>
+    <p class="match-blind">AI 질문이 직접 묻지 않는 항목: ${blindLabels || '없음'} — 질문이 없어도 플레이스에 먼저 채워 두면 AI 답변의 ‘동네 이름’ 단서가 됩니다.</p>
+    <p class="match-sub">작성 예시 — 소개글: “${esc(ex.intro_example || '')}” · 영업시간: ${esc(ex.hours_example || '')} · 예약: ${esc(ex.booking_example || '')}</p>
+    <p class="match-slots">추천 게시 슬롯: <b>월 09:00</b> 오픈 5분 전 · <b>목 19:00</b> 주말 검색 전${bestTxt ? ` · 이 업종 먼저: ${bestTxt}` : ''}</p>`;
+}
+function taskKey(sig, id) { return `rx:task:${sig}:${id}`; }
+function renderTasks(rx) {
+  const el = $('task-list');
+  if (!el) return;
+  el.innerHTML = TASKS.map(t => {
+    const on = lsGet(taskKey(rx.sig, t.id)) === '1';
+    return `<button type="button" class="task-btn" data-task="${t.id}" aria-pressed="${on ? 'true' : 'false'}"><span class="task-box" aria-hidden="true">✓</span><span class="task-t"><span class="task-long">${esc(t.label)}</span><span class="task-short">${esc(t.short || t.label)}</span></span></button>`;
+  }).join('');
+  updateTaskProgress(rx);
+}
+function updateTaskProgress(rx) {
+  let n = 0;
+  TASKS.forEach(t => {
+    const on = lsGet(taskKey(rx.sig, t.id)) === '1';
+    if (on) n++;
+    const b = document.querySelector(`#task-list .task-btn[data-task="${t.id}"]`);
+    if (b) b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const p = $('task-progress');
+  if (p) p.textContent = n === 3 ? '3 / 3 완료!' : `${n} / 3`;
+}
+function markTask(id, on) {
+  if (!currentRx) return;
+  lsSet(taskKey(currentRx.sig, id), on ? '1' : '0');
+  updateTaskProgress(currentRx);
+  updateWeeklyHistory();
+  if (on && TASKS.every(t => lsGet(taskKey(currentRx.sig, t.id)) === '1')) toast('오늘 할 일 3개 완료! 다음 주 월요일 오전 9시에 새 질문으로 다시 확인해 보세요.');
+}
+
 function renderResult(rx, opts) {
   opts = opts || {};
   $('rx-no').textContent = rx.no;
   $('rx-week').textContent = rx.week;
   $('rx-mv').textContent = 'v' + rx.mv;
-  $('rx-title').innerHTML = `<span class="rx-l1 rx-dong">${esc(rx.D)}</span><span class="rx-l2">${esc(rx.short)}</span><span class="rx-l3">AI 입소문 처방전</span>`;
+  $('rx-title').innerHTML = `<span class="rx-l1 rx-dong">${esc(rx.D)}</span><span class="rx-l2">${esc(rx.short)}</span><span class="rx-l3">AI 사각지대 레이더</span>`;
   $('rx-sub').innerHTML = `‘${esc(rx.F)}’ · 주 고객 <b>${esc(rx.targetLabel)}</b> · 강점 <b>${esc(rx.sLabels[0])}</b>, <b>${esc(rx.sLabels[1])}</b> ${opts.live ? '<span class="badge terra" style="margin-left:4px">실시간 갱신</span>' : ''}`;
+
+  const radarEl = $('rx-radar'); if (radarEl) radarEl.innerHTML = radarHTML(rx);
+  const matchEl = $('rx-match'); if (matchEl) matchEl.innerHTML = matchHTML(rx);
+  renderTasks(rx);
+  if ($('rx-place-edit')) $('rx-place-edit').href = rx.placeUrl;
+  if ($('rx-place-search')) $('rx-place-search').href = rx.mapUrl;
 
   const cat = RX_BY_KEY[rx.catKey];
   $('sec1-desc').innerHTML = `GenRank.com이 측정 주 <b class="mono">${esc(rx.week)}</b>에 6대 AI에 실제로 던진 ‘${esc(rx.full)}’ 질문 ${rx.activeCount}개 중, 내 타깃·강점 키워드와 잘 맞는 4개를 골랐어요. <a href="${esc(rx.catUrl)}" target="_blank" rel="noopener" style="color:var(--forest-2);font-weight:600">GenRank.com ‘${esc(rx.full)}’ 페이지 ↗</a>`;
@@ -427,8 +563,84 @@ function renderResult(rx, opts) {
   $('foot-qcount').textContent = RX.meta.active_question_count;
   $('about-week').textContent = rx.week;
   const q0 = rx.questions[0];
-  $('foot-cat-links').innerHTML = `이번 처방 원본: <a href="${esc(rx.catUrl)}" target="_blank" rel="noopener">GenRank.com ${esc(rx.full)}</a>` +
+  $('foot-cat-links').innerHTML = `이번 레이더 원본: <a href="${esc(rx.catUrl)}" target="_blank" rel="noopener">GenRank.com ${esc(rx.full)}</a>` +
     (q0 ? ` · <a href="${esc(q0.url)}" target="_blank" rel="noopener">질문 ‘${esc(q0.text)}’</a>` : '');
+}
+
+/* ---------- 즉시 재계산 · 상태 UI 3종 ---------- */
+function liveUpdate() {
+  if (!booted) return;
+  if (!state.cat || !PACKS[state.cat]) return;
+  const demo = getDemoState();
+  if (demo === 'loading' || demo === 'empty') return;
+  if (demo !== 'error') hideWarning();
+  const rx = buildPrescription();
+  currentRx = rx;
+  const res = $('step-result');
+  if (res) res.hidden = false;
+  renderResult(rx);
+  if (demo === 'error') showDemoState('error');
+}
+function scheduleLiveUpdate() {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(liveUpdate, 180);
+}
+function showDemoState(kind) {
+  const box = $('demo-state');
+  const res = $('step-result');
+  if (!box) return;
+  if (kind === 'loading') {
+    box.className = 'demo-state loading';
+    box.hidden = false;
+    box.innerHTML = `<div class="spinner" aria-hidden="true"></div>
+      <span class="ds-title">실시간 API 응답을 기다리는 중입니다 (평균 1~2초)...</span>
+      <span class="ds-sub">GenRank.com API v2에서 이번 주 질문과 상위 10곳을 불러오고 있어요. 잠시만 기다려 주세요.</span>`;
+    if (res) res.hidden = true;
+  } else if (kind === 'error') {
+    box.hidden = true; box.innerHTML = '';
+    if (res) res.hidden = false;
+    setStatus('warn', '스냅샷 폴백');
+    showWarning(`<b>실시간 서버 연결 실패 — 최근 검증 스냅샷(${esc(RX.meta.week_start)}, 방법론 v${esc(RX.meta.methodology_version)})으로 자동 전환했습니다.</b> 화면의 사각지대 지수와 복붙 문구는 그대로 사용할 수 있습니다.`);
+    const note = $('status-note');
+    if (note) note.textContent = '실시간 연결 실패 → 최근 검증 스냅샷 자동 전환';
+  } else if (kind === 'empty') {
+    box.className = 'demo-state empty';
+    box.hidden = false;
+    box.innerHTML = `<span class="ds-title">조건에 맞는 업종·질문이 없어요 — 표시할 질문이 0건입니다.</span>
+      <span class="ds-sub">검색어나 업종을 찾지 못해 이번 사각지대 레이더를 비웠습니다. ‘초기화’를 누르면 기본값(미술학원 · 전주 경원동)으로 돌아가 바로 다시 계산됩니다.</span>
+      <button type="button" class="ds-btn" id="ds-reset">기본값(미술학원 · 전주 경원동)으로 초기화</button>`;
+    if (res) res.hidden = true;
+    const rb = $('ds-reset');
+    if (rb) rb.addEventListener('click', resetDemoState);
+  }
+}
+function resetDemoState() {
+  const box = $('demo-state');
+  if (box) { box.hidden = true; box.innerHTML = ''; box.className = 'demo-state'; }
+  try {
+    const u = new URL(location.href);
+    u.searchParams.delete('demoState');
+    history.replaceState(null, '', u.pathname + u.search + u.hash);
+  } catch (e) {}
+  hideWarning();
+  state.cat = DEFAULT_STATE.cat;
+  state.target = DEFAULT_STATE.target;
+  state.strengths = DEFAULT_STATE.strengths.slice();
+  $('inp-dong').value = DEFAULT_STATE.dong;
+  $('inp-feature').value = DEFAULT_STATE.feature;
+  document.querySelectorAll('.cat-card').forEach(b => b.setAttribute('aria-checked', b.dataset.cat === state.cat ? 'true' : 'false'));
+  document.querySelectorAll('#target-chips .chip').forEach(b => b.setAttribute('aria-checked', b.dataset.target === state.target ? 'true' : 'false'));
+  syncStrengthChips();
+  updateIssueState();
+  updateIntakeMoreState();
+  syncIntakePanel();
+  const res = $('step-result'); if (res) res.hidden = false;
+  const rx = buildPrescription();
+  currentRx = rx;
+  renderResult(rx);
+  setStatus('snapshot', '정적 검증 스냅샷 v' + (RX.meta.methodology_version || '7.2'));
+  $('status-note').textContent = '정적 검증 스냅샷 v' + (RX.meta.methodology_version || '7.2') + ' · 실시간 서버 연동 지원';
+  toast('기본값(미술학원 · 전주 경원동)으로 초기화했어요');
 }
 
 function updateChkProgress() {
@@ -448,82 +660,91 @@ function issue() {
     $('busy').hidden = true;
     currentRx = rx;
     renderResult(rx);
-    $('step-input').hidden = true;
-    $('step-result').hidden = false;
-    window.scrollTo(0, 0);
+    const res = $('step-result');
+    if (res) { res.hidden = false; res.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     const stamp = $('rx-stamp');
-    stamp.classList.remove('stamp-in');
-    void stamp.offsetWidth;
-    stamp.classList.add('stamp-in');
+    if (stamp) { stamp.classList.remove('stamp-in'); void stamp.offsetWidth; stamp.classList.add('stamp-in'); }
     tryLiveRefresh(rx);
   }, 900);
 }
 
 function backToInput() {
-  $('step-result').hidden = true;
-  $('step-input').hidden = false;
-  $('step-input').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const inp = $('step-input');
+  if (inp) inp.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-/* ---------- live refresh (서버 버전에서만; GitHub Pages 정적 배포는 호출하지 않음) ----------
-   GitHub Pages 에는 /api/live-questions/{key} 경로가 없어 404 콘솔 오류가 나므로,
-   *.github.io 호스트에서는 요청 자체를 건너뛰고 항상 스냅샷 배지를 유지한다. */
+/* ---------- 실시간 갱신 · 정적 검증 스냅샷 확인 ----------
+   · window.GENRANK_CONFIG.apiBase 가 설정된 서버 배포(Flask app.py)에서만 /api/live-questions/{key} 를 호출한다.
+     GitHub Pages 정적 배포에서는 apiBase 가 비어 있어 API 를 부르지 않고(콘솔 404 0건),
+     같은 출처의 data/genrank_snapshot.json 을 불러와 최신 검증 스냅샷인지 확인한다.
+   · 느린 응답(로딩) · API 오류(스냅샷 자동 전환 배너) · 빈 결과(초기화 버튼) 상태를 화면에 알린다. */
 async function tryLiveRefresh(rx) {
-  if (IS_STATIC_HOST) {
-    dataSource = 'snapshot';
-    setStatus('snapshot', '스냅샷 기준');
-    $('status-note').textContent = 'GitHub Pages 정적 배포 — 내장 스냅샷으로 즉시 열림';
-    $('rx-source-badge').textContent = '스냅샷';
-    return;
-  }
-  try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 2500);
-    let res;
-    try {
-      res = await fetch('api/live-questions/' + encodeURIComponent(rx.catKey), { signal: ctrl.signal, cache: 'no-store' });
-    } finally { clearTimeout(timer); }
-    if (res.status === 404) {
-      // 서버 경로가 없는 정적 호스팅: 조용히 스냅샷 유지
-      dataSource = 'snapshot';
-      setStatus('snapshot', '스냅샷 기준');
-      $('status-note').textContent = '정적 배포 — 내장 스냅샷으로 즉시 열림';
-      return;
+  const demo = getDemoState();
+  if (demo) return;
+  if (STATIC_API_BASE) {
+    const loading = $('demo-state');
+    if (loading) {
+      loading.className = 'demo-state loading';
+      loading.hidden = false;
+      loading.innerHTML = `<div class="spinner" aria-hidden="true"></div><span class="ds-title">실시간 API 응답을 기다리는 중입니다 (평균 1~2초)...</span><span class="ds-sub">${esc(STATIC_API_BASE)}/api/live-questions/${esc(rx.catKey)} 요청 중</span>`;
     }
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-    if (!data || data.served_as === 'snapshot' || data.served_as === 'stale' || !Array.isArray(data.questions) || !data.questions.length) {
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 4000);
+      let res;
+      try {
+        res = await fetch(STATIC_API_BASE.replace(/\/$/, '') + '/api/live-questions/' + encodeURIComponent(rx.catKey), { signal: ctrl.signal, cache: 'no-store' });
+      } finally { clearTimeout(timer); }
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (loading) { loading.hidden = true; loading.innerHTML = ''; }
+      if (!data || data.served_as === 'snapshot' || data.served_as === 'stale' || !Array.isArray(data.questions) || !data.questions.length) {
+        dataSource = 'snapshot';
+        setStatus('warn', '스냅샷 폴백');
+        showWarning(`<b>실시간 API를 쓸 수 없어 최근 검증 스냅샷(${esc(RX.meta.week_start)}, 방법론 v${esc(RX.meta.methodology_version)})으로 자동 전환했습니다.</b> 서버에 GenRank API 키가 없거나 일시적으로 응답하지 않았어요. 화면은 그대로 사용할 수 있습니다.`);
+        return;
+      }
+      const cat = RX_BY_KEY[rx.catKey];
+      if (Array.isArray(data.questions) && data.questions.length) cat.questions = data.questions;
+      if (Array.isArray(data.leaders) && data.leaders.length) cat.leaders = data.leaders;
+      if (data.week_start) { cat.week_start = data.week_start; RX.meta.week_start = data.week_start; }
+      if (data.methodology_version) RX.meta.methodology_version = data.methodology_version;
+      dataSource = 'live';
+      setStatus('live', '실시간 API');
+      $('status-note').textContent = '서버가 GenRank.com API에서 방금 불러온 데이터입니다';
+      hideWarning();
+      const rx2 = buildPrescription();
+      currentRx = rx2;
+      renderResult(rx2, { live: true });
+      updateWeeklyNext();
+      toast(`실시간 API 데이터(${RX.meta.week_start})로 갱신했어요`);
+    } catch (e) {
+      if (loading) { loading.hidden = true; loading.innerHTML = ''; }
       dataSource = 'snapshot';
       setStatus('warn', '스냅샷 폴백');
-      showWarning(`<b>실시간 갱신을 쓸 수 없어 ${esc(RX.meta.week_start)} 스냅샷으로 표시 중입니다.</b> 서버에 GenRank API 키가 설정되지 않았거나 일시적으로 응답하지 않았어요. 화면은 그대로 사용할 수 있습니다.`);
-      return;
+      showWarning(`<b>실시간 서버 연결 실패 — 최근 검증 스냅샷(${esc(RX.meta.week_start)}, 방법론 v${esc(RX.meta.methodology_version)})으로 자동 전환했습니다.</b> 네트워크가 끊겼거나 서버가 응답하지 않았어요. 화면은 그대로 사용할 수 있습니다.`);
+      $('status-note').textContent = '실시간 연결 실패 → 최근 검증 스냅샷 자동 전환';
+      $('rx-source-badge').textContent = '스냅샷';
     }
-    if (data.week_start === RX.meta.week_start && data.served_as === 'live' && data.cached_same_week) {
-      dataSource = 'live';
-      setStatus('live', '실시간 갱신');
-      $('status-note').textContent = '서버가 같은 측정 주의 최신 데이터를 확인했습니다';
-      hideWarning();
-      return;
-    }
-    const cat = RX_BY_KEY[rx.catKey];
-    cat.questions = data.questions;
-    if (Array.isArray(data.leaders) && data.leaders.length) cat.leaders = data.leaders;
-    if (data.week_start) { cat.week_start = data.week_start; RX.meta.week_start = data.week_start; }
-    if (data.methodology_version) RX.meta.methodology_version = data.methodology_version;
-    dataSource = 'live';
-    setStatus('live', '실시간 갱신');
-    $('status-note').textContent = '서버가 GenRank.com API에서 방금 불러온 데이터입니다';
-    hideWarning();
-    const rx2 = buildPrescription();
-    currentRx = rx2;
-    renderResult(rx2, { live: true });
-    updateWeeklyNext();
-    toast(`최신 측정 주(${RX.meta.week_start}) 데이터로 갱신했어요`);
+    return;
+  }
+  // 정적 배포: 같은 출처의 스냅샷 파일 확인 (실패해도 내장 스냅샷으로 계속 동작)
+  try {
+    const res = await fetch('data/genrank_snapshot.json', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const snap = await res.json();
+    const mv = (snap.meta && snap.meta.methodology_version) || RX.meta.methodology_version;
+    const same = snap.meta && snap.meta.week_start === RX.meta.week_start;
+    dataSource = 'snapshot';
+    setStatus('snapshot', '정적 검증 스냅샷 v' + mv);
+    $('status-note').textContent = same
+      ? `data/genrank_snapshot.json 확인됨 · ${(snap.categories || []).length || 15}개 업종 · 실시간 서버 연동 지원(apiBase 설정 시)`
+      : '내장 스냅샷과 파일 스냅샷의 측정 주가 달라 내장본을 표시합니다';
+    $('rx-source-badge').textContent = '스냅샷';
   } catch (e) {
-    // 네트워크 실패 → 친절한 경고 + 스냅샷 폴백 설명 (화면은 계속 동작)
     dataSource = 'snapshot';
     setStatus('warn', '스냅샷 폴백');
-    showWarning(`<b>실시간 서버에 연결하지 못해 ${esc(RX.meta.week_start)} 스냅샷으로 표시 중입니다.</b> 네트워크가 끊겼거나 서버가 응답하지 않았어요. 내장 스냅샷으로 처방전을 계속 사용할 수 있습니다.`);
+    showWarning(`<b>스냅샷 파일(data/genrank_snapshot.json)을 불러오지 못해 내장 스냅샷(${esc(RX.meta.week_start)}, 방법론 v${esc(RX.meta.methodology_version)})으로 표시 중입니다.</b> 화면은 그대로 사용할 수 있습니다.`);
     $('rx-source-badge').textContent = '스냅샷';
   }
 }
@@ -619,9 +840,9 @@ function drawRxCanvas(canvas, rx) {
 
   // header
   CV.font = `700 21px ${F_MONO}`; CV.fillStyle = TERRA_INK;
-  CV.fillText('GENRANK.COM 실제 질문 처방전', M, 106);
+  CV.fillText('GENRANK.COM 사각지대 레이더', M, 106);
   CV.font = `800 56px ${F_SERIF}`; CV.fillStyle = FOREST;
-  CV.fillText('동네 사장님 AI 입소문 처방전', M, 172);
+  CV.fillText('오픈 5분 전 AI 사각지대 레이더', M, 172);
   CV.font = `700 33px ${F_SANS}`; CV.fillStyle = INK;
   CV.fillText(`${rx.D} · ${rx.short}`, M, 222);
   CV.font = `500 19px ${F_MONO}`; CV.fillStyle = MUTED;
@@ -691,11 +912,11 @@ function saveRxImage() {
     drawRxCanvas(canvas, currentRx);
     const a = document.createElement('a');
     a.href = canvas.toDataURL('image/png');
-    a.download = `AI-입소문-처방전-${currentRx.D.replace(/\s+/g, '')}-${currentRx.short}.png`;
+    a.download = `AI-사각지대-레이더-${currentRx.D.replace(/\s+/g, '')}-${currentRx.short}.png`;
     document.body.appendChild(a);
     a.click();
     a.remove();
-    toast('처방전 이미지를 저장했어요 (1080×1350 PNG)');
+    toast('사각지대 카드 이미지를 저장했어요 (1080×1350 PNG)');
   } catch (e) {
     toast('이미지를 만들지 못했어요. 다시 한 번 눌러 주세요.');
   }
@@ -760,14 +981,15 @@ document.addEventListener('DOMContentLoaded', () => {
   $('foot-mv').textContent = 'v' + (RX.meta.methodology_version || '—');
   $('foot-qcount').textContent = RX.meta.active_question_count;
   $('about-week').textContent = RX.meta.week_start || '—';
-  $('about-counts').textContent = `동네 자영업 관련 한국어 카테고리 ${RX.meta.category_count}개에서 활성 질문 ${RX.meta.active_question_count}개와 상위 10곳 150슬롯을 분석했어요. (스냅샷 수집 ${String(RX.meta.generated_at || '').slice(0, 10)} · API v2 · 방법론 v${RX.meta.methodology_version})`;
+  const ac = $('about-counts');
+  if (ac) ac.textContent = `동네 자영업 관련 한국어 카테고리 ${RX.meta.category_count}개에서 활성 질문 ${RX.meta.active_question_count}개와 상위 10곳 150슬롯을 분석했어요. (스냅샷 수집 ${String(RX.meta.generated_at || '').slice(0, 10)} · API v2 · 방법론 v${RX.meta.methodology_version})`;
 
   // 상태 배지 · 주간 점검표 초기화
   $('weekly-week').textContent = RX.meta.week_start || '—';
   $('status-week').textContent = RX.meta.week_start || '—';
   $('status-mv').textContent = 'v' + (RX.meta.methodology_version || '—');
-  setStatus('snapshot', '스냅샷 기준');
-  $('status-note').textContent = IS_STATIC_HOST ? 'GitHub Pages 정적 배포 — 내장 스냅샷으로 즉시 열림' : '내장 스냅샷으로 즉시 열림 · 서버 연결 시 실시간 갱신';
+  setStatus('snapshot', '정적 검증 스냅샷 v' + (RX.meta.methodology_version || '7.2'));
+  $('status-note').textContent = '정적 검증 스냅샷 v' + (RX.meta.methodology_version || '7.2') + ' · 실시간 서버 연동 지원';
   updateWeeklyNext();
   updateWeeklyHistory();
   window.addEventListener('offline', () => {
@@ -776,8 +998,8 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   window.addEventListener('online', () => {
     hideWarning();
-    setStatus('snapshot', '스냅샷 기준');
-    $('status-note').textContent = IS_STATIC_HOST ? 'GitHub Pages 정적 배포 — 내장 스냅샷으로 즉시 열림' : '온라인 — 처방전을 발급하면 최신 주로 갱신을 시도합니다';
+    setStatus('snapshot', '정적 검증 스냅샷 v' + (RX.meta.methodology_version || '7.2'));
+    $('status-note').textContent = '온라인 — 정적 검증 스냅샷 v' + (RX.meta.methodology_version || '7.2') + ' · 실시간 서버 연동 지원';
   });
   setInterval(updateWeeklyNext, 10 * 60 * 1000);
 
@@ -785,11 +1007,22 @@ document.addEventListener('DOMContentLoaded', () => {
   renderTargetChips();
   renderStrengthChips();
   restoreDraft();
+  syncIntakePanel();
+  window.addEventListener('resize', () => { const panel = $('intake-panel'); if (window.innerWidth >= 1040 && panel && !panel.open) panel.open = true; });
   initIndexSearch();
 
-  $('inp-dong').addEventListener('input', persistDraft);
-  $('inp-feature').addEventListener('input', persistDraft);
-  $('inp-feature').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (!$('btn-issue').disabled) issue(); } });
+  $('inp-dong').addEventListener('input', () => { persistDraft(); updateIntakeMoreState(); scheduleLiveUpdate(); });
+  $('inp-feature').addEventListener('input', () => { persistDraft(); scheduleLiveUpdate(); });
+  $('inp-feature').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); liveUpdate(); } });
+
+  const cmb = $('copy-more-btn');
+  if (cmb) cmb.addEventListener('click', () => {
+    const card = $('copy-first'); if (!card) return;
+    const on = !card.classList.contains('expanded');
+    card.classList.toggle('expanded', on);
+    cmb.setAttribute('aria-expanded', on ? 'true' : 'false');
+    cmb.textContent = on ? '접기 ▴' : '전체 문구 펼치기 ▾';
+  });
 
   $('btn-issue').addEventListener('click', issue);
   $('btn-again').addEventListener('click', backToInput);
@@ -801,9 +1034,23 @@ document.addEventListener('DOMContentLoaded', () => {
       const which = btn.dataset.copy;
       const text = which === 'naver' ? currentRx.naver : which === 'insta' ? currentRx.insta : currentRx.faqText;
       const srcEl = which === 'naver' ? $('copy-naver') : which === 'insta' ? $('copy-insta') : $('copy-faq');
-      copyText(text, btn, srcEl);
+      Promise.resolve(copyText(text, btn, srcEl)).then(() => {
+        if (btn.classList.contains('done')) markTask(which, true);
+      });
     });
   });
+
+  // 오늘 할 일 3개: 버튼 자체를 토글 (localStorage 저장 — 다음 주 월요일 오전 9시에 이어서 확인)
+  const taskList = $('task-list');
+  if (taskList) {
+    taskList.addEventListener('click', (e) => {
+      const btn = e.target.closest('.task-btn');
+      if (!btn || !currentRx) return;
+      const on = btn.getAttribute('aria-pressed') !== 'true';
+      markTask(btn.dataset.task, on);
+      if (on) toast('오늘 할 일 체크! 이 기기에 저장했어요.');
+    });
+  }
 
   $('chk-list').addEventListener('click', (e) => {
     const btn = e.target.closest('.chk');
@@ -814,13 +1061,22 @@ document.addEventListener('DOMContentLoaded', () => {
     lsSet(`rx:chk:${currentRx.sig}:${i}`, on ? '1' : '0');
     updateChkProgress();
     updateWeeklyHistory();
-    if (on && document.querySelectorAll('#chk-list .chk[aria-pressed="true"]').length === 7) toast('7일 처방 완주! 이제 GenRank에서 이번 주 질문을 다시 확인해 보세요.');
+    if (on && document.querySelectorAll('#chk-list .chk[aria-pressed="true"]').length === 7) toast('7일 체크 완주! 이제 GenRank에서 이번 주 질문을 다시 확인해 보세요.');
   });
 
   $('btn-about').addEventListener('click', openAbout);
   $('btn-about-close').addEventListener('click', closeAbout);
   $('about-modal').addEventListener('click', (e) => { if (e.target === $('about-modal')) closeAbout(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('about-modal').hidden) closeAbout(); });
+
+  // 첫 화면: 기본값(미술학원 · 전주 경원동)으로 계산된 사각지대 레이더를 즉시 렌더링
+  booted = true;
+  const demo = getDemoState();
+  let rx0 = null;
+  try { rx0 = buildPrescription(); } catch (e) { rx0 = null; }
+  if (rx0) { currentRx = rx0; renderResult(rx0); }
+  if (demo) showDemoState(demo);
+  if (rx0 && !demo) tryLiveRefresh(rx0);
 });
 </script>
 </body>

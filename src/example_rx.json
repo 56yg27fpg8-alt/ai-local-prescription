@@ -97,5 +97,34 @@
  ],
  "catUrl": "https://www.genrank.com/ko-kr/c/services-education-art",
  "mapKw": "전주 경원동 미술학원",
- "mapUrl": "https://map.naver.com/p/search/%EC%A0%84%EC%A3%BC%20%EA%B2%BD%EC%9B%90%EB%8F%99%20%EB%AF%B8%EC%88%A0%ED%95%99%EC%9B%90"
+ "mapUrl": "https://map.naver.com/p/search/%EC%A0%84%EC%A3%BC%20%EA%B2%BD%EC%9B%90%EB%8F%99%20%EB%AF%B8%EC%88%A0%ED%95%99%EC%9B%90",
+ "radar": null,
+ "radarLocalN": 2,
+ "radarSlots": 10,
+ "match": null,
+ "placeEx": {
+  "intro_example": "전주 경원동 미술학원 — 입시미술 1:1 소수정예",
+  "address_example": "전북 전주시 완산구 경원동 ○○빌딩 2층 (플레이스 주소 그대로)",
+  "hours_example": "평일 15:00–22:00 · 토 10:00–18:00 · 일·공휴일 휴무",
+  "price_example": "수강료는 반(입시·예비·취미)별로 다르며 상담 시 안내",
+  "booking_example": "전화·문자 상담 후 체험 수업 예약 (상담 시 안내)",
+  "intro_words": [
+   "미술",
+   "미대",
+   "입시",
+   "예고",
+   "유학",
+   "포트폴리오",
+   "드로잉",
+   "웹툰",
+   "아동",
+   "유아",
+   "초등",
+   "성인",
+   "취미",
+   "그림",
+   "학원"
+  ]
+ },
+ "placeUrl": "https://smartplace.naver.com/"
 }
