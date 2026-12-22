@@ -1,0 +1,2260 @@
+{
+ "generated_at": "2026-12-22T16:40:11+09:00",
+ "source": "GenRank.com API v2 snapshot (data/prescriptions.json)",
+ "week_start": "2026-12-20",
+ "methodology_version": "7.2",
+ "snapshot_generated_at": "2026-12-22T06:10:38.596Z",
+ "classification": {
+  "rule": "상위 10곳(업종당) 150슬롯을 공개 홈페이지·가맹 정보 기준으로 수동 태깅. '지역·독립' = 단일 또는 소수 매장의 개인·지역 브랜드 / '전국·대형' = 프랜차이즈 가맹·다점포, 대형 플랫폼, 대기업, 호텔·대학 기관, 글로벌 장비·교육 브랜드.",
+  "local_count": 42,
+  "big_count": 108,
+  "slots": 150,
+  "local_pct": 28.0,
+  "big_pct": 72.0,
+  "evidence": {
+   "services-education-art": "비끄아트(viggueart.com 가맹안내), 미술로생각하기(misulo.com 가맹), C&C미술학원(cncart.co.kr 전국 150여 캠퍼스), 놀작마이아트(전국 400여 교육원), 아트아뜰리에(전국 9개 지점), AB웹툰아카데미(6개 직영센터) 확인",
+   "services-education-english": "612어학원 3개 지점(612.co.kr), 어셔어학원·PEAI·ILE는 단일(대치·서초) 학원",
+   "services-beauty-hair": "리안(473개)·에이바헤어(342개)·블루클럽(334개) 등 가맹점 수 공시(창업반장 2026-12-22), 로이드밤헤어·나이스가이 가맹모집 페이지 확인",
+   "services-beauty-nails": "포쉬네일·반디인하우스(31개)·골든네일(21개) 가맹 공시, 공간네일 18개 지점, 레푸스·시그니초네일 다지점 확인 / Unistella·네일유메·드네일·신꼼꼼 네일은 단일 매장",
+   "services-beauty-skincare": "약손명가(125개)·결이고은(32개)·더맑은스킨(29개)·닥터수(10개) 가맹 공시, 선에스테스파 10개 지점·에스테티아 가맹 안내 확인",
+   "services-fitness-yoga": "아메리카요가(27개)·모던필라테스(87개)·리본필라테스(13개) 가맹 공시, STOTT PILATES·Balanced Body 글로벌 브랜드, 에스바디워크필라테스 체인",
+   "services-pets-grooming": "야옹아멍멍해봐(92개)·폴리파크(75개)·함께냥(5개)·마이뷰티독 가맹 공시(공정위 정보공개서 집계)",
+   "services-pets-vets": "VIP동물의료센터 5개 지점(청담·성북·동대문·노원·서초), 서울대학교 수의과대학 동물병원은 대학 기관",
+   "services-home-cleaning": "미소·청소연구소·대리주부 홈서비스 플랫폼, 숨고는 재능거래 플랫폼",
+   "services-home-remodeling": "오늘의집·집닥·숨고 플랫폼, 한샘리하우스·아파트멘터리 브랜드, LX하우시스·대림바스·한샘 대기업",
+   "services-events-photography": "오디티모드 6개 지점(odtmode.com), 포토이즘·포토매틱·인생네컷·하루필름·우리동네사진관 셀프사진관 체인"
+  }
+ },
+ "questions": {
+  "active": 128,
+  "retired": 45,
+  "collected": 173,
+  "intent": {
+   "best": 96,
+   "transactional": 8,
+   "compare": 0,
+   "choose": 0,
+   "unset": 24
+  },
+  "intent_pct": {
+   "best": 75.0,
+   "transactional": 6.2,
+   "compare": 0.0,
+   "choose": 0.0,
+   "unset": 18.8
+  },
+  "score_missing": 5,
+  "text_flags": {
+   "region_words": 0,
+   "price_cues": 15,
+   "time_cues": 4,
+   "franchise_cues": 30,
+   "recommend_endings": 110,
+   "skill_cues": 44,
+   "total_checked": 128
+  }
+ },
+ "categories": [
+  {
+   "key": "services-pets-vets",
+   "name_ko": "동물병원",
+   "url": "https://www.genrank.com/ko-kr/c/services-pets-vets",
+   "week_start": "2026-12-20",
+   "total_questions": 10,
+   "active_questions": 8,
+   "retired_questions": 2,
+   "intent": {
+    "best": 5,
+    "transactional": 1,
+    "compare": 0,
+    "choose": 0,
+    "unset": 2
+   },
+   "avg_score": 39.6,
+   "scored_questions": 8,
+   "slots": 10,
+   "big": 2,
+   "local": 8,
+   "local_pct": 80.0,
+   "big_pct": 20.0,
+   "leaders": [
+    {
+     "rank": 1,
+     "name": "예은동물의료센터",
+     "score": 96.08,
+     "kind": "local"
+    },
+    {
+     "rank": 2,
+     "name": "월드펫동물메디컬센터",
+     "score": 62.87,
+     "kind": "local"
+    },
+    {
+     "rank": 3,
+     "name": "백산동물병원",
+     "score": 60.55,
+     "kind": "local"
+    },
+    {
+     "rank": 4,
+     "name": "서울대학교 수의과대학 동물병원",
+     "score": 54.69,
+     "kind": "big"
+    },
+    {
+     "rank": 5,
+     "name": "VIP동물의료센터",
+     "score": 53.7,
+     "kind": "big"
+    },
+    {
+     "rank": 6,
+     "name": "에코특수동물병원",
+     "score": 52.25,
+     "kind": "local"
+    },
+    {
+     "rank": 7,
+     "name": "넬동물의료센터",
+     "score": 42.91,
+     "kind": "local"
+    },
+    {
+     "rank": 8,
+     "name": "24시수동물메디컬센터",
+     "score": 37.96,
+     "kind": "local"
+    },
+    {
+     "rank": 9,
+     "name": "24시 강서 젠틀리동물의료센터",
+     "score": 30.39,
+     "kind": "local"
+    },
+    {
+     "rank": 10,
+     "name": "해마루 이차진료 동물병원",
+     "score": 30.01,
+     "kind": "local"
+    }
+   ],
+   "questions": [
+    {
+     "slug": "pets-vets-best-24h-emergency",
+     "text": "야간 응급 진료 잘하는 24시 동물병원 추천해 줘",
+     "intent": "best",
+     "score": 100,
+     "url": "https://www.genrank.com/ko-kr/q/pets-vets-best-24h-emergency"
+    },
+    {
+     "slug": "pets-vets-transactional-health-checkup",
+     "text": "반려동물 건강검진 비용 합리적인 동물병원 추천해 줘",
+     "intent": "transactional",
+     "score": 84.98,
+     "url": "https://www.genrank.com/ko-kr/q/pets-vets-transactional-health-checkup"
+    },
+    {
+     "slug": "veterinary-clinics-trusted-ko",
+     "text": "가장 신뢰받는 동물병원은 어디인가요?",
+     "intent": null,
+     "score": 45.06,
+     "url": "https://www.genrank.com/ko-kr/q/veterinary-clinics-trusted-ko"
+    },
+    {
+     "slug": "pets-vets-best-cat-clinic",
+     "text": "고양이 전문 동물병원 추천해 줘",
+     "intent": "best",
+     "score": 34.67,
+     "url": "https://www.genrank.com/ko-kr/q/pets-vets-best-cat-clinic"
+    },
+    {
+     "slug": "pets-vets-best-surgeries-2",
+     "text": "강아지 슬개골 수술 잘하는 동물병원 추천해 줘",
+     "intent": "best",
+     "score": 29.31,
+     "url": "https://www.genrank.com/ko-kr/q/pets-vets-best-surgeries-2"
+    },
+    {
+     "slug": "animal-hospitals-emergency-specialty-care-ko",
+     "text": "응급이나 전문 진료에 가장 좋은 동물병원은?",
+     "intent": null,
+     "score": 14.29,
+     "url": "https://www.genrank.com/ko-kr/q/animal-hospitals-emergency-specialty-care-ko"
+    },
+    {
+     "slug": "pets-vets-best-exotic-pets",
+     "text": "햄스터나 토끼 같은 특수동물 진료 잘하는 동물병원 추천해 줘",
+     "intent": "best",
+     "score": 8.62,
+     "url": "https://www.genrank.com/ko-kr/q/pets-vets-best-exotic-pets"
+    },
+    {
+     "slug": "pets-vets-best-dental",
+     "text": "강아지 스케일링이나 치과 진료 잘하는 동물병원 추천해 줘",
+     "intent": "best",
+     "score": 0,
+     "url": "https://www.genrank.com/ko-kr/q/pets-vets-best-dental"
+    }
+   ]
+  },
+  {
+   "key": "services-pets-grooming",
+   "name_ko": "반려동물 미용",
+   "url": "https://www.genrank.com/ko-kr/c/services-pets-grooming",
+   "week_start": "2026-12-20",
+   "total_questions": 12,
+   "active_questions": 7,
+   "retired_questions": 5,
+   "intent": {
+    "best": 4,
+    "transactional": 0,
+    "compare": 0,
+    "choose": 0,
+    "unset": 3
+   },
+   "avg_score": 39.7,
+   "scored_questions": 7,
+   "slots": 10,
+   "big": 4,
+   "local": 6,
+   "local_pct": 60.0,
+   "big_pct": 40.0,
+   "leaders": [
+    {
+     "rank": 1,
+     "name": "야옹아 멍멍해봐",
+     "score": 93.32,
+     "kind": "big"
+    },
+    {
+     "rank": 2,
+     "name": "폴리파크",
+     "score": 61.7,
+     "kind": "big"
+    },
+    {
+     "rank": 3,
+     "name": "PetVIP",
+     "score": 48.56,
+     "kind": "local"
+    },
+    {
+     "rank": 4,
+     "name": "레몬이네그루밍샵",
+     "score": 43.73,
+     "kind": "local"
+    },
+    {
+     "rank": 5,
+     "name": "도그아모르",
+     "score": 41.75,
+     "kind": "local"
+    },
+    {
+     "rank": 6,
+     "name": "사랑할개",
+     "score": 40.38,
+     "kind": "local"
+    },
+    {
+     "rank": 7,
+     "name": "마이뷰티독",
+     "score": 36.01,
+     "kind": "big"
+    },
+    {
+     "rank": 8,
+     "name": "젤리펫살롱",
+     "score": 35.88,
+     "kind": "local"
+    },
+    {
+     "rank": 9,
+     "name": "도그넷애견미용실",
+     "score": 34.07,
+     "kind": "local"
+    },
+    {
+     "rank": 10,
+     "name": "함께냥 (반려동물 미용 프랜차이즈)",
+     "score": 29.29,
+     "kind": "big"
+    }
+   ],
+   "questions": [
+    {
+     "slug": "pet-grooming-franchises-value",
+     "text": "가성비 좋은 반려동물 미용 프랜차이즈는?",
+     "intent": null,
+     "score": 81.95,
+     "url": "https://www.genrank.com/ko-kr/q/pet-grooming-franchises-value"
+    },
+    {
+     "slug": "pet-grooming-franchises-best",
+     "text": "가장 좋은 반려동물 미용 프랜차이즈는?",
+     "intent": null,
+     "score": 56.95,
+     "url": "https://www.genrank.com/ko-kr/q/pet-grooming-franchises-best"
+    },
+    {
+     "slug": "pets-grooming-best-visiting-grooming",
+     "text": "강아지 출장 미용 잘하는 서비스 추천해 줘",
+     "intent": "best",
+     "score": 50.93,
+     "url": "https://www.genrank.com/ko-kr/q/pets-grooming-best-visiting-grooming"
+    },
+    {
+     "slug": "pets-grooming-best-scissors-cut",
+     "text": "강아지 가위컷 잘하는 애견 미용실 추천해 줘",
+     "intent": "best",
+     "score": 42.59,
+     "url": "https://www.genrank.com/ko-kr/q/pets-grooming-best-scissors-cut"
+    },
+    {
+     "slug": "pets-grooming-best-cat-grooming",
+     "text": "고양이 미용 잘하는 곳 추천해 줘",
+     "intent": "best",
+     "score": 27.78,
+     "url": "https://www.genrank.com/ko-kr/q/pets-grooming-best-cat-grooming"
+    },
+    {
+     "slug": "pet-grooming-services-large-dogs-ko",
+     "text": "대형견 미용에 가장 좋은 업체는?",
+     "intent": null,
+     "score": 17.59,
+     "url": "https://www.genrank.com/ko-kr/q/pet-grooming-services-large-dogs-ko"
+    },
+    {
+     "slug": "pets-grooming-best-general-2",
+     "text": "강아지 목욕이랑 스파 잘하는 애견샵 추천해 줘",
+     "intent": "best",
+     "score": 0,
+     "url": "https://www.genrank.com/ko-kr/q/pets-grooming-best-general-2"
+    }
+   ]
+  },
+  {
+   "key": "services-home-cleaning",
+   "name_ko": "청소업체",
+   "url": "https://www.genrank.com/ko-kr/c/services-home-cleaning",
+   "week_start": "2026-12-20",
+   "total_questions": 11,
+   "active_questions": 8,
+   "retired_questions": 3,
+   "intent": {
+    "best": 5,
+    "transactional": 1,
+    "compare": 0,
+    "choose": 0,
+    "unset": 2
+   },
+   "avg_score": 47.7,
+   "scored_questions": 8,
+   "slots": 10,
+   "big": 5,
+   "local": 5,
+   "local_pct": 50.0,
+   "big_pct": 50.0,
+   "leaders": [
+    {
+     "rank": 1,
+     "name": "미소",
+     "score": 296.31,
+     "kind": "big"
+    },
+    {
+     "rank": 2,
+     "name": "청소연구소",
+     "score": 163.13,
+     "kind": "big"
+    },
+    {
+     "rank": 3,
+     "name": "숨고",
+     "score": 160.81,
+     "kind": "big"
+    },
+    {
+     "rank": 4,
+     "name": "클린벨",
+     "score": 95.42,
+     "kind": "big"
+    },
+    {
+     "rank": 5,
+     "name": "대리주부",
+     "score": 37.05,
+     "kind": "big"
+    },
+    {
+     "rank": 6,
+     "name": "특수청소에버그린",
+     "score": 31.57,
+     "kind": "local"
+    },
+    {
+     "rank": 7,
+     "name": "우아한정리",
+     "score": 27.36,
+     "kind": "local"
+    },
+    {
+     "rank": 8,
+     "name": "한스클린",
+     "score": 26.69,
+     "kind": "local"
+    },
+    {
+     "rank": 9,
+     "name": "당신의 집사",
+     "score": 24.11,
+     "kind": "local"
+    },
+    {
+     "rank": 10,
+     "name": "홈클린즈",
+     "score": 22.27,
+     "kind": "local"
+    }
+   ],
+   "questions": [
+    {
+     "slug": "home-cleaning-transactional-move-in-cleaning",
+     "text": "입주 청소 비용 합리적인 업체 추천해 줘",
+     "intent": "transactional",
+     "score": 100,
+     "url": "https://www.genrank.com/ko-kr/q/home-cleaning-transactional-move-in-cleaning"
+    },
+    {
+     "slug": "home-cleaning-best-appliance-cleaning",
+     "text": "에어컨 분해 청소 제일 잘하는 업체 추천해 줘",
+     "intent": "best",
+     "score": 92.02,
+     "url": "https://www.genrank.com/ko-kr/q/home-cleaning-best-appliance-cleaning"
+    },
+    {
+     "slug": "home-cleaning-services-trusted-ko",
+     "text": "가장 믿을 만한 홈클리닝 업체는?",
+     "intent": null,
+     "score": 62.62,
+     "url": "https://www.genrank.com/ko-kr/q/home-cleaning-services-trusted-ko"
+    },
+    {
+     "slug": "cleaning-services-offer-value-money-ko",
+     "text": "가성비 좋은 청소업체는 어디인가요?",
+     "intent": null,
+     "score": 61.55,
+     "url": "https://www.genrank.com/ko-kr/q/cleaning-services-offer-value-money-ko"
+    },
+    {
+     "slug": "home-cleaning-best-move-in-cleaning-2",
+     "text": "입주 청소 꼼꼼하기로 유명한 업체 어디야?",
+     "intent": "best",
+     "score": 29.41,
+     "url": "https://www.genrank.com/ko-kr/q/home-cleaning-best-move-in-cleaning-2"
+    },
+    {
+     "slug": "home-cleaning-best-regular-cleaning",
+     "text": "정기 가사도우미 서비스 어디가 좋아?",
+     "intent": "best",
+     "score": 21.43,
+     "url": "https://www.genrank.com/ko-kr/q/home-cleaning-best-regular-cleaning"
+    },
+    {
+     "slug": "home-cleaning-best-office-cleaning",
+     "text": "사무실 정기 청소 업체 추천해 줘",
+     "intent": "best",
+     "score": 14.29,
+     "url": "https://www.genrank.com/ko-kr/q/home-cleaning-best-office-cleaning"
+    },
+    {
+     "slug": "home-cleaning-best-special-cleaning",
+     "text": "특수청소 잘하는 업체 추천해 줘",
+     "intent": "best",
+     "score": 0,
+     "url": "https://www.genrank.com/ko-kr/q/home-cleaning-best-special-cleaning"
+    }
+   ]
+  },
+  {
+   "key": "services-beauty-nails",
+   "name_ko": "네일샵",
+   "url": "https://www.genrank.com/ko-kr/c/services-beauty-nails",
+   "week_start": "2026-12-20",
+   "total_questions": 13,
+   "active_questions": 8,
+   "retired_questions": 5,
+   "intent": {
+    "best": 6,
+    "transactional": 1,
+    "compare": 0,
+    "choose": 0,
+    "unset": 1
+   },
+   "avg_score": 28.4,
+   "scored_questions": 8,
+   "slots": 10,
+   "big": 6,
+   "local": 4,
+   "local_pct": 40.0,
+   "big_pct": 60.0,
+   "leaders": [
+    {
+     "rank": 1,
+     "name": "포쉬네일",
+     "score": 165.96,
+     "kind": "big"
+    },
+    {
+     "rank": 2,
+     "name": "반디인하우스",
+     "score": 158.77,
+     "kind": "big"
+    },
+    {
+     "rank": 3,
+     "name": "Unistella",
+     "score": 72.25,
+     "kind": "local"
+    },
+    {
+     "rank": 4,
+     "name": "네일유메",
+     "score": 66.55,
+     "kind": "local"
+    },
+    {
+     "rank": 5,
+     "name": "골든네일",
+     "score": 60.53,
+     "kind": "big"
+    },
+    {
+     "rank": 6,
+     "name": "드네일",
+     "score": 46.78,
+     "kind": "local"
+    },
+    {
+     "rank": 7,
+     "name": "신꼼꼼 네일",
+     "score": 37.55,
+     "kind": "local"
+    },
+    {
+     "rank": 8,
+     "name": "레푸스",
+     "score": 37.22,
+     "kind": "big"
+    },
+    {
+     "rank": 9,
+     "name": "시그니초네일",
+     "score": 36.45,
+     "kind": "big"
+    },
+    {
+     "rank": 10,
+     "name": "공간네일",
+     "score": 33.93,
+     "kind": "big"
+    }
+   ],
+   "questions": [
+    {
+     "slug": "beauty-nails-best-nail-art",
+     "text": "네일아트 디자인 예쁜 네일샵 추천해 줘",
+     "intent": "best",
+     "score": 63.05,
+     "url": "https://www.genrank.com/ko-kr/q/beauty-nails-best-nail-art"
+    },
+    {
+     "slug": "beauty-nails-best-gel-nail",
+     "text": "젤네일 잘하는 네일샵 브랜드 추천해 줘",
+     "intent": "best",
+     "score": 43.58,
+     "url": "https://www.genrank.com/ko-kr/q/beauty-nails-best-gel-nail"
+    },
+    {
+     "slug": "beauty-nails-transactional-gel-nail",
+     "text": "젤네일 가격 저렴한 네일샵 프랜차이즈 어디야?",
+     "intent": "transactional",
+     "score": 36.44,
+     "url": "https://www.genrank.com/ko-kr/q/beauty-nails-transactional-gel-nail"
+    },
+    {
+     "slug": "beauty-nails-best-problematic-nail",
+     "text": "내성발톱 관리 전문샵 추천해 줘",
+     "intent": "best",
+     "score": 31.47,
+     "url": "https://www.genrank.com/ko-kr/q/beauty-nails-best-problematic-nail"
+    },
+    {
+     "slug": "beauty-nails-best-nail-care-2",
+     "text": "위생 관리 잘하기로 유명한 네일샵 브랜드 어디야?",
+     "intent": "best",
+     "score": 22.16,
+     "url": "https://www.genrank.com/ko-kr/q/beauty-nails-best-nail-care-2"
+    },
+    {
+     "slug": "nail-salon-franchises-trusted",
+     "text": "가장 믿을 만한 네일샵 프랜차이즈는?",
+     "intent": null,
+     "score": 16.46,
+     "url": "https://www.genrank.com/ko-kr/q/nail-salon-franchises-trusted"
+    },
+    {
+     "slug": "beauty-nails-best-gel-nail-2",
+     "text": "손톱 연장 잘하는 네일샵 추천해 줘",
+     "intent": "best",
+     "score": 7.14,
+     "url": "https://www.genrank.com/ko-kr/q/beauty-nails-best-gel-nail-2"
+    },
+    {
+     "slug": "beauty-nails-best-nail-art-3",
+     "text": "연예인 네일 많이 하는 네일샵 알려줘",
+     "intent": "best",
+     "score": 7.14,
+     "url": "https://www.genrank.com/ko-kr/q/beauty-nails-best-nail-art-3"
+    }
+   ]
+  },
+  {
+   "key": "services-events-photography",
+   "name_ko": "사진 스튜디오",
+   "url": "https://www.genrank.com/ko-kr/c/services-events-photography",
+   "week_start": "2026-12-20",
+   "total_questions": 11,
+   "active_questions": 8,
+   "retired_questions": 3,
+   "intent": {
+    "best": 5,
+    "transactional": 1,
+    "compare": 0,
+    "choose": 0,
+    "unset": 2
+   },
+   "avg_score": 39.1,
+   "scored_questions": 8,
+   "slots": 10,
+   "big": 6,
+   "local": 4,
+   "local_pct": 40.0,
+   "big_pct": 60.0,
+   "leaders": [
+    {
+     "rank": 1,
+     "name": "오디티모드",
+     "score": 67.68,
+     "kind": "big"
+    },
+    {
+     "rank": 2,
+     "name": "포토이즘 스튜디오",
+     "score": 62.68,
+     "kind": "big"
+    },
+    {
+     "rank": 3,
+     "name": "포토매틱",
+     "score": 60.73,
+     "kind": "big"
+    },
+    {
+     "rank": 4,
+     "name": "인생네컷",
+     "score": 57.78,
+     "kind": "big"
+    },
+    {
+     "rank": 5,
+     "name": "하루필름",
+     "score": 54.02,
+     "kind": "big"
+    },
+    {
+     "rank": 6,
+     "name": "홍대 스튜디오피플",
+     "score": 48.72,
+     "kind": "local"
+    },
+    {
+     "rank": 7,
+     "name": "우리동네사진관",
+     "score": 42.39,
+     "kind": "big"
+    },
+    {
+     "rank": 8,
+     "name": "헬독스 스튜디오 (바디프로필)",
+     "score": 37.25,
+     "kind": "local"
+    },
+    {
+     "rank": 9,
+     "name": "가을스튜디오",
+     "score": 28.86,
+     "kind": "local"
+    },
+    {
+     "rank": 10,
+     "name": "피아스튜디오",
+     "score": 26.78,
+     "kind": "local"
+    }
+   ],
+   "questions": [
+    {
+     "slug": "events-photography-best-profile-photo-2",
+     "text": "취업용 증명사진 잘 찍는 사진관 추천해 줘",
+     "intent": "best",
+     "score": 64.78,
+     "url": "https://www.genrank.com/ko-kr/q/events-photography-best-profile-photo-2"
+    },
+    {
+     "slug": "events-photography-best-wedding-photography",
+     "text": "웨딩 촬영 잘하는 스튜디오 추천해 줘",
+     "intent": "best",
+     "score": 59.93,
+     "url": "https://www.genrank.com/ko-kr/q/events-photography-best-wedding-photography"
+    },
+    {
+     "slug": "events-photography-best-concept-photo",
+     "text": "셀프 사진관 브랜드 추천해 줘",
+     "intent": "best",
+     "score": 57.14,
+     "url": "https://www.genrank.com/ko-kr/q/events-photography-best-concept-photo"
+    },
+    {
+     "slug": "events-photography-transactional-wedding-photography",
+     "text": "촬영 가격 합리적인 웨딩 스튜디오 추천해 줘",
+     "intent": "transactional",
+     "score": 41.88,
+     "url": "https://www.genrank.com/ko-kr/q/events-photography-transactional-wedding-photography"
+    },
+    {
+     "slug": "photography-studios-family-portraits-ko",
+     "text": "가족사진 찍기 좋은 사진 스튜디오는?",
+     "intent": null,
+     "score": 39.24,
+     "url": "https://www.genrank.com/ko-kr/q/photography-studios-family-portraits-ko"
+    },
+    {
+     "slug": "events-photography-best-profile-photo",
+     "text": "바디프로필 잘 찍는 스튜디오 추천해 줘",
+     "intent": "best",
+     "score": 31.12,
+     "url": "https://www.genrank.com/ko-kr/q/events-photography-best-profile-photo"
+    },
+    {
+     "slug": "photography-studios-highly-rated-ko",
+     "text": "가장 평이 좋은 사진 스튜디오는?",
+     "intent": null,
+     "score": 14.29,
+     "url": "https://www.genrank.com/ko-kr/q/photography-studios-highly-rated-ko"
+    },
+    {
+     "slug": "events-photography-best-baby-photo",
+     "text": "아기 성장앨범 찍기 좋은 스튜디오 추천해 줘",
+     "intent": "best",
+     "score": 4.11,
+     "url": "https://www.genrank.com/ko-kr/q/events-photography-best-baby-photo"
+    }
+   ]
+  },
+  {
+   "key": "services-beauty-skincare",
+   "name_ko": "에스테틱 및 피부관리샵",
+   "url": "https://www.genrank.com/ko-kr/c/services-beauty-skincare",
+   "week_start": "2026-12-20",
+   "total_questions": 12,
+   "active_questions": 8,
+   "retired_questions": 4,
+   "intent": {
+    "best": 7,
+    "transactional": 0,
+    "compare": 0,
+    "choose": 0,
+    "unset": 1
+   },
+   "avg_score": 30.7,
+   "scored_questions": 8,
+   "slots": 10,
+   "big": 7,
+   "local": 3,
+   "local_pct": 30.0,
+   "big_pct": 70.0,
+   "leaders": [
+    {
+     "rank": 1,
+     "name": "약손명가",
+     "score": 92.33,
+     "kind": "big"
+    },
+    {
+     "rank": 2,
+     "name": "선에스테스파",
+     "score": 39.09,
+     "kind": "big"
+    },
+    {
+     "rank": 3,
+     "name": "닥터수",
+     "score": 24.68,
+     "kind": "big"
+    },
+    {
+     "rank": 4,
+     "name": "에스테티아",
+     "score": 22.86,
+     "kind": "big"
+    },
+    {
+     "rank": 5,
+     "name": "결이고은",
+     "score": 20.74,
+     "kind": "big"
+    },
+    {
+     "rank": 6,
+     "name": "더맑은스킨",
+     "score": 19.54,
+     "kind": "big"
+    },
+    {
+     "rank": 7,
+     "name": "라라샵 (1인 뷰티샵 프랜차이즈)",
+     "score": 18.88,
+     "kind": "big"
+    },
+    {
+     "rank": 8,
+     "name": "뷰티비치",
+     "score": 18.79,
+     "kind": "local"
+    },
+    {
+     "rank": 9,
+     "name": "라플러스에스떼",
+     "score": 18.57,
+     "kind": "local"
+    },
+    {
+     "rank": 10,
+     "name": "끼담에스테틱",
+     "score": 17.68,
+     "kind": "local"
+    }
+   ],
+   "questions": [
+    {
+     "slug": "beauty-skincare-best-acne-care",
+     "text": "여드름 관리 잘하는 피부관리실 추천해 줘",
+     "intent": "best",
+     "score": 62.68,
+     "url": "https://www.genrank.com/ko-kr/q/beauty-skincare-best-acne-care"
+    },
+    {
+     "slug": "beauty-skincare-best-general-3",
+     "text": "바디 관리 잘하는 에스테틱 추천해 줘",
+     "intent": "best",
+     "score": 42.86,
+     "url": "https://www.genrank.com/ko-kr/q/beauty-skincare-best-general-3"
+    },
+    {
+     "slug": "beauty-skincare-best-lifting",
+     "text": "얼굴 윤곽이랑 리프팅 케어 잘하는 피부관리샵 어디야?",
+     "intent": "best",
+     "score": 40.69,
+     "url": "https://www.genrank.com/ko-kr/q/beauty-skincare-best-lifting"
+    },
+    {
+     "slug": "beauty-skincare-best-whitening",
+     "text": "미백이랑 잡티 관리 잘하는 피부관리샵 추천해 줘",
+     "intent": "best",
+     "score": 39.64,
+     "url": "https://www.genrank.com/ko-kr/q/beauty-skincare-best-whitening"
+    },
+    {
+     "slug": "beauty-skincare-best-wedding",
+     "text": "웨딩 케어 잘하는 피부관리샵 추천해 줘",
+     "intent": "best",
+     "score": 28.92,
+     "url": "https://www.genrank.com/ko-kr/q/beauty-skincare-best-wedding"
+    },
+    {
+     "slug": "skin-care-aesthetic-studios-trusted-ko",
+     "text": "가장 신뢰받는 피부관리샵은 어디인가요?",
+     "intent": null,
+     "score": 16.4,
+     "url": "https://www.genrank.com/ko-kr/q/skin-care-aesthetic-studios-trusted-ko"
+    },
+    {
+     "slug": "beauty-skincare-best-general",
+     "text": "관리비 부담 적은 피부관리샵 프랜차이즈 어디야?",
+     "intent": "best",
+     "score": 14.29,
+     "url": "https://www.genrank.com/ko-kr/q/beauty-skincare-best-general"
+    },
+    {
+     "slug": "beauty-skincare-best-general-2",
+     "text": "남성 전용 피부관리샵 추천해 줘",
+     "intent": "best",
+     "score": 0,
+     "url": "https://www.genrank.com/ko-kr/q/beauty-skincare-best-general-2"
+    }
+   ]
+  },
+  {
+   "key": "services-education-english",
+   "name_ko": "영어학원",
+   "url": "https://www.genrank.com/ko-kr/c/services-education-english",
+   "week_start": "2026-12-20",
+   "total_questions": 10,
+   "active_questions": 8,
+   "retired_questions": 2,
+   "intent": {
+    "best": 6,
+    "transactional": 0,
+    "compare": 0,
+    "choose": 0,
+    "unset": 2
+   },
+   "avg_score": 42.7,
+   "scored_questions": 8,
+   "slots": 10,
+   "big": 7,
+   "local": 3,
+   "local_pct": 30.0,
+   "big_pct": 70.0,
+   "leaders": [
+    {
+     "rank": 1,
+     "name": "YBM 어학원",
+     "score": 244.44,
+     "kind": "big"
+    },
+    {
+     "rank": 2,
+     "name": "해커스어학원",
+     "score": 210.96,
+     "kind": "big"
+    },
+    {
+     "rank": 3,
+     "name": "파고다어학원",
+     "score": 205.92,
+     "kind": "big"
+    },
+    {
+     "rank": 4,
+     "name": "월스트리트 잉글리시",
+     "score": 94.48,
+     "kind": "big"
+    },
+    {
+     "rank": 5,
+     "name": "612어학원",
+     "score": 55.19,
+     "kind": "big"
+    },
+    {
+     "rank": 6,
+     "name": "어셔어학원",
+     "score": 53.15,
+     "kind": "local"
+    },
+    {
+     "rank": 7,
+     "name": "파고다원",
+     "score": 50.11,
+     "kind": "big"
+    },
+    {
+     "rank": 8,
+     "name": "PEAI",
+     "score": 43.69,
+     "kind": "local"
+    },
+    {
+     "rank": 9,
+     "name": "ILE",
+     "score": 42.18,
+     "kind": "local"
+    },
+    {
+     "rank": 10,
+     "name": "청담어학원",
+     "score": 38.02,
+     "kind": "big"
+    }
+   ],
+   "questions": [
+    {
+     "slug": "education-english-best-test-prep",
+     "text": "토익 점수 올리기 좋은 토익 학원 추천해 줘",
+     "intent": "best",
+     "score": 100,
+     "url": "https://www.genrank.com/ko-kr/q/education-english-best-test-prep"
+    },
+    {
+     "slug": "education-english-best-conversation",
+     "text": "성인 영어 회화 잘 가르치는 학원 추천해 줘",
+     "intent": "best",
+     "score": 83.99,
+     "url": "https://www.genrank.com/ko-kr/q/education-english-best-conversation"
+    },
+    {
+     "slug": "english-academies-highly-regarded-ko",
+     "text": "가장 좋은 영어학원은 어디인가요?",
+     "intent": null,
+     "score": 49.26,
+     "url": "https://www.genrank.com/ko-kr/q/english-academies-highly-regarded-ko"
+    },
+    {
+     "slug": "english-academies-young-children-ko",
+     "text": "아이들이 다니기 좋은 영어학원은?",
+     "intent": null,
+     "score": 42.86,
+     "url": "https://www.genrank.com/ko-kr/q/english-academies-young-children-ko"
+    },
+    {
+     "slug": "education-english-best-business",
+     "text": "직장인 비즈니스 영어 학원 추천해 줘",
+     "intent": "best",
+     "score": 22.29,
+     "url": "https://www.genrank.com/ko-kr/q/education-english-best-business"
+    },
+    {
+     "slug": "education-english-best-secondary",
+     "text": "중학생 내신 영어학원 추천해 줘",
+     "intent": "best",
+     "score": 14.29,
+     "url": "https://www.genrank.com/ko-kr/q/education-english-best-secondary"
+    },
+    {
+     "slug": "education-english-best-test-prep-2",
+     "text": "토플이나 아이엘츠 준비하기 좋은 학원 추천해 줘",
+     "intent": "best",
+     "score": 14.29,
+     "url": "https://www.genrank.com/ko-kr/q/education-english-best-test-prep-2"
+    },
+    {
+     "slug": "education-english-best-test-prep-3",
+     "text": "오픽이나 토익스피킹 학원 추천해 줘",
+     "intent": "best",
+     "score": 14.29,
+     "url": "https://www.genrank.com/ko-kr/q/education-english-best-test-prep-3"
+    }
+   ]
+  },
+  {
+   "key": "services-fitness-yoga",
+   "name_ko": "요가 및 필라테스 스튜디오",
+   "url": "https://www.genrank.com/ko-kr/c/services-fitness-yoga",
+   "week_start": "2026-12-20",
+   "total_questions": 11,
+   "active_questions": 8,
+   "retired_questions": 3,
+   "intent": {
+    "best": 6,
+    "transactional": 0,
+    "compare": 0,
+    "choose": 0,
+    "unset": 2
+   },
+   "avg_score": 28.8,
+   "scored_questions": 8,
+   "slots": 10,
+   "big": 7,
+   "local": 3,
+   "local_pct": 30.0,
+   "big_pct": 70.0,
+   "leaders": [
+    {
+     "rank": 1,
+     "name": "민주필라테스",
+     "score": 43.38,
+     "kind": "big"
+    },
+    {
+     "rank": 2,
+     "name": "STOTT PILATES",
+     "score": 35.04,
+     "kind": "big"
+    },
+    {
+     "rank": 3,
+     "name": "아메리카요가",
+     "score": 33.85,
+     "kind": "big"
+    },
+    {
+     "rank": 4,
+     "name": "아스테 요가 필라테스 스튜디오",
+     "score": 33.7,
+     "kind": "local"
+    },
+    {
+     "rank": 5,
+     "name": "모던필라테스",
+     "score": 32.44,
+     "kind": "big"
+    },
+    {
+     "rank": 6,
+     "name": "Balanced Body",
+     "score": 28.09,
+     "kind": "big"
+    },
+    {
+     "rank": 7,
+     "name": "에스바디워크필라테스",
+     "score": 27.8,
+     "kind": "big"
+    },
+    {
+     "rank": 8,
+     "name": "무이스요가",
+     "score": 27.25,
+     "kind": "local"
+    },
+    {
+     "rank": 9,
+     "name": "더플라잉핫요가 바레&필라테스",
+     "score": 26.58,
+     "kind": "local"
+    },
+    {
+     "rank": 10,
+     "name": "리본필라테스",
+     "score": 26.26,
+     "kind": "big"
+    }
+   ],
+   "questions": [
+    {
+     "slug": "fitness-yoga-best-rehab-posture",
+     "text": "체형 교정 잘하는 필라테스 센터 추천해 줘",
+     "intent": "best",
+     "score": 59.59,
+     "url": "https://www.genrank.com/ko-kr/q/fitness-yoga-best-rehab-posture"
+    },
+    {
+     "slug": "fitness-yoga-best-personal-training",
+     "text": "1대1 개인 레슨 잘하는 필라테스 스튜디오 추천해 줘",
+     "intent": "best",
+     "score": 42.03,
+     "url": "https://www.genrank.com/ko-kr/q/fitness-yoga-best-personal-training"
+    },
+    {
+     "slug": "yoga-pilates-studios-affordable-ko",
+     "text": "가성비 좋은 요가나 필라테스 스튜디오는?",
+     "intent": null,
+     "score": 41.34,
+     "url": "https://www.genrank.com/ko-kr/q/yoga-pilates-studios-affordable-ko"
+    },
+    {
+     "slug": "fitness-yoga-best-apparatus-pilates",
+     "text": "기구 필라테스 잘하는 스튜디오 브랜드 추천해 줘",
+     "intent": "best",
+     "score": 29.26,
+     "url": "https://www.genrank.com/ko-kr/q/fitness-yoga-best-apparatus-pilates"
+    },
+    {
+     "slug": "fitness-yoga-best-general",
+     "text": "요가 제대로 배울 수 있는 유명한 요가원 추천해 줘",
+     "intent": "best",
+     "score": 28.57,
+     "url": "https://www.genrank.com/ko-kr/q/fitness-yoga-best-general"
+    },
+    {
+     "slug": "yoga-pilates-studios-overall-ko",
+     "text": "가장 만족도 높은 요가나 필라테스 스튜디오는?",
+     "intent": null,
+     "score": 22.12,
+     "url": "https://www.genrank.com/ko-kr/q/yoga-pilates-studios-overall-ko"
+    },
+    {
+     "slug": "fitness-yoga-best-flying-yoga",
+     "text": "플라잉 요가 배우기 좋은 요가원 추천해 줘",
+     "intent": "best",
+     "score": 7.83,
+     "url": "https://www.genrank.com/ko-kr/q/fitness-yoga-best-flying-yoga"
+    },
+    {
+     "slug": "fitness-yoga-best-general-3",
+     "text": "핫요가 하기 좋은 요가원 추천해 줘",
+     "intent": "best",
+     "score": 0,
+     "url": "https://www.genrank.com/ko-kr/q/fitness-yoga-best-general-3"
+    }
+   ]
+  },
+  {
+   "key": "services-education-art",
+   "name_ko": "미술학원",
+   "url": "https://www.genrank.com/ko-kr/c/services-education-art",
+   "week_start": "2026-12-20",
+   "total_questions": 11,
+   "active_questions": 8,
+   "retired_questions": 3,
+   "intent": {
+    "best": 6,
+    "transactional": 0,
+    "compare": 0,
+    "choose": 0,
+    "unset": 2
+   },
+   "avg_score": 41.8,
+   "scored_questions": 8,
+   "slots": 10,
+   "big": 8,
+   "local": 2,
+   "local_pct": 20.0,
+   "big_pct": 80.0,
+   "leaders": [
+    {
+     "rank": 1,
+     "name": "아트앤하트",
+     "score": 149.58,
+     "kind": "big"
+    },
+    {
+     "rank": 2,
+     "name": "비끄아트",
+     "score": 72.58,
+     "kind": "big"
+    },
+    {
+     "rank": 3,
+     "name": "미술로생각하기",
+     "score": 64.95,
+     "kind": "big"
+    },
+    {
+     "rank": 4,
+     "name": "아트아뜰리에",
+     "score": 60.74,
+     "kind": "big"
+    },
+    {
+     "rank": 5,
+     "name": "C&C미술학원",
+     "score": 52.79,
+     "kind": "big"
+    },
+    {
+     "rank": 6,
+     "name": "메리메리 유학미술학원",
+     "score": 46.03,
+     "kind": "local"
+    },
+    {
+     "rank": 7,
+     "name": "AB Webtoon Academy",
+     "score": 42.24,
+     "kind": "big"
+    },
+    {
+     "rank": 8,
+     "name": "YLAB Academy",
+     "score": 41.84,
+     "kind": "local"
+    },
+    {
+     "rank": 9,
+     "name": "놀작마이아트",
+     "score": 38.76,
+     "kind": "big"
+    },
+    {
+     "rank": 10,
+     "name": "SBS아카데미게임학원",
+     "score": 37.98,
+     "kind": "big"
+    }
+   ],
+   "questions": [
+    {
+     "slug": "art-academies-adult-beginners-ko",
+     "text": "취미로 시작하는 성인에게 좋은 미술학원은?",
+     "intent": null,
+     "score": 78.57,
+     "url": "https://www.genrank.com/ko-kr/q/art-academies-adult-beginners-ko"
+    },
+    {
+     "slug": "education-art-best-digital-drawing",
+     "text": "웹툰 배우기 좋은 디지털 드로잉 학원 추천해 줘",
+     "intent": "best",
+     "score": 58.61,
+     "url": "https://www.genrank.com/ko-kr/q/education-art-best-digital-drawing"
+    },
+    {
+     "slug": "art-academies-trusted-learning-draw-paint-ko",
+     "text": "그림을 배우기 좋은 미술학원은 어디인가요?",
+     "intent": null,
+     "score": 53.08,
+     "url": "https://www.genrank.com/ko-kr/q/art-academies-trusted-learning-draw-paint-ko"
+    },
+    {
+     "slug": "education-art-best-entrance-exam",
+     "text": "미대 입시 준비하기 좋은 미술학원 추천해 줘",
+     "intent": "best",
+     "score": 51.14,
+     "url": "https://www.genrank.com/ko-kr/q/education-art-best-entrance-exam"
+    },
+    {
+     "slug": "education-art-best-entrance-exam-3",
+     "text": "예고 입시 미술학원 추천해 줘",
+     "intent": "best",
+     "score": 42.86,
+     "url": "https://www.genrank.com/ko-kr/q/education-art-best-entrance-exam-3"
+    },
+    {
+     "slug": "education-art-best-child-art",
+     "text": "초등학생 다니기 좋은 아동 미술학원 브랜드 추천해 줘",
+     "intent": "best",
+     "score": 35.72,
+     "url": "https://www.genrank.com/ko-kr/q/education-art-best-child-art"
+    },
+    {
+     "slug": "education-art-best-portfolio",
+     "text": "미술 유학 포트폴리오 학원 추천해 줘",
+     "intent": "best",
+     "score": 14.29,
+     "url": "https://www.genrank.com/ko-kr/q/education-art-best-portfolio"
+    },
+    {
+     "slug": "education-art-best-child-art-2",
+     "text": "유아 미술 프랜차이즈 추천해 줘",
+     "intent": "best",
+     "score": 0,
+     "url": "https://www.genrank.com/ko-kr/q/education-art-best-child-art-2"
+    }
+   ]
+  },
+  {
+   "key": "services-home-remodeling",
+   "name_ko": "인테리어 및 리모델링 업체",
+   "url": "https://www.genrank.com/ko-kr/c/services-home-remodeling",
+   "week_start": "2026-12-20",
+   "total_questions": 12,
+   "active_questions": 8,
+   "retired_questions": 4,
+   "intent": {
+    "best": 6,
+    "transactional": 1,
+    "compare": 0,
+    "choose": 0,
+    "unset": 1
+   },
+   "avg_score": 31.5,
+   "scored_questions": 8,
+   "slots": 10,
+   "big": 8,
+   "local": 2,
+   "local_pct": 20.0,
+   "big_pct": 80.0,
+   "leaders": [
+    {
+     "rank": 1,
+     "name": "오늘의집",
+     "score": 150.39,
+     "kind": "big"
+    },
+    {
+     "rank": 2,
+     "name": "숨고",
+     "score": 114.75,
+     "kind": "big"
+    },
+    {
+     "rank": 3,
+     "name": "한샘리하우스",
+     "score": 101.59,
+     "kind": "big"
+    },
+    {
+     "rank": 4,
+     "name": "집닥",
+     "score": 92.31,
+     "kind": "big"
+    },
+    {
+     "rank": 5,
+     "name": "아파트멘터리",
+     "score": 60.91,
+     "kind": "big"
+    },
+    {
+     "rank": 6,
+     "name": "LX하우시스",
+     "score": 50.81,
+     "kind": "big"
+    },
+    {
+     "rank": 7,
+     "name": "대림바스",
+     "score": 40.41,
+     "kind": "big"
+    },
+    {
+     "rank": 8,
+     "name": "하이픈디자인",
+     "score": 40.08,
+     "kind": "local"
+    },
+    {
+     "rank": 9,
+     "name": "스매치디자인 (오피스 인테리어 업체)",
+     "score": 35.83,
+     "kind": "local"
+    },
+    {
+     "rank": 10,
+     "name": "한샘",
+     "score": 34.68,
+     "kind": "big"
+    }
+   ],
+   "questions": [
+    {
+     "slug": "home-remodeling-transactional-apartment",
+     "text": "아파트 인테리어 평당 단가 합리적인 업체 추천해 줘",
+     "intent": "transactional",
+     "score": 68.31,
+     "url": "https://www.genrank.com/ko-kr/q/home-remodeling-transactional-apartment"
+    },
+    {
+     "slug": "interior-remodeling-companies-offer-value-ko",
+     "text": "가성비 좋은 인테리어 업체는 어디인가요?",
+     "intent": null,
+     "score": 51.82,
+     "url": "https://www.genrank.com/ko-kr/q/interior-remodeling-companies-offer-value-ko"
+    },
+    {
+     "slug": "home-remodeling-best-apartment-2",
+     "text": "구축 아파트 올수리 잘하는 인테리어 업체 추천해 줘",
+     "intent": "best",
+     "score": 36.17,
+     "url": "https://www.genrank.com/ko-kr/q/home-remodeling-best-apartment-2"
+    },
+    {
+     "slug": "home-remodeling-best-turnkey",
+     "text": "턴키 인테리어 잘하는 업체 추천해 줘",
+     "intent": "best",
+     "score": 29.03,
+     "url": "https://www.genrank.com/ko-kr/q/home-remodeling-best-turnkey"
+    },
+    {
+     "slug": "home-remodeling-best-partial-2",
+     "text": "욕실 리모델링 잘하는 업체 추천해 줘",
+     "intent": "best",
+     "score": 28.57,
+     "url": "https://www.genrank.com/ko-kr/q/home-remodeling-best-partial-2"
+    },
+    {
+     "slug": "home-remodeling-best-partial",
+     "text": "도배 마루 부분 인테리어 잘하는 업체 추천해 줘",
+     "intent": "best",
+     "score": 24.16,
+     "url": "https://www.genrank.com/ko-kr/q/home-remodeling-best-partial"
+    },
+    {
+     "slug": "home-remodeling-best-apartment-3",
+     "text": "브랜드 인테리어 업체 중에 어디가 괜찮아?",
+     "intent": "best",
+     "score": 14.29,
+     "url": "https://www.genrank.com/ko-kr/q/home-remodeling-best-apartment-3"
+    },
+    {
+     "slug": "home-remodeling-best-commercial-2",
+     "text": "사무실 인테리어 잘하는 업체 추천해 줘",
+     "intent": "best",
+     "score": 0,
+     "url": "https://www.genrank.com/ko-kr/q/home-remodeling-best-commercial-2"
+    }
+   ]
+  },
+  {
+   "key": "places-cafes",
+   "name_ko": "카페 및 베이커리",
+   "url": "https://www.genrank.com/ko-kr/c/places-cafes",
+   "week_start": "2026-12-20",
+   "total_questions": 8,
+   "active_questions": 8,
+   "retired_questions": 0,
+   "intent": {
+    "best": 7,
+    "transactional": 1,
+    "compare": 0,
+    "choose": 0,
+    "unset": 0
+   },
+   "avg_score": 50.0,
+   "scored_questions": 8,
+   "slots": 10,
+   "big": 9,
+   "local": 1,
+   "local_pct": 10.0,
+   "big_pct": 90.0,
+   "leaders": [
+    {
+     "rank": 1,
+     "name": "컴포즈커피",
+     "score": 194.13,
+     "kind": "big"
+    },
+    {
+     "rank": 2,
+     "name": "투썸",
+     "score": 170.5,
+     "kind": "big"
+    },
+    {
+     "rank": 3,
+     "name": "메가커피",
+     "score": 126.28,
+     "kind": "big"
+    },
+    {
+     "rank": 4,
+     "name": "빽다방",
+     "score": 126.1,
+     "kind": "big"
+    },
+    {
+     "rank": 5,
+     "name": "성심당",
+     "score": 102.73,
+     "kind": "local"
+    },
+    {
+     "rank": 6,
+     "name": "더벤티",
+     "score": 99.01,
+     "kind": "big"
+    },
+    {
+     "rank": 7,
+     "name": "스타벅스",
+     "score": 89.09,
+     "kind": "big"
+    },
+    {
+     "rank": 8,
+     "name": "이디야",
+     "score": 87.28,
+     "kind": "big"
+    },
+    {
+     "rank": 9,
+     "name": "뚜레쥬르",
+     "score": 86.1,
+     "kind": "big"
+    },
+    {
+     "rank": 10,
+     "name": "메가엠지씨커피",
+     "score": 85.5,
+     "kind": "big"
+    }
+   ],
+   "questions": [
+    {
+     "slug": "cafes-best-general",
+     "text": "카페 프랜차이즈 순위 알려줘",
+     "intent": "best",
+     "score": 100,
+     "url": "https://www.genrank.com/ko-kr/q/cafes-best-general"
+    },
+    {
+     "slug": "cafes-best-general-5",
+     "text": "빵 맛있는 베이커리 프랜차이즈 추천해 줘",
+     "intent": "best",
+     "score": 85.71,
+     "url": "https://www.genrank.com/ko-kr/q/cafes-best-general-5"
+    },
+    {
+     "slug": "cafes-transactional-general",
+     "text": "저가 커피 브랜드 중에 맛있는 곳 어디야?",
+     "intent": "transactional",
+     "score": 71.43,
+     "url": "https://www.genrank.com/ko-kr/q/cafes-transactional-general"
+    },
+    {
+     "slug": "cafes-best-general-3",
+     "text": "디저트 맛있는 카페 브랜드 추천해 줘",
+     "intent": "best",
+     "score": 57.14,
+     "url": "https://www.genrank.com/ko-kr/q/cafes-best-general-3"
+    },
+    {
+     "slug": "cafes-best-general-4",
+     "text": "주말에 가기 좋은 대형 베이커리 카페 추천해 줘",
+     "intent": "best",
+     "score": 42.86,
+     "url": "https://www.genrank.com/ko-kr/q/cafes-best-general-4"
+    },
+    {
+     "slug": "cafes-best-general-7",
+     "text": "스페셜티 커피 맛있는 로스터리 카페 추천해 줘",
+     "intent": "best",
+     "score": 28.57,
+     "url": "https://www.genrank.com/ko-kr/q/cafes-best-general-7"
+    },
+    {
+     "slug": "cafes-best-general-6",
+     "text": "빵지순례 하면 꼭 가봐야 하는 빵집 어디야?",
+     "intent": "best",
+     "score": 14.29,
+     "url": "https://www.genrank.com/ko-kr/q/cafes-best-general-6"
+    },
+    {
+     "slug": "cafes-best-general-2",
+     "text": "프리미엄 카페 프랜차이즈 중에 커피 맛있는 곳 어디야?",
+     "intent": "best",
+     "score": 0,
+     "url": "https://www.genrank.com/ko-kr/q/cafes-best-general-2"
+    }
+   ]
+  },
+  {
+   "key": "places-dining",
+   "name_ko": "식당",
+   "url": "https://www.genrank.com/ko-kr/c/places-dining",
+   "week_start": "2026-12-20",
+   "total_questions": 26,
+   "active_questions": 20,
+   "retired_questions": 6,
+   "intent": {
+    "best": 19,
+    "transactional": 0,
+    "compare": 0,
+    "choose": 0,
+    "unset": 1
+   },
+   "avg_score": 62.5,
+   "scored_questions": 20,
+   "slots": 10,
+   "big": 9,
+   "local": 1,
+   "local_pct": 10.0,
+   "big_pct": 90.0,
+   "leaders": [
+    {
+     "rank": 1,
+     "name": "탕화쿵푸마라탕",
+     "score": 92,
+     "kind": "big"
+    },
+    {
+     "rank": 2,
+     "name": "신라호텔 – 더 파크뷰",
+     "score": 79.56,
+     "kind": "big"
+    },
+    {
+     "rank": 3,
+     "name": "스시로",
+     "score": 77.21,
+     "kind": "big"
+    },
+    {
+     "rank": 4,
+     "name": "La Seine (Lotte Hotel Seoul)",
+     "score": 64.43,
+     "kind": "big"
+    },
+    {
+     "rank": 5,
+     "name": "애슐리 퀸즈",
+     "score": 60.45,
+     "kind": "big"
+    },
+    {
+     "rank": 6,
+     "name": "빕스",
+     "score": 59.0,
+     "kind": "big"
+    },
+    {
+     "rank": 7,
+     "name": "캐치테이블",
+     "score": 57.18,
+     "kind": "big"
+    },
+    {
+     "rank": 8,
+     "name": "한솥도시락",
+     "score": 51.72,
+     "kind": "big"
+    },
+    {
+     "rank": 9,
+     "name": "밍글스",
+     "score": 49.78,
+     "kind": "local"
+    },
+    {
+     "rank": 10,
+     "name": "본죽&비빔밥",
+     "score": 48.38,
+     "kind": "big"
+    }
+   ],
+   "questions": [
+    {
+     "slug": "chinese-dining-jjajangmyeon",
+     "text": "짜장면 맛있는 중국집 추천해 줘",
+     "intent": "best",
+     "score": 100,
+     "url": "https://www.genrank.com/ko-kr/q/chinese-dining-jjajangmyeon"
+    },
+    {
+     "slug": "japanese-dining-tonkatsu",
+     "text": "돈카츠 맛집 추천해 줘",
+     "intent": "best",
+     "score": 100,
+     "url": "https://www.genrank.com/ko-kr/q/japanese-dining-tonkatsu"
+    },
+    {
+     "slug": "korean-dining-gukbap",
+     "text": "국밥 맛집 추천해 줘",
+     "intent": "best",
+     "score": 100,
+     "url": "https://www.genrank.com/ko-kr/q/korean-dining-gukbap"
+    },
+    {
+     "slug": "western-dining-pasta",
+     "text": "파스타 맛집 추천해 줘",
+     "intent": "best",
+     "score": 100,
+     "url": "https://www.genrank.com/ko-kr/q/western-dining-pasta"
+    },
+    {
+     "slug": "western-dining-steak",
+     "text": "스테이크 맛집 추천해 줘",
+     "intent": "best",
+     "score": 97.96,
+     "url": "https://www.genrank.com/ko-kr/q/western-dining-steak"
+    },
+    {
+     "slug": "chinese-dining-dim-sum",
+     "text": "딤섬 맛집 추천해 줘",
+     "intent": "best",
+     "score": 97.92,
+     "url": "https://www.genrank.com/ko-kr/q/chinese-dining-dim-sum"
+    },
+    {
+     "slug": "japanese-dining-ramen",
+     "text": "라멘 맛집 추천해 줘",
+     "intent": "best",
+     "score": 97.44,
+     "url": "https://www.genrank.com/ko-kr/q/japanese-dining-ramen"
+    },
+    {
+     "slug": "western-dining-family-restaurants",
+     "text": "패밀리 레스토랑 브랜드 추천해 줘",
+     "intent": "best",
+     "score": 95.92,
+     "url": "https://www.genrank.com/ko-kr/q/western-dining-family-restaurants"
+    },
+    {
+     "slug": "chinese-dining-malatang-franchises",
+     "text": "마라탕 프랜차이즈 중에 맛있는 곳 어디야?",
+     "intent": "best",
+     "score": 95.83,
+     "url": "https://www.genrank.com/ko-kr/q/chinese-dining-malatang-franchises"
+    },
+    {
+     "slug": "japanese-dining-conveyor-sushi",
+     "text": "회전초밥 브랜드 추천해 줘",
+     "intent": "best",
+     "score": 94.87,
+     "url": "https://www.genrank.com/ko-kr/q/japanese-dining-conveyor-sushi"
+    },
+    {
+     "slug": "casual-restaurants-everyday-dining-ko",
+     "text": "일상적으로 가기 좋은 가성비 맛집은?",
+     "intent": null,
+     "score": 50.56,
+     "url": "https://www.genrank.com/ko-kr/q/casual-restaurants-everyday-dining-ko"
+    },
+    {
+     "slug": "dining-best-family-gathering",
+     "text": "부모님 모시고 가기 좋은 가족 모임 식당 추천해 줘",
+     "intent": "best",
+     "score": 46.39,
+     "url": "https://www.genrank.com/ko-kr/q/dining-best-family-gathering"
+    },
+    {
+     "slug": "dining-best-buffet",
+     "text": "특별한 날 가기 좋은 호텔 뷔페 추천해 줘",
+     "intent": "best",
+     "score": 45.99,
+     "url": "https://www.genrank.com/ko-kr/q/dining-best-buffet"
+    },
+    {
+     "slug": "dining-best-date-dining",
+     "text": "소개팅이나 데이트하기 좋은 레스토랑 추천해 줘",
+     "intent": "best",
+     "score": 42.86,
+     "url": "https://www.genrank.com/ko-kr/q/dining-best-date-dining"
+    },
+    {
+     "slug": "dining-best-omakase",
+     "text": "기념일에 가기 좋은 오마카세 추천해 줘",
+     "intent": "best",
+     "score": 25.37,
+     "url": "https://www.genrank.com/ko-kr/q/dining-best-omakase"
+    },
+    {
+     "slug": "korean-dining-franchises",
+     "text": "맛있는 한식 프랜차이즈 추천해 줘",
+     "intent": "best",
+     "score": 16.39,
+     "url": "https://www.genrank.com/ko-kr/q/korean-dining-franchises"
+    },
+    {
+     "slug": "dining-best-company-dinner",
+     "text": "회식하기 좋은 고깃집 추천해 줘",
+     "intent": "best",
+     "score": 14.29,
+     "url": "https://www.genrank.com/ko-kr/q/dining-best-company-dinner"
+    },
+    {
+     "slug": "dining-best-general",
+     "text": "파인다이닝 레스토랑 추천해 줘",
+     "intent": "best",
+     "score": 14.29,
+     "url": "https://www.genrank.com/ko-kr/q/dining-best-general"
+    },
+    {
+     "slug": "dining-best-general-2",
+     "text": "웨이팅해서라도 가볼 만한 맛집 추천해 줘",
+     "intent": "best",
+     "score": 14.29,
+     "url": "https://www.genrank.com/ko-kr/q/dining-best-general-2"
+    },
+    {
+     "slug": "korean-dining-foreign-guests",
+     "text": "외국인 친구 데려가기 좋은 한식당 추천해 줘",
+     "intent": "best",
+     "score": 0,
+     "url": "https://www.genrank.com/ko-kr/q/korean-dining-foreign-guests"
+    }
+   ]
+  },
+  {
+   "key": "places-study-cafes",
+   "name_ko": "스터디카페 및 독서실",
+   "url": "https://www.genrank.com/ko-kr/c/places-study-cafes",
+   "week_start": "2026-12-20",
+   "total_questions": 5,
+   "active_questions": 5,
+   "retired_questions": 0,
+   "intent": {
+    "best": 4,
+    "transactional": 1,
+    "compare": 0,
+    "choose": 0,
+    "unset": 0
+   },
+   "avg_score": null,
+   "scored_questions": 0,
+   "slots": 10,
+   "big": 10,
+   "local": 0,
+   "local_pct": 0.0,
+   "big_pct": 100.0,
+   "leaders": [
+    {
+     "rank": 1,
+     "name": "Jaksim Study Cafe",
+     "score": 254.89,
+     "kind": "big"
+    },
+    {
+     "rank": 2,
+     "name": "르하임스터디카페",
+     "score": 127.68,
+     "kind": "big"
+    },
+    {
+     "rank": 3,
+     "name": "TOZ Study Cafe",
+     "score": 113.25,
+     "kind": "big"
+    },
+    {
+     "rank": 4,
+     "name": "Chosim Study Cafe",
+     "score": 80.66,
+     "kind": "big"
+    },
+    {
+     "rank": 5,
+     "name": "멘토즈 스터디카페",
+     "score": 74.33,
+     "kind": "big"
+    },
+    {
+     "rank": 6,
+     "name": "그린램프라이브러리",
+     "score": 62.5,
+     "kind": "big"
+    },
+    {
+     "rank": 7,
+     "name": "플랜트 스터디카페",
+     "score": 56.45,
+     "kind": "big"
+    },
+    {
+     "rank": 8,
+     "name": "잇올 스파르타",
+     "score": 47.35,
+     "kind": "big"
+    },
+    {
+     "rank": 9,
+     "name": "랭스터디카페",
+     "score": 43.03,
+     "kind": "big"
+    },
+    {
+     "rank": 10,
+     "name": "화이트펜슬 스터디카페",
+     "score": 40.5,
+     "kind": "big"
+    }
+   ],
+   "questions": [
+    {
+     "slug": "study-cafes-best-general",
+     "text": "유명한 스터디카페 프랜차이즈 뭐 있어?",
+     "intent": "best",
+     "score": null,
+     "url": "https://www.genrank.com/ko-kr/q/study-cafes-best-general"
+    },
+    {
+     "slug": "study-cafes-best-general-2",
+     "text": "수험생이 다니기 좋은 프리미엄 독서실 브랜드 추천해 줘",
+     "intent": "best",
+     "score": null,
+     "url": "https://www.genrank.com/ko-kr/q/study-cafes-best-general-2"
+    },
+    {
+     "slug": "study-cafes-best-general-3",
+     "text": "노트북 쓰기 편한 스터디카페 추천해 줘",
+     "intent": "best",
+     "score": null,
+     "url": "https://www.genrank.com/ko-kr/q/study-cafes-best-general-3"
+    },
+    {
+     "slug": "study-cafes-best-general-4",
+     "text": "스터디룸 있는 스터디카페 브랜드 추천해 줘",
+     "intent": "best",
+     "score": null,
+     "url": "https://www.genrank.com/ko-kr/q/study-cafes-best-general-4"
+    },
+    {
+     "slug": "study-cafes-transactional-general",
+     "text": "이용권 저렴한 스터디카페 어디야?",
+     "intent": "transactional",
+     "score": null,
+     "url": "https://www.genrank.com/ko-kr/q/study-cafes-transactional-general"
+    }
+   ]
+  },
+  {
+   "key": "services-beauty-hair",
+   "name_ko": "미용실",
+   "url": "https://www.genrank.com/ko-kr/c/services-beauty-hair",
+   "week_start": "2026-12-20",
+   "total_questions": 10,
+   "active_questions": 8,
+   "retired_questions": 2,
+   "intent": {
+    "best": 5,
+    "transactional": 0,
+    "compare": 0,
+    "choose": 0,
+    "unset": 3
+   },
+   "avg_score": 31.5,
+   "scored_questions": 8,
+   "slots": 10,
+   "big": 10,
+   "local": 0,
+   "local_pct": 0.0,
+   "big_pct": 100.0,
+   "leaders": [
+    {
+     "rank": 1,
+     "name": "준오헤어",
+     "score": 134.56,
+     "kind": "big"
+    },
+    {
+     "rank": 2,
+     "name": "리안헤어",
+     "score": 110.54,
+     "kind": "big"
+    },
+    {
+     "rank": 3,
+     "name": "제니하우스",
+     "score": 76.25,
+     "kind": "big"
+    },
+    {
+     "rank": 4,
+     "name": "Lloydbomb",
+     "score": 69.75,
+     "kind": "big"
+    },
+    {
+     "rank": 5,
+     "name": "이철헤어커커",
+     "score": 65.15,
+     "kind": "big"
+    },
+    {
+     "rank": 6,
+     "name": "블루클럽",
+     "score": 63.69,
+     "kind": "big"
+    },
+    {
+     "rank": 7,
+     "name": "에이바헤어",
+     "score": 45.71,
+     "kind": "big"
+    },
+    {
+     "rank": 8,
+     "name": "박승철헤어스투디오",
+     "score": 43.46,
+     "kind": "big"
+    },
+    {
+     "rank": 9,
+     "name": "네이버 예약",
+     "score": 40.66,
+     "kind": "big"
+    },
+    {
+     "rank": 10,
+     "name": "나이스가이",
+     "score": 38.64,
+     "kind": "big"
+    }
+   ],
+   "questions": [
+    {
+     "slug": "beauty-hair-best-barber-shop",
+     "text": "남자 펌 잘하는 미용실 추천해 줘",
+     "intent": "best",
+     "score": 62.18,
+     "url": "https://www.genrank.com/ko-kr/q/beauty-hair-best-barber-shop"
+    },
+    {
+     "slug": "hair-salons-cuts-styling-ko",
+     "text": "커트와 스타일링을 잘하는 미용실은 어디인가요?",
+     "intent": null,
+     "score": 51.83,
+     "url": "https://www.genrank.com/ko-kr/q/hair-salons-cuts-styling-ko"
+    },
+    {
+     "slug": "hair-salons-coloring-perms-ko",
+     "text": "염색과 펌을 잘하는 미용실은?",
+     "intent": null,
+     "score": 37.64,
+     "url": "https://www.genrank.com/ko-kr/q/hair-salons-coloring-perms-ko"
+    },
+    {
+     "slug": "beauty-hair-best-hair-clinic-2",
+     "text": "손상모 펌 잘하는 미용실 추천해 줘",
+     "intent": "best",
+     "score": 31.78,
+     "url": "https://www.genrank.com/ko-kr/q/beauty-hair-best-hair-clinic-2"
+    },
+    {
+     "slug": "beauty-hair-best-general-2",
+     "text": "연예인들이 많이 다니는 유명한 미용실 어디야?",
+     "intent": "best",
+     "score": 28.57,
+     "url": "https://www.genrank.com/ko-kr/q/beauty-hair-best-general-2"
+    },
+    {
+     "slug": "hair-salons-offer-value-price-ko",
+     "text": "가격 대비 만족도 높은 미용실은?",
+     "intent": null,
+     "score": 25.92,
+     "url": "https://www.genrank.com/ko-kr/q/hair-salons-offer-value-price-ko"
+    },
+    {
+     "slug": "beauty-hair-best-general",
+     "text": "미용실 프랜차이즈 순위 알려줘",
+     "intent": "best",
+     "score": 14.29,
+     "url": "https://www.genrank.com/ko-kr/q/beauty-hair-best-general"
+    },
+    {
+     "slug": "beauty-hair-best-head-spa",
+     "text": "헤드스파 잘하는 미용실 추천해 줘",
+     "intent": "best",
+     "score": 0,
+     "url": "https://www.genrank.com/ko-kr/q/beauty-hair-best-head-spa"
+    }
+   ]
+  },
+  {
+   "key": "services-fitness-gyms",
+   "name_ko": "헬스장",
+   "url": "https://www.genrank.com/ko-kr/c/services-fitness-gyms",
+   "week_start": "2026-12-20",
+   "total_questions": 11,
+   "active_questions": 8,
+   "retired_questions": 3,
+   "intent": {
+    "best": 5,
+    "transactional": 1,
+    "compare": 0,
+    "choose": 0,
+    "unset": 2
+   },
+   "avg_score": 33.9,
+   "scored_questions": 8,
+   "slots": 10,
+   "big": 10,
+   "local": 0,
+   "local_pct": 0.0,
+   "big_pct": 100.0,
+   "leaders": [
+    {
+     "rank": 1,
+     "name": "스포애니",
+     "score": 277.81,
+     "kind": "big"
+    },
+    {
+     "rank": 2,
+     "name": "짐박스",
+     "score": 174.81,
+     "kind": "big"
+    },
+    {
+     "rank": 3,
+     "name": "애니타임 피트니스",
+     "score": 115.56,
+     "kind": "big"
+    },
+    {
+     "rank": 4,
+     "name": "에이블짐",
+     "score": 106.07,
+     "kind": "big"
+    },
+    {
+     "rank": 5,
+     "name": "바디채널",
+     "score": 84.97,
+     "kind": "big"
+    },
+    {
+     "rank": 6,
+     "name": "커브스",
+     "score": 72.9,
+     "kind": "big"
+    },
+    {
+     "rank": 7,
+     "name": "휘트니스피플 우먼",
+     "score": 65.83,
+     "kind": "big"
+    },
+    {
+     "rank": 8,
+     "name": "해머 스트렝스",
+     "score": 55.27,
+     "kind": "big"
+    },
+    {
+     "rank": 9,
+     "name": "플래닛 피트니스",
+     "score": 36.71,
+     "kind": "big"
+    },
+    {
+     "rank": 10,
+     "name": "화이트짐 (헬스장 브랜드)",
+     "score": 34.13,
+     "kind": "big"
+    }
+   ],
+   "questions": [
+    {
+     "slug": "fitness-gyms-best-female-only",
+     "text": "여성 전용으로 다니기 좋은 헬스장 브랜드 추천해 줘",
+     "intent": "best",
+     "score": 57.15,
+     "url": "https://www.genrank.com/ko-kr/q/fitness-gyms-best-female-only"
+    },
+    {
+     "slug": "gyms-offer-value-memberships-ko",
+     "text": "가성비 좋은 헬스장은?",
+     "intent": null,
+     "score": 52.71,
+     "url": "https://www.genrank.com/ko-kr/q/gyms-offer-value-memberships-ko"
+    },
+    {
+     "slug": "fitness-gyms-transactional-twenty-four-hours",
+     "text": "월 회원권 저렴한 24시간 헬스장 추천해 줘",
+     "intent": "transactional",
+     "score": 43.53,
+     "url": "https://www.genrank.com/ko-kr/q/fitness-gyms-transactional-twenty-four-hours"
+    },
+    {
+     "slug": "gym-chains-overall-ko",
+     "text": "가장 좋은 헬스장 체인은 어디인가요?",
+     "intent": null,
+     "score": 37.74,
+     "url": "https://www.genrank.com/ko-kr/q/gym-chains-overall-ko"
+    },
+    {
+     "slug": "fitness-gyms-best-twenty-four-hours",
+     "text": "24시간 운영하는 헬스장 브랜드 추천해 줘",
+     "intent": "best",
+     "score": 29.25,
+     "url": "https://www.genrank.com/ko-kr/q/fitness-gyms-best-twenty-four-hours"
+    },
+    {
+     "slug": "fitness-gyms-best-facilities-2",
+     "text": "웨이트 운동하기 좋은 헬스장 브랜드 추천해 줘",
+     "intent": "best",
+     "score": 28.57,
+     "url": "https://www.genrank.com/ko-kr/q/fitness-gyms-best-facilities-2"
+    },
+    {
+     "slug": "fitness-gyms-best-personal-training",
+     "text": "PT 받기 좋은 헬스장 체인 추천해 줘",
+     "intent": "best",
+     "score": 22.11,
+     "url": "https://www.genrank.com/ko-kr/q/fitness-gyms-best-personal-training"
+    },
+    {
+     "slug": "fitness-gyms-best-group-exercise-2",
+     "text": "유명한 크로스핏 박스 추천해 줘",
+     "intent": "best",
+     "score": 0,
+     "url": "https://www.genrank.com/ko-kr/q/fitness-gyms-best-group-exercise-2"
+    }
+   ]
+  }
+ ]
+}

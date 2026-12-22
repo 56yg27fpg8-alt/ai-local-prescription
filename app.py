@@ -322,6 +322,9 @@ footer a{color:#2D6A4F;font-weight:600}
 def _shell(title: str, desc: str, canonical_path: str, body: str) -> Response:
     full_title = html_lib.escape(title)
     full_desc = html_lib.escape(desc)
+    base = request.url_root.rstrip("/")
+    canonical = html_lib.escape(base + canonical_path)
+    og_image = html_lib.escape(base + "/static/og.png")
     page = f"""<!doctype html>
 <html lang="ko">
 <head>
@@ -330,12 +333,19 @@ def _shell(title: str, desc: str, canonical_path: str, body: str) -> Response:
 <title>{full_title}</title>
 <meta name="description" content="{full_desc}">
 <meta name="theme-color" content="#1B4332">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="{canonical}">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="동네 사장님 AI 입소문 처방전">
+<meta property="og:url" content="{canonical}">
 <meta property="og:title" content="{full_title}">
 <meta property="og:description" content="{full_desc}">
-<meta property="og:image" content="/static/og.png">
+<meta property="og:image" content="{og_image}">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{full_title}">
+<meta name="twitter:description" content="{full_desc}">
+<meta name="twitter:image" content="{og_image}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231B4332'/%3E%3Ccircle cx='32' cy='32' r='21' fill='%23FAF6EE'/%3E%3Cpath d='M32 17v30M17 32h30' stroke='%231B4332' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>{SSR_CSS}</style>
 </head>
@@ -428,7 +438,8 @@ def sitemap():
 
 @app.get("/robots.txt")
 def robots():
-    return Response("User-agent: *\nAllow: /\nSitemap: /sitemap.xml\n", mimetype="text/plain")
+    base = request.url_root.rstrip("/")
+    return Response(f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n", mimetype="text/plain")
 
 
 @app.get("/api/meta")

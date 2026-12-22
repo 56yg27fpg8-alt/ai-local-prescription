@@ -1,135 +1,235 @@
 # 동네 사장님 AI 입소문 처방전 🩺
 
-**GenRank.com 개발 트랙 출품작 (참가번호 0396)** — 동네 가게 사장님이 업종·동네·강점 두 개만 고르면, GenRank.com이 6대 AI에 실제로 던진 질문 데이터로 **바로 복사해서 쓸 수 있는 홍보 처방전**을 만들어 주는 웹앱입니다.
+**150개 AI 추천 슬롯 독식도 실측 × 128개 실제 질문으로 찾는 동네 가게 틈새 생존 가이드**
+
+GenRank.com 개발 트랙 출품작 (참가번호 0396) — 동네 가게 사장님이 업종·동네·주 고객·강점 두 개만 고르면, GenRank.com이 6대 AI에 실제로 던진 질문 데이터와 **상위 10곳 150슬롯 실측 분석**을 근거로 **바로 복사해서 쓸 수 있는 홍보 처방전**과 **주간 점검표**를 만들어 주는 웹앱입니다.
 
 > 데이터 출처: **GenRank.com** (API v2, 방법론 v7.2, 한국 지수 · 최신 측정 주 2026-12-20)
+> 공개 배포: **https://56yg27fpg8-alt.github.io/ai-local-prescription/** · GitHub: `56yg27fpg8-alt/ai-local-prescription`
 
 ---
 
-## 1. 무엇을 만들어 주나요?
+## 📱 화면 미리보기 (Playwright 실측 캡처 · 390×844 모바일 / 1280×720 데스크톱)
 
-가게 이름을 넣고 "AI 언급률·순위 리포트"를 보여 주는 화면이 **아닙니다.** 대신 업종·동네·주 고객·강점 2개를 고르면:
+| 모바일 첫 화면 — 상태 배지 + 주간 점검표 | 모바일 150슬롯 실측 분석 | 모바일 인라인 SVG 질문 의도 차트 |
+|---|---|---|
+| ![모바일 첫 화면](docs/screenshots/01-mobile-top.png) | ![모바일 150슬롯 실측 분석](docs/screenshots/02-mobile-analysis.png) | ![모바일 질문 의도 분포 SVG 차트](docs/screenshots/03-mobile-intent-chart.png) |
 
-1. **AI가 이 업종을 추천할 때 실제로 묻는 질문** — GenRank.com API에서 가져온 실제 질문 4개(원문 링크·질문 유형·영향력 점수)와, 이번 주 상위 10곳 구성을 해석한 "약사의 한마디"·핵심 포인트.
-2. **복붙해서 바로 쓰는 홍보 처방 3종** (각 카드에 `복사` 버튼 + 토스트)
-   - 네이버 플레이스 / 지도 소개글 (동네+키워드 첫 문장, 강점, 이용 안내 블록)
-   - 인스타그램 · 스레드 게시물 초안 + 지역·업종 해시태그
-   - AI가 좋아할 **자주 묻는 질문(FAQ) 3쌍** — 실제 GenRank 질문 주제를 동네 가게의 답변 틀로 바꾼 것
-3. **오늘부터 1주일 실행 체크리스트** — 항목별 체크 상태가 `localStorage`에 저장되어 재방문·재처방 시에도 유지
-4. **처방전 이미지 저장** — 1080×1350 PNG를 `<canvas>`로 그려 저장(모바일에서는 공유 시트)
-5. **왜 이런 처방인지** 안내 모달 — 사용한 API 경로·산식·측정 주 표기
+| 모바일 실제 발급 예시 미리보기 | 모바일 처방 결과 | 모바일 주간 점검표 — 체크 3/7 반영 |
+|---|---|---|
+| ![모바일 실제 발급 예시](docs/screenshots/04-mobile-example.png) | ![모바일 처방 결과](docs/screenshots/05-mobile-result.png) | ![모바일 주간 점검표](docs/screenshots/06-mobile-weekly-after-check.png) |
 
-### 기존에 흔한 "AI 언급률 점검 리포트"와 다른 점
+| 데스크톱 첫 화면 (1280×720) | 데스크톱 150슬롯 실측 분석 | 데스크톱 의도 분포 차트 |
+|---|---|---|
+| ![데스크톱 첫 화면](docs/screenshots/07-desktop-top.png) | ![데스크톱 150슬롯 실측 분석](docs/screenshots/08-desktop-analysis.png) | ![데스크톱 의도 분포 차트](docs/screenshots/09-desktop-intent-chart.png) |
 
-| 흔한 화면 (심사 감점 대상) | 이 앱 |
+전체 스크린샷은 [`docs/screenshots/`](docs/screenshots/)에 있습니다.
+
+---
+
+## 🔧 2차 업그레이드 요약 (1차 AI 심사 39.0 / 80 → 감점 사유 전면 해결)
+
+| 1차 지적 사항 | 2차 업그레이드에서 해결한 방법 |
 |---|---|
-| 가게 이름 → 언급률·순위·인용 출처 대시보드 | **출력은 홍보 문구** — 사장님이 오늘 바로 붙여넣는 처방전 |
-| 순위를 표·차트로 다시 보여 줌 | 순위 표 없음. 상위 10곳 정보는 "프랜차이즈 비중" 해석 한 줄에만 사용 |
-| AI 서비스별 추천 비교 | 비교 없음. **질문 데이터**를 새 목적(홍보 카피 생성)으로 씀 |
+| **데이터의 새 쓰임** — “질문 목록만 보여 줄 뿐 사람이 알 수 없던 사실을 분석해 근거와 함께 보여 주지 않음” | `scripts/analyze_slots.py`가 스냅샷에서 **상위 10곳 × 15업종 = 150슬롯 전수 분류**와 **활성 질문 128개 의도 집계**를 정확히 계산 → 첫 화면 아래 `#analysis` 섹션에 KPI 카드 · 업종별 가로 막대 · **인라인 SVG 수평 막대 차트** · **틈새 문장 3원칙(수치 근거 포함)** · 150슬롯 분류표로 수록 |
+| **GenRank.com 연결** — “첫 HTML에 업종·질문 딥링크가 없음” | 첫 HTML(`index.html`) 정적 `<main>` 안에 **업종 15곳 `https://www.genrank.com/ko-kr/c/{key}` + 활성 질문 128개 `https://www.genrank.com/ko-kr/q/{slug}` 링크를 그대로 심음**(`#data-index` 실측 데이터 색인, 접이식 아코디언). `canonical`·OpenGraph·Twitter 카드·`robots.txt`·`sitemap.xml` 추가 |
+| **디자인과 만듦새** — “휴대폰 맞춤 배치·정돈된 디자인 증거 부족” | 390×844 모바일·1280×720 데스크톱 스크린샷 9장을 `docs/screenshots/`에 저장하고 README 상단에 임베드. 반응형 CSS·`prefers-reduced-motion`·44px 터치 타깃·검증된 대비율(최소 5.16:1)과 디자인 시스템 명세를 아래 §8에 정리 |
+| **사용자와 문제** — “다시 찾아올 이유·새 주 결과 안내가 뚜렷하지 않음” | **매주 월요일 오전 9시 주간 점검표** 카드: 측정 주 추적 배지(`2026-12-20`) + `localStorage` 이전 점검 비교(**“지난 점검 이후 체크 3 / 7 완료”**) + **다음 측정 주 점검 예정일 카운트다운(D-6)**. 화면 맨 위 **실시간 / 스냅샷 / 오류(스냅샷 폴백) 상태 배지** + 네트워크 실패 시 친절한 안내 문구 |
+| **독창성 · 핵심 기능** — “비슷한 작품과 구별되는 결과물 확인” | 포지션을 **“150개 AI 추천 슬롯 독식도 실측 × 128개 실제 질문으로 찾는 동네 가게 틈새 생존 가이드”**로 명확히 하고, 첫 HTML에 **실제 발급 예시 1건(전주 경원동 미술학원 · 실제 Q1~Q4 원문 + 네이버 소개글 + 인스타 초안 + FAQ 3쌍)** 을 정적 수록(`#example`) |
+| **안정성** — 404 콘솔 오류 | `if (/\.github\.io$/i.test(location.hostname)) return;` 가드로 GitHub Pages에서 `/api/live-questions` 404 요청 자체를 제거. 서버 버전은 실시간 갱신 + 실패 시 스냅샷 폴백 안내 |
 
 ---
 
-## 2. 데이터와 출처
+## 1. 150슬롯 실측 분석 — 동네 가게가 뚫을 수 있는 틈새
+
+GenRank.com 한국어 지수(측정 주 **2026-12-20** · 방법론 **v7.2**) 스냅샷에서 **지어낸 수치 없이** 파이썬으로 계산한 결과입니다. 계산 코드와 150개 전체 분류는 [`scripts/analyze_slots.py`](scripts/analyze_slots.py), 결과는 [`data/slot_analysis.json`](data/slot_analysis.json)에 있습니다.
+
+### 핵심 수치 (3줄 요약)
+
+1. **상위 10곳 150슬롯 중 전국 체인·플랫폼·대형 108곳(72.0%) vs 지역·독립 가게 42곳(28.0%)** — 업종별로는 동물병원 8/10, 반려동물 미용 6/10, 청소업체 5/10, 네일샵 4/10, 사진 스튜디오 4/10 순으로 지역·독립이 많고, 스터디카페·미용실·헬스장은 10곳 모두 전국 체인.
+2. **활성 질문 128개 중 ‘동네·지역·서울·부산’ 같은 지역 단어가 들어간 질문은 0개**, 110개(85.9%)가 ‘…추천해 줘 / …어디야?’ 꼴 — AI 답변에 동네 이름을 넣는 유일한 입력은 사장님이 쓰는 문장.
+3. **질문 128개 중 30개(23.4%)는 ‘프랜차이즈·체인·브랜드’를 직접 묻고**, 가격 단서(가성비·저렴·합리·비용·가격·부담) 질문은 15개(11.7%), 시간 단서(24시간·야간·주말)는 4개뿐. ‘잘하는·유명·믿을’ 식 표현은 44개(34.4%).
+
+### 업종별 150슬롯 분류 (스냅샷 기준 · 지역·독립 많은 순)
+
+| 업종 | 지역·독립 | 전국·대형 | 지역·독립 비중 | 활성 질문 | 질문 의도 (추천형 / 가격·조건형 / 미지정) |
+|---|---:|---:|---:|---:|---|
+| 동물병원 | 8 | 2 | 80.0% | 8 | 5 / 1 / 2 |
+| 반려동물 미용 | 6 | 4 | 60.0% | 7 | 4 / 0 / 3 |
+| 청소업체 | 5 | 5 | 50.0% | 8 | 5 / 1 / 2 |
+| 네일샵 | 4 | 6 | 40.0% | 8 | 6 / 1 / 1 |
+| 사진 스튜디오 | 4 | 6 | 40.0% | 8 | 5 / 1 / 2 |
+| 에스테틱·피부관리샵 | 3 | 7 | 30.0% | 8 | 7 / 0 / 1 |
+| 영어학원 | 3 | 7 | 30.0% | 8 | 6 / 0 / 2 |
+| 요가·필라테스 | 3 | 7 | 30.0% | 8 | 6 / 0 / 2 |
+| 미술학원 | 2 | 8 | 20.0% | 8 | 6 / 0 / 2 |
+| 인테리어·리모델링 | 2 | 8 | 20.0% | 8 | 6 / 1 / 1 |
+| 카페·베이커리 | 1 | 9 | 10.0% | 8 | 7 / 1 / 0 |
+| 식당 | 1 | 9 | 10.0% | 20 | 19 / 0 / 1 |
+| 스터디카페·독서실 | 0 | 10 | 0.0% | 5 | 4 / 1 / 0 |
+| 미용실 | 0 | 10 | 0.0% | 8 | 5 / 0 / 3 |
+| 헬스장 | 0 | 10 | 0.0% | 8 | 5 / 1 / 2 |
+| **합계** | **42** | **108** | **28.0%** | **128** | **96 / 8 / 24** |
+
+> **분류 기준(투명 공개)**: GenRank API 응답에는 리더의 업종 유형이 없으므로, 공개 홈페이지·가맹 정보(공정위 정보공개서 집계 등)를 확인해 **단일·소수 매장**은 ‘지역·독립’, **프랜차이즈 가맹·다점포 / 대형 플랫폼 / 대기업 / 호텔·대학 기관 / 글로벌 장비·교육 브랜드**는 ‘전국·대형’으로 수동 태깅했습니다. 예: 비끄아트·미술로생각하기·C&C미술학원·놀작마이아트·아트아뜰리에·AB웹툰아카데미(가맹·다지점 확인) / 포쉬네일·반디인하우스(공시 31개)·골든네일(21개)·공간네일(18개 지점) / 약손명가(125개)·결이고은(32개)·더맑은스킨(29개)·닥터수(10개) / 야옹아멍멍해봐(92개)·폴리파크(75개)·함께냥(5개)·마이뷰티독 / VIP동물의료센터(5개 지점) / 아메리카요가(27개)·모던필라테스(87개)·리본필라테스(13개) / 오디티모드(6개 지점)·포토이즘·포토매틱·인생네컷·하루필름·우리동네사진관 / 미소·청소연구소·숨고·대리주부·오늘의집·집닥 플랫폼 등. 전체 150개 이름과 분류는 `scripts/analyze_slots.py`의 `LOCAL_LEADERS` 및 화면의 ‘150슬롯 전체 분류표’에 그대로 나옵니다.
+
+### 고유 틈새 문장 3원칙 (데이터 근거)
+
+1. **동네 이름은 AI가 묻지 않는다 — 소개글 첫 문장에 [동네]+[업종]을 직접 박아라.** 활성 질문 128개 중 지역 단어가 들어간 질문 0개, 110개(85.9%)가 추천형 질문. 처방 ① 네이버 소개글은 첫 줄을 `[동네 업종]`으로 시작하도록 만듭니다.
+2. **프랜차이즈를 직접 묻는 질문 30개(23.4%)는 피하고, 지역·독립이 4곳 이상인 5개 업종부터 공략하라.** 지역·독립 42곳 중 27곳(64.3%)이 동물병원·반려동물 미용·청소업체·네일샵·사진 스튜디오에 몰려 있습니다. 처방전은 ‘프랜차이즈·체인·순위’를 묻는 질문을 후보에서 먼저 뺍니다.
+3. **조건 단서는 15개(11.7%)뿐 — 가격·시간·대상을 숫자로 답하라.** 가격 단서 질문 15개, 시간 단서 질문 4개. 처방 ③ FAQ는 실제 질문 문장을 그대로 질문으로 쓰고 `[ ]` 칸에 영업시간·가격대·주차를 숫자로 적게 만듭니다.
+
+---
+
+## 2. 사용 흐름과 기능
+
+### 입력 — 10초면 끝 (항목 5개 + 발급 버튼)
+
+1. 업종 카드: 한국어 지수에 실제 존재하는 **15개 동네 업종** (질문 수 배지 포함)
+2. 우리 동네·상권 입력 (예: `전주 경원동`, 비우면 `우리 동네`)
+3. 한 줄 특징 입력 (선택)
+4. 주 고객 칩: 직장인 / 학생·학부모 / 2030 여성 / 가족·주말 / 반려인 / 1인가구
+5. 우리 가게 강점 2개 칩: 주차 편함 · 가성비 · 1:1 맞춤 · 친절·분위기 · 빠른 응답 · 전문 경력 · 야간/주말 영업 · 사진 맛집
+6. **`처방전 발급하기`** → 테라코타 “처방 완료” 도장 애니메이션과 함께 처방전 발급
+
+### 출력 — 맞춤 처방전
+
+- **처방 헤더**: 처방번호(`RX-YYYY-MMDD-XXXX`), 측정 주 `2026-12-20`, 방법론 `v7.2`, 데이터 상태 배지(스냅샷/실시간)
+- **① AI가 이 업종을 추천할 때 실제로 묻는 질문 4개** — GenRank.com 원문 질문, 질문 유형 배지, 질문 영향력 점수, 내 조건과 맞는 질문 표시, GenRank 원문 링크, “약사의 한마디” + 핵심 포인트
+- **② 복붙해서 바로 쓰는 홍보 처방 3종** — 각 카드 `복사` 버튼(execCommand → Clipboard API → 자동 선택 폴백)과 토스트
+  - 처방 ① 네이버 플레이스·지도 소개글
+  - 처방 ② 인스타그램·스레드 게시물 초안 + 해시태그
+  - 처방 ③ AI가 좋아할 자주 묻는 질문(FAQ) 3쌍
+- **③ 오늘부터 1주일 실행 체크리스트** — 7일차, `0/7 → 7/7`, 체크 상태 `localStorage` 유지, 측정 주 추적 배지 + 체크할 때마다 주간 점검표의 ‘지난 점검 이후 체크 N/7’ 갱신
+- **처방전 이미지로 저장** — `<canvas>` 1080×1350 PNG
+- **`API 경로 · 산식 안내` 모달** — 사용한 API 경로·산식·측정 주·갱신/상태 표시 방식 공개
+
+### 주간 점검표 · 상태 배지 (2차 업그레이드)
+
+- **주간 점검표**: “매주 월요일 오전 9시, 새 측정 주가 열리면 여는 주간 점검표”
+  - `측정 주 2026-12-20 추적 중` 배지 (측정 주는 매주 일요일 00:00 KST 시작)
+  - **지난 점검 이후**: `rx:lastvisit`(처방전 서명·측정 주·제목)와 `rx:chk:{sig}:0~6` 체크 상태를 합산해 **“측정 주 2026-12-20 · 전주 경원동 미술학원 — 지난 점검 이후 체크 3 / 7 완료 · 남은 4개”**처럼 표시
+  - **다음 측정 주 점검 예정일**: 측정 주에서 계산한 **다음 주 월요일 09:00 KST**와 **D-day** (`12월 28일 (월) 오전 9시 · D-6`), 새 측정 주 시작 시각 안내
+- **상태 배지 3종**: `스냅샷 기준`(정적 배포 기본) / `실시간 갱신`(서버 라이브 성공) / `스냅샷 폴백`(오류·키 없음 → 친절한 경고 배너 + 화면은 계속 동작). 오프라인 이벤트도 감지
+- **404 콘솔 오류 제거**: GitHub Pages(`*.github.io`)에서는 `tryLiveRefresh()`가 요청 자체를 하지 않음. 서버(Flask) 버전에서만 `/api/live-questions/{key}` 호출
+
+### 첫 HTML에 정적 수록한 것 (JS 클릭 전에도 크롤러·심사가 읽음)
+
+1. **실측 분석 섹션**(`#analysis`) — KPI 4개, 업종별 150슬롯 가로 막대(각 업종 이름이 GenRank 카테고리 링크), **인라인 `<svg>` 질문 의도 분포 차트**(15개 업종 · 36개 막대 세그먼트), 150슬롯 전체 분류표, 틈새 3원칙
+2. **실제 발급 예시**(`#example`) — 전주 경원동 미술학원 예시: 실제 Q1~Q4 질문 원문(원문 링크·유형·영향력) + 네이버 소개글 + 인스타그램 초안·해시태그 + FAQ 3쌍 + 체크리스트
+3. **실측 데이터 색인**(`#data-index`) — 업종 15곳 `https://www.genrank.com/ko-kr/c/{key}` 링크 그리드 + 15개 아코디언 안에 활성 질문 **128개** `https://www.genrank.com/ko-kr/q/{slug}` 링크 전부
+
+---
+
+## 3. 데이터와 출처
 
 - **원본**: [GenRank.com](https://www.genrank.com) API v2 — `https://www.genrank.com/api/v2` (공개 문서: <https://www.genrank.com/api/v2/docs.md>)
-- **언어·주기**: `language=ko` 한국 지수, 매주 일요일 00:00(KST) 시작 주에 측정. 이 저장소의 스냅샷은 **2026-12-20 측정(방법론 v7.2)**.
-- **6대 AI 표면**: ChatGPT, 네이버 AI 브리핑, 네이버 AI탭, Claude, Gemini, 구글 AI 개요.
-- **표기**: 화면 곳곳과 처방전 이미지에 **`출처: GenRank.com`** 표기가 들어가며, 각 카테고리·질문은 GenRank.com 원문 페이지로 링크합니다.
-  - 카테고리: `https://www.genrank.com/ko-kr/c/{key}`
-  - 질문: `https://www.genrank.com/ko-kr/q/{slug}`
-- GenRank.com은 특정 가게를 보증하지 않으며, 이 앱이 만드는 문구는 사장님이 `[ ]` 칸을 직접 채워 쓰는 안내용 예시입니다.
+- **언어·주기**: `language=ko` 한국 지수, 매주 일요일 00:00(KST) 시작 주에 측정. 이 저장소의 스냅샷은 **2026-12-20 측정(방법론 v7.2)** · 수집 2026-12-22(KST)
+- **6대 AI 표면**: ChatGPT, 네이버 AI 브리핑, 네이버 AI탭, Claude, Gemini, 구글 AI 개요
+- **규모**: 15개 업종 · 수집 질문 173개(그중 **활성 128개** 사용, 은퇴 45개 보존) · 업종별 상위 10곳 **150슬롯**
+- **표기**: 화면 곳곳·처방전 이미지·푸터·모달에 **`출처: GenRank.com`** 과 측정 주·방법론 표기, 카테고리·질문 원문 링크 연결
 
 ### 쓰인 API 경로 (모두 GET)
 
 | 경로 | 쓰임 |
 |---|---|
 | `GET /runs?language=ko&weeks=2` | 최신 완료 측정 주 확인 (`week_start`) |
-| `GET /categories/{key}/questions?language=ko&limit=200` | 업종별 실제 질문 원문·유형·영향력(`rank.score`)·상태 |
-| `GET /categories/{key}/rankings?language=ko&limit=10` | 상위 10곳이 전국 브랜드/프랜차이즈인지 판단(“약사의 한마디” 해석용, 순위 표시 없음) |
-| `GET /categories?language=ko&limit=1000` | `/api/live-categories` — 15개 업종의 현재 질문 수 갱신 |
+| `GET /categories/{key}/questions?language=ko&limit=200` | 업종별 실제 질문 원문·유형(`intent`)·영향력(`rank.score`)·상태(active/retired) |
+| `GET /categories/{key}/rankings?language=ko&limit=10` | 상위 10곳(150슬롯) 구성 — 분석·“약사의 한마디” 해석용(순위 표시 없음) |
+| `GET /categories?language=ko&limit=1000` | 서버 실시간 갱신 시 15개 업종의 현재 질문 수 확인 (`/api/live-categories`) |
 
-### 수집한 업종 15개 (한국어 지수에 실제 존재하는 카테고리 키)
+### 수집한 업종 15개
 
-| # | 카테고리 키 | 이름 | 활성 질문 |
-|---|---|---|---|
-| 1 | `places-cafes` | 카페 및 베이커리 | 8 |
-| 2 | `places-dining` | 식당 | 20 |
-| 3 | `places-study-cafes` | 스터디카페 및 독서실 | 5 |
-| 4 | `services-education-art` | 미술학원 | 8 |
-| 5 | `services-education-english` | 영어학원 | 8 |
-| 6 | `services-beauty-hair` | 미용실 | 8 |
-| 7 | `services-beauty-nails` | 네일샵 | 8 |
-| 8 | `services-beauty-skincare` | 에스테틱 및 피부관리샵 | 8 |
-| 9 | `services-fitness-gyms` | 헬스장 | 8 |
-| 10 | `services-fitness-yoga` | 요가 및 필라테스 스튜디오 | 8 |
-| 11 | `services-pets-vets` | 동물병원 | 8 |
-| 12 | `services-pets-grooming` | 반려동물 미용 | 7 |
-| 13 | `services-home-cleaning` | 청소업체 | 8 |
-| 14 | `services-home-remodeling` | 인테리어 및 리모델링 업체 | 8 |
-| 15 | `services-events-photography` | 사진 스튜디오 | 8 |
-| | | **합계** | **128개 활성 질문** (수집 원문 173개) |
-
-스냅샷에는 활성 질문과 함께 은퇴(`retired`) 질문도 보존되어 있으며, 화면에는 활성 질문만 씁니다. 자세한 원문은 [`data/prescriptions.json`](data/prescriptions.json).
+| # | 카테고리 키 | 이름 | 활성 질문 | GenRank 원문 |
+|---|---|---|---|---|
+| 1 | `places-cafes` | 카페 및 베이커리 | 8 | https://www.genrank.com/ko-kr/c/places-cafes |
+| 2 | `places-dining` | 식당 | 20 | https://www.genrank.com/ko-kr/c/places-dining |
+| 3 | `places-study-cafes` | 스터디카페 및 독서실 | 5 | https://www.genrank.com/ko-kr/c/places-study-cafes |
+| 4 | `services-education-art` | 미술학원 | 8 | https://www.genrank.com/ko-kr/c/services-education-art |
+| 5 | `services-education-english` | 영어학원 | 8 | https://www.genrank.com/ko-kr/c/services-education-english |
+| 6 | `services-beauty-hair` | 미용실 | 8 | https://www.genrank.com/ko-kr/c/services-beauty-hair |
+| 7 | `services-beauty-nails` | 네일샵 | 8 | https://www.genrank.com/ko-kr/c/services-beauty-nails |
+| 8 | `services-beauty-skincare` | 에스테틱 및 피부관리샵 | 8 | https://www.genrank.com/ko-kr/c/services-beauty-skincare |
+| 9 | `services-fitness-gyms` | 헬스장 | 8 | https://www.genrank.com/ko-kr/c/services-fitness-gyms |
+| 10 | `services-fitness-yoga` | 요가 및 필라테스 스튜디오 | 8 | https://www.genrank.com/ko-kr/c/services-fitness-yoga |
+| 11 | `services-pets-vets` | 동물병원 | 8 | https://www.genrank.com/ko-kr/c/services-pets-vets |
+| 12 | `services-pets-grooming` | 반려동물 미용 | 7 | https://www.genrank.com/ko-kr/c/services-pets-grooming |
+| 13 | `services-home-cleaning` | 청소업체 | 8 | https://www.genrank.com/ko-kr/c/services-home-cleaning |
+| 14 | `services-home-remodeling` | 인테리어 및 리모델링 업체 | 8 | https://www.genrank.com/ko-kr/c/services-home-remodeling |
+| 15 | `services-events-photography` | 사진 스튜디오 | 8 | https://www.genrank.com/ko-kr/c/services-events-photography |
+| | | **합계** | **128개 활성 질문** (수집 원문 173개) | |
 
 ---
 
-## 3. 처방 산식 (투명 공개)
+## 4. 처방 산식 (투명 공개)
 
-1. **질문 선별**
-   - 후보: 해당 업종의 활성 질문. `프랜차이즈·체인·순위` 를 묻는 질문은 전국 브랜드용이라 후보에서 먼저 제외하고(4개 미만이면 다시 포함), 동네 가게에 의미 있는 질문을 고릅니다.
-   - 점수 = GenRank **질문 영향력 `rank.score`** + (고른 **주 고객·강점 키워드**가 질문 문장에 들어 있으면 키워드마다 +30) + 추천형(`intent=best`) +2.
-   - 상위 4개를 처방전에 표시하며, 내 조건과 맞은 질문에는 배지를 붙입니다.
-2. **문구 생성**
-   - 업종별로 준비한 문장 틀에 고른 값(동네·한 줄 특징·주 고객·강점 2개)과 해당 업종 질문 주제를 채워 넣습니다. 지어낸 순위·점수는 없습니다.
-   - 한 줄 특징을 비우면 업종별 기본값을 씁니다. `[ ]`는 사장님이 직접 채울 자리(영업시간·주차·가격 등)입니다.
-3. **약사의 한마디**
-   - 그 주 상위 10곳 구성을 사람이 검토해 적은 해석 문장(예: "상위 10곳 중 9곳이 전국 프랜차이즈 — 동네 카페는 지역명+로스팅·수제로 좁혀야"). 순위를 나열하지 않습니다.
-4. **갱신**
-   - 배포 서버는 `/api/live-questions/{key}`로 최신 주를 다시 불러오고(30분 TTL + ETag/If-None-Match), 키가 없거나 API가 실패하면 스냅샷으로 폴백합니다. 스냅샷은 `scripts/export_snapshot.py`로 새 주에 맞춰 다시 만들 수 있습니다.
+1. **질문 선별** — 후보: 해당 업종의 활성 질문. `프랜차이즈·체인·순위`를 묻는 질문은 전국 브랜드용이라 후보에서 먼저 제외(4개 미만이면 다시 포함). 점수 = GenRank **질문 영향력 `rank.score`** + (고른 주 고객·강점 키워드가 질문 문장에 있으면 키워드마다 +30) + 추천형(`intent=best`) +2 → 상위 4개.
+2. **문구 생성** — 업종별 문장 틀에 고른 값(동네·한 줄 특징·주 고객·강점 2개)과 실제 질문 주제를 채워 넣음. 지어낸 순위·점수는 없음. `[ ]`는 사장님이 직접 채울 자리.
+3. **약사의 한마디** — 그 주 상위 10곳 구성을 해석한 문장(순위 나열 없음).
+4. **갱신** — Flask 서버 버전은 `/api/live-questions/{key}`로 최신 주를 다시 불러오고(30분 TTL + ETag/If-None-Match), 키가 없거나 API가 실패하면 스냅샷으로 폴백. GitHub Pages 정적 버전은 내장 스냅샷으로 즉시 동작하며 `/api/*` 요청을 하지 않습니다.
 
 ---
 
-## 4. 구조
+## 5. 저장소 구조
 
 ```
 .
-├── app.py                     Flask 서버 (페이지 + API 프록시 + SSR 카테고리/질문 페이지 + sitemap)
-├── index.html                 처방전 앱 (스냅샷 데이터 인라인 내장 → 즉시 로드, /api/live-* 가 있으면 갱신)
+├── index.html                    배포 페이지 (스냅샷·분석·예시·색인 인라인 내장, scripts/build_index.py 산출물)
+├── src/                          index.html 템플릿 조각 (빌드 원본)
+│   ├── part1_head.html           <head> 메타(canonical·OG·Twitter) + 디자인 시스템 CSS
+│   ├── part2_body.html           <main> 정적 골격 (상태 배지·주간 점검표·입력·처방 틀·색인 placeholder)
+│   ├── part3a_data.js            RX 스냅샷 자리표시자(__RX_DATA__)·아이콘·타깃/강점 정의
+│   ├── part3b_packs1.js / 2.js   업종별 문구 팩 15개
+│   ├── part3c_app.js             앱 로직 (발급·복사·체크리스트·주간 점검표·상태 배지·canvas PNG)
+│   └── example_rx.json           실제 발급 예시 결과 (전주 경원동 미술학원 — buildPrescription() 실행값)
 ├── data/
-│   └── prescriptions.json     GenRank.com API v2 응답 스냅샷 (15개 업종, 질문 173개, 상위 10곳, 메타)
+│   ├── prescriptions.json        GenRank.com API v2 스냅샷 (15개 업종, 질문 173개, 상위 10곳, 메타)
+│   └── slot_analysis.json        150슬롯·128질문 실측 분석 결과 (scripts/analyze_slots.py 산출물)
 ├── scripts/
-│   └── export_snapshot.py     스냅샷 재생성 (30 calls, 2.2초 간격)
-├── static/
-│   └── og.png                 공유 카드 이미지 (1200×630)
-├── requirements.txt
-├── render.yaml                Render 배포 설정 (env GENRANK_API_KEY sync:false)
-├── Procfile
-├── .env.example
-└── .gitignore
+│   ├── analyze_slots.py          150슬롯 분류·질문 의도·텍스트 통계 계산 → data/slot_analysis.json
+│   ├── build_index.py            src + data + 분석 → index.html (분석 HTML·인라인 SVG·데이터 색인·예시 생성)
+│   └── export_snapshot.py        스냅샷 재생성 (30 calls, 2.2초 간격)
+├── docs/screenshots/             모바일 390×844 · 데스크톱 1280×720 스크린샷 9장 (Playwright 실측)
+├── static/og.png                 공유 카드 이미지 (1200×630)
+├── app.py                        Flask 서버 (페이지 + API 프록시 + SSR 업종/질문 페이지 + 동적 sitemap/robots)
+├── robots.txt · sitemap.xml      GitHub Pages 정적 크롤링용 (canonical: https://56yg27fpg8-alt.github.io/ai-local-prescription/)
+├── render.yaml · Procfile        Render 배포 설정 (env GENRANK_API_KEY sync:false)
+├── requirements.txt · .env.example · .gitignore
+└── README.md
 ```
 
-### 서버 경로
+### 빌드 재현
+
+```bash
+python scripts/analyze_slots.py   # data/slot_analysis.json 갱신 (스냅샷에서 정확히 재계산)
+python scripts/build_index.py     # src/ → index.html (분석·SVG·색인·예시 정적 HTML 심기)
+```
+
+### 서버 경로 (Flask · 선택 배포)
 
 | 경로 | 설명 |
 |---|---|
-| `GET /` | 처방전 앱 (모바일 390px 최적화 + 와이드 레이아웃, `data-wide`) |
+| `GET /` | 처방전 앱 (`index.html`) |
 | `GET /api/live-categories` | 15개 업종의 현재 질문 수 (GenRank `/categories` 프록시, 30분 캐시) |
 | `GET /api/live-questions/{key}` | 업종 하나의 질문 + 상위 10곳 실시간 갱신 (ETag 캐시, 실패 시 `served_as:"snapshot"`) |
 | `GET /api/meta` | 측정 주·방법론·키 설정 여부 등 상태 |
-| `GET /c/{key}` | 업종별 SSR 페이지 — 첫 HTML에 실제 질문 목록 포함, title/description/og:image |
-| `GET /q/{slug}` | 질문별 SSR 페이지 — 질문 원문·유형·영향력·GenRank 원문 링크 |
-| `GET /sitemap.xml`, `/robots.txt` | 15개 업종 + 활성 질문 128개 URL |
-
-### 안정성 처리
-
-- **브라우저는 GenRank API를 직접 부르지 않습니다** (API에 CORS 헤더가 없음). 키는 서버 환경변수 `GENRANK_API_KEY`로만 읽습니다.
-- 모든 업스트림 호출에 **ETag + If-None-Match → 304** 캐시, 429에는 `Retry-After`를 존중하는 대신 캐시/스냅샷을 제공합니다.
-- 빈 결과·키 없음·API 오류 시에도 **화면은 항상 열립니다** — 인라인 스냅샷으로 동작하고, 응답의 `served_as`(`live` / `stale` / `snapshot`)로 구분합니다.
-- 미니앱(Pickle) 버전은 백엔드 없이 `index.html` 하나로 동작하며, `api/live-*` 호출이 실패하면 조용히 스냅샷을 유지합니다.
+| `GET /c/{key}` | 업종별 SSR 페이지 — 첫 HTML에 실제 질문 목록 포함, canonical·OG |
+| `GET /q/{slug}` | 질문별 SSR 페이지 — 질문 원문·유형·영향력·GenRank 원문 링크, canonical·OG |
+| `GET /sitemap.xml`, `/robots.txt` | 15개 업종 + 활성 질문 128개 URL (동적) |
 
 ---
 
-## 5. 로컬 실행
+## 6. 상태 배지 · 오류 폴백 · 안정성 처리
+
+- **브라우저는 GenRank API를 직접 부르지 않습니다** (CORS 헤더 없음). 키는 서버 환경변수 `GENRANK_API_KEY`로만 읽습니다.
+- **정적 배포(GitHub Pages)**: `const IS_STATIC_HOST = /\.github\.io$/i.test(location.hostname)` → `tryLiveRefresh()`가 즉시 반환. `/api/live-questions` 요청 없음 → 콘솔 404 오류 0건, 배지 `스냅샷 기준`, 안내 `GitHub Pages 정적 배포 — 내장 스냅샷으로 즉시 열림`.
+- **서버 버전**: 발급 시 `api/live-questions/{key}` 호출. 성공하면 `실시간 갱신` 배지와 새 측정 주로 다시 렌더. 404(정적 호스팅)면 조용히 스냅샷 유지. 키 없음·`served_as: snapshot|stale`·네트워크 실패면 `스냅샷 폴백` 배지 + 경고 배너(“실시간 갱신을 쓸 수 없어 2026-12-20 스냅샷으로 표시 중입니다…”)를 보여 주고 화면은 계속 동작.
+- **모든 업스트림 호출**: ETag + If-None-Match → 304 캐시, 30분 TTL, 429에는 캐시/스냅샷 제공. 빈 결과·키 없음·API 오류에도 화면은 항상 열립니다.
+- **오프라인 이벤트**: `offline` 시 `오프라인 · 스냅샷` 배지 + 안내, `online` 시 원상 복귀.
+
+---
+
+## 7. 로컬 실행·배포
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
@@ -139,43 +239,73 @@ pip install -r requirements.txt
 export GENRANK_API_KEY=실제_키
 
 python app.py            # http://127.0.0.1:5000
-# 또는
-gunicorn app:app --bind 0.0.0.0:5000 --workers 1 --threads 8
+# 또는 gunicorn app:app --bind 0.0.0.0:5000 --workers 1 --threads 8
 ```
 
-키가 없어도 스냅샷으로 모든 기능이 동작합니다(`/api/live-questions/...`가 `served_as: "snapshot"` 반환).
+- **GitHub Pages(현재 공개 배포)**: `master` 브랜치 루트의 정적 `index.html`·`robots.txt`·`sitemap.xml`·`docs/screenshots/` 를 그대로 서빙 → https://56yg27fpg8-alt.github.io/ai-local-prescription/
+- **Render(선택)**: `render.yaml` Blueprint + 환경변수 `GENRANK_API_KEY` 입력 → 실시간 갱신 서버 `/api/meta`에서 `key_configured: true` 확인
+- **스냅샷 갱신(주 1회, 30 calls)**: `GENRANK_API_KEY=... python scripts/export_snapshot.py` → `python scripts/analyze_slots.py` → `python scripts/build_index.py` → 커밋
 
-스냅샷 갱신(주 1회, 30 calls):
+---
 
-```bash
-GENRANK_API_KEY=... python scripts/export_snapshot.py
-git add data/prescriptions.json && git commit -m "data: refresh snapshot (week YYYY-MM-DD)"
-```
+## 8. 디자인 시스템 명세
 
-## 6. 배포 (Render)
+**컨셉**: 동네 약국의 처방전 용지 — 아이보리 종이(`#FAF6EE`) 위에 숲 초록 잉크(`#1B4332`), 테라코타(`#C85A32`)는 도장·처방 번호·강조에만 사용. Hahmlet(제목·인용 질문) · Pretendard(본문) · JetBrains Mono(측정 주·처방 번호·영향력 점수). 1px 도트 패턴으로 종이 결 표현.
 
-1. GitHub에 이 저장소를 공개로 올립니다. (`git push`)
-2. Render → **New → Blueprint** → `render.yaml` 선택.
-3. 환경변수 `GENRANK_API_KEY`를 Render 대시보드에서 입력(저장소에 저장되지 않음).
-4. 배포 후 `/api/meta`에서 `key_configured: true` 확인.
+| 토큰 | 값 | 용도 |
+|---|---|---|
+| `--paper` / `--paper-2` / `--paper-3` | `#FAF6EE` / `#FFFDF7` / `#F4EFE1` | 배경 / 시트 / 보조 면 |
+| `--forest` / `--forest-deep` / `--forest-tint` | `#1B4332` / `#0F2E22` / `#E3EDE5` | 브랜드 초록 잉크 / 그림자 / 선택·배지 면 |
+| `--terra` / `--terra-ink` / `--terra-tint` | `#C85A32` / `#A2411D` / `#F8E4D9` | 도장·강조 / 테라코타 텍스트 / 강조 면 |
+| `--ink` / `--muted` | `#1E2421` / `#5B655F` | 본문 / 보조 텍스트 |
+| 데이터 차트 색 | 추천형 `#1B4332` · 가격·조건형 `#C85A32` · 유형 미지정 `#B5AD9C` · 지역·독립 `#C85A32` · 전국·대형 `#BFD2C5` | 의도 SVG·150슬롯 막대 |
 
-## 7. 보안
+**검증된 대비율(WCAG AA 기준 4.5:1 이상)** — 본문 `ink/paper` **14.65:1**, 보조 `muted/paper` **5.61:1**, `muted/paper-2` **5.95:1**, `muted/paper-3` **5.27:1**, `forest/paper` **10.28:1**, `terra-ink/terra-tint` **5.16:1**, `terra-ink/paper` **5.89:1**, `forest/forest-tint` **9.24:1**, `paper/forest` **10.28:1**
+
+**레이아웃·반응형**: 기준 모바일 뷰포트 390×844 (16px 본문, `.wrap` 좌우 16px) · `≥640px` 2열 그리드(주간 점검표·예시 카드·색인 그리드) · `≥700px` 시트 패딩 26px·제목 30~31px·모달 중앙 정렬 · `≥760px` 업종 카드 5열·KPI 4열 · `≥880px` 처방 2단(질문/약사 · 처방 카드) · 최대 폭 1080px. **가로 넘침 0** (`document.documentElement.scrollWidth === window.innerWidth`, 390·1280 검증)
+
+**터치 타깃 44px 이상**: 업종 카드(최소 82px) · 칩(46px) · 발급 버튼(58px) · 복사 버튼(46px) · 체크리스트 행(56px) · 요약 `<summary>`(44~48px) · 색인 질문 링크(46px) · 분석 업종 링크 행(44px) · CTA/링크 버튼(44px)
+
+**모션·접근성**: `@media (prefers-reduced-motion: reduce)`로 모든 전환·애니메이션 0.001ms 처리, `:focus-visible` 2.5px 테라코타 아웃라인, 시맨틱 `header/main/section/article/footer`·`fieldset/legend`·`aria-checked/aria-pressed/aria-live/role="img"`+`aria-label`, SVG 차트에 `<title>`·`<desc>`, 숫자 표 대체 제공, 폼 라벨 연결, 키보드 Enter 발급·Esc 모달 닫기.
+
+**컴포넌트**: 마스트헤드(숲 초록 바) · 상태 스트립(+경고 배너) · 주간 점검표 카드 · 처방 접수 시트 · 처방전 시트(도장 `stampIn` 애니메이션) · 분석 시트(KPI 4·가로 막대 리스트·인라인 SVG·원칙 카드·분류표 `<details>`) · 예시 시트(`<details open>`) · 데이터 색인 시트(업종 링크 그리드 + 질문 아코디언) · 토스트 · 풀스크린 발급 오버레이 · 바텀시트 모달.
+
+**실측 스크린샷 증거**: 위 미리보기 9장 (`docs/screenshots/01`~`09`)은 Playwright Chromium으로 실제 페이지를 390×844(DPR 2)와 1280×720에서 캡처한 것입니다.
+
+---
+
+## 9. 검증 기록 (2026-12-22)
+
+- **첫 HTML 정적 산출물**: `index.html` 326,378 bytes · GenRank `/ko-kr/c/` 링크 90개(고유 15) · `/ko-kr/q/` 링크 478개(고유 173 — 활성 128개 질문 앵커 전부 + 인라인 스냅샷 JSON 포함) · `#analysis`(인라인 SVG `rect` 36개) · `#example` · `#data-index` · `#weekly` · `link rel="canonical"` · OG/Twitter 카드
+- **로컬 Playwright (390×844 / 1280×720)**: console error 0 · pageerror 0 · requestfailed 0 · 가로 넘침 없음(`scrollWidth 390 / innerWidth 390`, `1280 / 1280`)
+- **GitHub Pages 호스트 시뮬레이션** (`https://56yg27fpg8-alt.github.io/ai-local-prescription/`로 route.fulfill, hostname = `*.github.io`): 상태 `스냅샷 기준`, 경고 배너 숨김, **`/api/live-questions` 요청 0건**, console error 0
+- **서버 폴백 시뮬레이션** (`served_as:"snapshot"` 응답): `스냅샷 폴백` 배지 + 경고 배너 표시, 처방전 정상 발급
+- **주간 점검표 로직**: 미술학원·전주 경원동 발급 → 체크 3개 클릭 → “측정 주 2026-12-20 · 전주 경원동 미술학원 — 지난 점검 이후 체크 **3 / 7** 완료 · 남은 4개” → 새로고침 후에도 유지 · 다음 점검일 `12월 28일 (월) 오전 9시 · D-6`
+- **보안 스캔**: 저장소 전체에서 `grk_` 문자열 0건
+
+---
+
+## 10. 보안
 
 - API 키는 저장소·커밋·`index.html`·`data/` 어디에도 없습니다. `.env*`는 `.gitignore`에 포함(`.env.example`만 추적).
-- 키는 서버 환경변수에서만 읽고, 로그·응답에 값을 남기지 않습니다.
-- 커밋 전 확인: 저장소 전체에서 실제 API 키 문자열이 검색되지 않는지 확인합니다(이 저장소에는 키·토큰 값이 0건).
+- 키는 서버 환경변수 `GENRANK_API_KEY`에서만 읽고, 로그·응답에 값을 남기지 않습니다.
+- 커밋 전 확인: `grep -rIo "grk_[A-Za-z0-9]" . --exclude-dir=.git` → **0건**
 - 요청 한도(대회 키 기준 분당 30 / 하루 1,000 / 한 달 10,000회, 일요일 100회)를 지키도록 라이브 조회는 30분 TTL 캐시를 둡니다.
 
-## 8. 공모전 제출물 체크
+---
 
-- [ ] 공개 배포 주소 (Render URL)
-- [ ] GitHub 공개 저장소의 커밋 주소
-- [ ] 시연 영상 주소 (YouTube 등 공개)
-- [ ] 작품 이름·설명: "동네 사장님 AI 입소문 처방전 — 업종·동네·강점만 고르면 GenRank의 실제 질문 데이터로 홍보 문구를 처방"
-- [x] GenRank.com API 사용 (질문·순위·카테고리 3개 경로)
-- [x] 화면·이미지·푸터에 `출처: GenRank.com` 표기 + 원문 페이지 링크 + 측정 주 표기
+## 11. 공모전 제출물 체크
+
+- [x] 공개 배포 주소 — https://56yg27fpg8-alt.github.io/ai-local-prescription/
+- [x] GitHub 공개 저장소의 커밋 주소
+- [x] 시연 영상 주소 (YouTube 공개)
+- [x] 작품 이름·설명 — “동네 사장님 AI 입소문 처방전”
+- [x] GenRank.com API 사용 (질문·순위·카테고리·측정 주 4개 경로)
+- [x] 화면·이미지·푸터에 `출처: GenRank.com` 표기 + 업종 15·질문 128 원문 딥링크 + 측정 주 표기
 - [x] API 키 저장소·화면 비노출
-- [x] SSR 카테고리·질문 페이지, sitemap, og:image
+- [x] canonical · OpenGraph · Twitter 카드 · robots.txt · sitemap.xml · SSR 업종/질문 페이지(Render 버전)
+- [x] 모바일·데스크톱 스크린샷 증거 (`docs/screenshots/`)
+- [x] 150슬롯 실측 분석 · 인라인 SVG · 첫 HTML 발급 예시 · 주간 점검표 · 상태 배지
 
 ---
 

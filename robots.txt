@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://56yg27fpg8-alt.github.io/ai-local-prescription/sitemap.xml
