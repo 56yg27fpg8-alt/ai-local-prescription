@@ -16,7 +16,7 @@
    "bad": []
   },
   {
-   "viewport": "1280x800",
+   "viewport": "1280x720",
    "vw": 1280,
    "sw": 1280,
    "overflow": 0,
@@ -44,7 +44,14 @@
    "bad": []
   },
   {
-   "viewport": "1280x800 evidence.html",
+   "viewport": "1280x720 evidence.html",
+   "vw": 1280,
+   "sw": 1280,
+   "overflow": 0,
+   "bad": []
+  },
+  {
+   "viewport": "1280x720 save-modal",
    "vw": 1280,
    "sw": 1280,
    "overflow": 0,
@@ -60,32 +67,25 @@
    "bg": "rgb(250,246,238)"
   },
   {
-   "label": "부제(브랜드)",
-   "selector": ".brand-sub",
-   "ratio": 9.53,
-   "fg": "rgb(57, 67, 61)",
+   "label": "헤더 반전 훅 (h1)",
+   "selector": ".v8-hook",
+   "ratio": 14.65,
+   "fg": "rgb(30, 36, 33)",
    "bg": "rgb(250,246,238)"
   },
   {
-   "label": "헤드라인 부제",
-   "selector": ".reversal-sub",
-   "ratio": 10.1,
-   "fg": "rgb(57, 67, 61)",
+   "label": "측정 주 배지",
+   "selector": ".v8-week",
+   "ratio": 15.53,
+   "fg": "rgb(30, 36, 33)",
    "bg": "rgb(255,253,247)"
   },
   {
-   "label": "헤드라인 원문 링크",
-   "selector": "#reversal .reversal-src a",
-   "ratio": 10.89,
+   "label": "업종 원문 칩",
+   "selector": ".v8-src-list a",
+   "ratio": 10.28,
    "fg": "rgb(27, 67, 50)",
-   "bg": "rgb(255,253,247)"
-  },
-  {
-   "label": "업종 링크 칩",
-   "selector": ".rev-cats a",
-   "ratio": 10.89,
-   "fg": "rgb(27, 67, 50)",
-   "bg": "rgb(255,253,247)"
+   "bg": "rgb(250,246,238)"
   },
   {
    "label": "가위질 결과 요약 도장",
@@ -109,241 +109,232 @@
    "bg": "rgb(255,253,247)"
   },
   {
-   "label": "가위질 근거 문서 링크",
+   "label": "이유 태그 원문 링크",
    "selector": "#sc-reasons a.src",
-   "ratio": 6.28,
+   "ratio": 5.93,
    "fg": "rgb(45, 106, 79)",
+   "bg": "rgb(250,246,238)"
+  },
+  {
+   "label": "초록 알맹이 칩",
+   "selector": ".v8-keeps .sc-keep-item",
+   "ratio": 10.27,
+   "fg": "rgb(22, 67, 43)",
+   "bg": "rgb(238,248,232)"
+  },
+  {
+   "label": "살아남은 핵심 줄",
+   "selector": "#sc-survive",
+   "ratio": 14.39,
+   "fg": "rgb(15, 46, 34)",
    "bg": "rgb(255,253,247)"
   },
   {
-   "label": "실측 카드 원문 링크",
-   "selector": "#sc-answers a.ans-link",
+   "label": "비교 카드 본문",
+   "selector": "#sc-compare .cmp-body",
+   "ratio": 15.11,
+   "fg": "rgb(30, 36, 33)",
+   "bg": "rgb(255,249,242)"
+  },
+  {
+   "label": "비교 카드 원문 링크",
+   "selector": "#sc-compare .cmp-links a",
    "ratio": 10.6,
    "fg": "rgb(27, 67, 50)",
    "bg": "rgb(255,249,242)"
   },
   {
-   "label": "단어 막대 원문 링크",
-   "selector": "#sc-answers .aw-go",
-   "ratio": 10.28,
-   "fg": "rgb(27, 67, 50)",
-   "bg": "rgb(250,246,238)"
-  },
-  {
-   "label": "전/후 대조 카드 — 후",
-   "selector": ".cf-col.after .cf-big",
-   "ratio": 12.21,
-   "fg": "rgb(15, 46, 34)",
+   "label": "오늘의 조건어",
+   "selector": ".today-cond",
+   "ratio": 7.35,
+   "fg": "rgb(142, 33, 24)",
    "bg": "rgb(227,237,229)"
   },
   {
-   "label": "전/후 대조 카드 — 전",
-   "selector": ".cf-col.before .cf-big",
-   "ratio": 5.27,
-   "fg": "rgb(91, 101, 95)",
-   "bg": "rgb(244,239,225)"
+   "label": "복사 버튼",
+   "selector": "#btn-copy-cut",
+   "ratio": 5.01,
+   "fg": "rgb(255, 248, 243)",
+   "bg": "rgb(201,51,42)"
+  },
+  {
+   "label": "영수증 저장 버튼",
+   "selector": "#btn-save-receipt",
+   "ratio": 10.28,
+   "fg": "rgb(250, 246, 238)",
+   "bg": "rgb(27,67,50)"
+  },
+  {
+   "label": "명함 저장 버튼",
+   "selector": "#btn-save-card",
+   "ratio": 10.89,
+   "fg": "rgb(27, 67, 50)",
+   "bg": "rgb(255,253,247)"
   }
  ],
  "touch": [
   {
-   "sel": "mission-badge",
-   "h": 40,
-   "w": 69
-  },
-  {
-   "sel": "",
-   "h": 23,
-   "w": 128
-  },
-  {
-   "sel": "",
-   "h": 23,
-   "w": 128
-  },
-  {
-   "sel": "",
-   "h": 23,
-   "w": 152
-  },
-  {
-   "sel": "",
-   "h": 23,
-   "w": 144
-  },
-  {
-   "sel": "",
-   "h": 23,
-   "w": 144
-  },
-  {
-   "sel": "",
-   "h": 23,
-   "w": 136
-  },
-  {
-   "sel": "",
-   "h": 23,
-   "w": 136
-  },
-  {
-   "sel": "",
-   "h": 23,
-   "w": 144
-  },
-  {
-   "sel": "",
-   "h": 23,
-   "w": 136
-  },
-  {
-   "sel": "",
-   "h": 23,
-   "w": 128
-  },
-  {
-   "sel": "",
-   "h": 23,
-   "w": 144
-  },
-  {
-   "sel": "",
-   "h": 23,
-   "w": 165
-  },
-  {
-   "sel": "",
-   "h": 23,
-   "w": 144
-  },
-  {
-   "sel": "",
-   "h": 23,
-   "w": 144
-  },
-  {
-   "sel": "",
-   "h": 23,
-   "w": 165
-  },
-  {
-   "sel": "ds-toggle",
-   "h": 28,
-   "w": 56
-  },
-  {
-   "sel": "ds-toggle",
-   "h": 28,
-   "w": 50
-  },
-  {
-   "sel": "ds-toggle",
-   "h": 28,
-   "w": 42
+   "sel": "cat-chip",
+   "h": 32,
+   "w": 102
   },
   {
    "sel": "cat-chip",
-   "h": 36,
-   "w": 105
+   "h": 32,
+   "w": 60
   },
   {
    "sel": "cat-chip",
-   "h": 36,
-   "w": 63
+   "h": 32,
+   "w": 124
   },
   {
    "sel": "cat-chip",
-   "h": 36,
-   "w": 127
+   "h": 32,
+   "w": 76
   },
   {
    "sel": "cat-chip",
-   "h": 36,
-   "w": 79
+   "h": 32,
+   "w": 76
   },
   {
    "sel": "cat-chip",
-   "h": 36,
-   "w": 79
+   "h": 32,
+   "w": 65
   },
   {
    "sel": "cat-chip",
-   "h": 36,
-   "w": 68
+   "h": 32,
+   "w": 65
   },
   {
    "sel": "cat-chip",
-   "h": 36,
-   "w": 68
+   "h": 32,
+   "w": 135
   },
   {
    "sel": "cat-chip",
-   "h": 36,
-   "w": 138
+   "h": 32,
+   "w": 65
   },
   {
    "sel": "cat-chip",
-   "h": 36,
-   "w": 68
+   "h": 32,
+   "w": 102
   },
   {
    "sel": "cat-chip",
-   "h": 36,
-   "w": 105
+   "h": 32,
+   "w": 76
   },
   {
    "sel": "cat-chip",
-   "h": 36,
-   "w": 79
+   "h": 32,
+   "w": 101
   },
   {
    "sel": "cat-chip",
-   "h": 36,
-   "w": 104
+   "h": 32,
+   "w": 76
   },
   {
    "sel": "cat-chip",
-   "h": 36,
-   "w": 79
+   "h": 32,
+   "w": 124
   },
   {
    "sel": "cat-chip",
-   "h": 36,
-   "w": 127
-  },
-  {
-   "sel": "cat-chip",
-   "h": 36,
-   "w": 104
+   "h": 32,
+   "w": 101
   },
   {
    "sel": "btn-paste",
-   "h": 42,
-   "w": 149
+   "h": 52,
+   "w": 80
   },
   {
-   "sel": "btn-reset-input",
+   "sel": "btn-copy-cut",
    "h": 42,
-   "w": 97
+   "w": 336
+  },
+  {
+   "sel": "btn-save-receipt",
+   "h": 40,
+   "w": 166
+  },
+  {
+   "sel": "btn-save-card",
+   "h": 40,
+   "w": 166
+  },
+  {
+   "sel": "mission-badge",
+   "h": 32,
+   "w": 124
   },
   {
    "sel": "btn-copy",
    "h": 46,
-   "w": 334
+   "w": 358
   },
   {
    "sel": "btn-share",
    "h": 46,
-   "w": 164
+   "w": 176
   },
   {
    "sel": "btn-reset",
    "h": 46,
-   "w": 164
+   "w": 176
+  },
+  {
+   "sel": "tab-receipt",
+   "h": 36,
+   "w": 116
+  },
+  {
+   "sel": "tab-card",
+   "h": 36,
+   "w": 116
   },
   {
    "sel": "ds-toggle",
    "h": 28,
    "w": 50
+  },
+  {
+   "sel": "ds-toggle",
+   "h": 28,
+   "w": 68
+  },
+  {
+   "sel": "ds-toggle",
+   "h": 28,
+   "w": 60
+  }
+ ],
+ "firstscreen": [
+  {
+   "viewport": "390x844",
+   "linksInView": 16,
+   "actionsBottom": 809,
+   "statusBottom": 824,
+   "allButtonsInView": true
+  },
+  {
+   "viewport": "360x740",
+   "linksInView": 14,
+   "actionsBottom": 839,
+   "statusBottom": 854,
+   "allButtonsInView": false
+  },
+  {
+   "viewport": "1280x720",
+   "linksInView": 20,
+   "actionsBottom": 597,
+   "statusBottom": 612,
+   "allButtonsInView": true
   }
  ]
 }

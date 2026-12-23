@@ -1,9 +1,9 @@
 # 소개글 가위질
 **빼기의 도구 — AI가 실제로 답하지 않는 뻔한 말만 가위로 오려냅니다.** 동네 가게 업종 실제 질문 128개 × 6개 AI = **AI 답변 원문 768편** 전수 실측(측정 주 2026-12-20 · 방법론 v7.2 · 응답 768/768 ok): **159편(20.7%)은 가게를 한 곳도 대지 않고 “어느 지역에서 찾으세요?”라고 되묻기만** 했습니다(네이버 AI 탭 83/128편·64.8%, GPT-6 Luna 76/128편·59.4%). 질문 128개 중 동네를 물은 질문은 0개. 답변에서 ‘친절’은 16편(2.1%)·‘주차’ 49편(6.4%)·‘영업시간’ 58편(7.6%)뿐이고 ‘가격·비용’ 333편(43.4%)·‘예약’ 201편(26.2%) — 내 소개글에 붙여 넣으면 AI가 실제로 답하지 않는 뻔한 말에 가위로 잘려 나가고, 살아남은 알맹이(초록)·동네·오늘의 조건만 남습니다. 새 문구를 대신 써 드리지 않습니다. **공개** https://56yg27fpg8-alt.github.io/ai-local-prescription/ · **출처: GenRank.com** · 날씨: Open-Meteo · GenRank.com 개발 트랙 0396 · **써 보셨다면 스타(★)로 알려 주세요** → https://github.com/56yg27fpg8-alt/ai-local-prescription
-| 모바일 390×844 첫 화면 | 데스크톱 1280×800 | AI 답변 원문 실측 (모바일) | 상태 UI 3종 — 로딩 / 오류 폴백 / 빈 결과 |
+| 모바일 390×844 첫 화면 (v8 · 스크롤 0) | 데스크톱 1280×720 첫 화면 (v8) | 한눈 비교 카드 (1280) | 저장 완료 미리보기 모달 (1280) |
 |---|---|---|---|
-| ![모바일](docs/screenshots/01-mobile-top.png) | ![데스크톱](docs/screenshots/11-desktop-top.png) | ![답변 실측](docs/screenshots/03-mobile-answers.png) | ![loading](docs/screenshots/08-mobile-state-loading.png) ![error](docs/screenshots/09-mobile-state-error.png) ![empty](docs/screenshots/10-mobile-state-empty.png) |
-전체 스크린샷 [`docs/screenshots/`](docs/screenshots/) (390×844 · 1280×800 Playwright 실측) · [가위질 결과·지난주 대비 배지](docs/screenshots/16-mobile-delta.png) · [오늘의 조건어](docs/screenshots/15-mobile-today.png) · [질문별 페이지](docs/screenshots/17-mobile-question.png) — **재현 3줄:**
+| ![모바일](docs/screens/01-home-390.png) | ![데스크톱](docs/screens/07-home-1280.png) | ![비교 카드](docs/screens/08-compare-1280.png) | ![저장 모달](docs/screens/14-save-modal-1280.png) |
+전체 스크린샷 [`docs/screens/`](docs/screens/) (390×844 · 1280×720 Playwright 실측) · [가위질 결과](docs/screens/02-proof-390.png) · [한눈 비교 카드 390](docs/screens/03-compare-390.png) · [오늘의 조건어](docs/screens/03b-today-390.png) · [약속 한 줄](docs/screens/04-promise-390.png) · [영수증 PNG](docs/screens/05-png-390.png) · [상태 UI 3종](docs/screens/10-state-loading-390.png) · [evidence.html](docs/screens/13-evidence-1280.png) — **재현 3줄:**
 ```bash
 GENRANK_API_KEY="$GENRANK_API_KEY" python scripts/fetch_answers.py   # GET /questions/results → data/answers_snapshot.json (AI 답변 768편)
 python scripts/analyze_answers.py                                    # → data/answer_analysis.json (159/768 · 단어 빈도)
@@ -15,7 +15,23 @@ python scripts/build_index.py && python scripts/build_category_pages.py   # → 
 | `GET /runs?language=ko&weeks=2` | 최신 완료 주 확인 · 새 측정 주 감지 (`scripts/check_new_week.py` · Flask `/api/runs` · Actions 템플릿 `scripts/weekly_refresh.workflow.yml`) |
 | `GET /categories/{key}/questions?language=ko&limit=200` · `GET /categories/{key}/rankings?language=ko&limit=10` · `GET /categories?language=ko&limit=1000` | 활성 질문 128개 빈도 · 상위 10곳 150슬롯 브랜드명 · Flask 실시간 확인 |
 | `GET https://api.open-meteo.com/v1/forecast?…&current=temperature_2m,precipitation,weather_code&timezone=Asia/Seoul` | Open-Meteo 실시간 날씨 × 요일·시즌 → 오늘의 조건어 (실패 시 `data/weather_snapshot.json` 폴백) |
-> 상태 화면 데모 `?demoState=loading|error|empty` · 첫 화면 `상태 화면 미리보기` 토글 3종 · 하단 상태 바 버튼 · 측정 주 **2026-12-20** · 다음 측정 **2026-12-27 (D-4)** · 방법론 v7.2 · **출처: GenRank.com** · 날씨: Open-Meteo
+> 상태 화면 데모 `?demoState=loading|error|empty` · 하단 상태 바 `상태 화면` 토글 3종(로딩 보기 · 오류 폴백 보기 · 빈 결과 보기) · 측정 주 **2026-12-20** · 다음 측정 **2026-12-27 (D-4)** · 방법론 v7.2 · **출처: GenRank.com** · 날씨: Open-Meteo
+
+---
+
+## ✂️ 8차 업그레이드 (v8) — 첫 화면 스크롤 0 · 입력 → 가위질 → 복사·저장 3버튼 (2026-12-23)
+
+7차 예선 62.4 / 80 (34위 / 111) 심사평 *"첫 화면은 긴 실측 통계와 근거가 먼저 나오고, 소개글 입력은 그 뒤에 있어 바로 쓰기 어렵습니다."* · *"결과를 저장해 바로 쓸 수 있다는 구체적인 동작은 화면에서 확인되지 않습니다."* 를 정면으로 고쳤습니다.
+
+- **초슬림 2줄 헤더**: `소개글 가위질`(빼기의 도구) + 한 줄 반전 훅 **“AI 768편 중 159편(20.7%)은 가게 대신 되물었다 — 내 소개글의 빈말만 잘라 낸다”** + 우측 배지 `측정 주 2026-12-20 · 다음 12-27 (D-4)`.
+- **첫 화면(스크롤 0, 390×844 · 1280×720 실측)**: 15개 업종 칩(1줄 가로 스크롤) + 업종별 GenRank.com 원문 15곳(1줄) → 소개글 입력창(`내 소개글 바로 붙여넣기`) → 실시간 가위질 결과(잘라낸 뻔한 말 취소선+번호, 초록 형광펜, **살아남은 핵심 2줄**, 이유 태그 9개마다 `GenRank.com 원문 ↗` 링크) → **즉시 실행·저장 버튼 3종**:
+  - **잘라낸 문구 복사** — 클릭 → 클립보드에 잘라낸 말 9개 + 이유 + 살아남은 알맹이 + 출처 복사, 버튼 라벨 `복사됨 ✓` · 토스트 `복사됨 ✓`
+  - **영수증 PNG 저장** — `900×1200` PNG 즉시 다운로드 + 저장 완료 미리보기 모달(`영수증 PNG 저장 완료 ✓`) + `저장 완료 ✓` 상태 표시
+  - **명함 뒷면 PNG 저장** — `1440×810` PNG 즉시 다운로드 + 미리보기 모달(`명함 뒷면 PNG 저장 완료 ✓`) + `저장 완료 ✓` 상태 표시
+- **실측 한눈 비교 카드(접지 않음)**: AI 답변 768편 — **159/768편(20.7%)** 되묻기(네이버 AI 탭 64.8% · GPT-6 Luna 59.4%) · **639/768편(83.2%)** 영업·주차·전화·주소 누락 · **‘가격·요금’ 43.4% · ‘예약’ 26.2% vs ‘친절’ 2.1%** (‘최고’ 질문 0.0%), 단어 막대 6개 모두 GenRank.com 원문 링크.
+- **오늘의 조건어 1줄 칩**: Open-Meteo 실시간 날씨 × 한국 요일·시즌·공휴일(실패 시 스냅샷 폴백).
+- **유지**: `빨간펜` 0건(가위질 전용 언어) · `예시` 0건 · 이모지 아이콘 0개 · 첫 화면 인라인 `GenRank.com 원문 ↗` 링크 16개(390×844) / 20개(1280×720) · `/q/{slug}/` 128페이지 · `/c/{key}/` 15페이지 · `sitemap.xml` 144 URL · 2차 페이지 `evidence.html` 분리 유지.
+- **검증**: `scratch/genrank_work/v8_verify.py` 로컬·라이브 전체 PASS — 복사·PNG 저장을 Playwright로 직접 눌러 실제 다운로드 파일(`900×1200` · `1440×810`), 모달, `복사됨 ✓` / `저장 완료 ✓` 상태, 클립보드 내용까지 확인. 가로 넘침 0px(390×844 · 360×740 · 1280×720 · 상태 UI 3종) · 대비 최소 5.01:1 (AA 4.5:1 이상) · 콘솔 오류 0건. 실측표 [`docs/measure.json`](docs/measure.json).
 
 ---
 

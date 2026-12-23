@@ -233,9 +233,22 @@ function manuscriptHTML(res) {
 function contrastHTML(res, empty) {
   if (empty || !res.cutCount) return '';
   const keep = Math.max(0, res.totalChars - res.cutChars);
-  return `<div class="cf-col before"><span class="cf-tag">가위질 전</span><p class="cf-big">뻔한 말 ${res.cutCount}개 · ${res.cutChars}자</p><p class="cf-sub">소개글 ${res.totalChars}자 중 ${res.cutPct}%가 뻔한 말</p></div>`
+  return `<span class="cf-mini before">가위질 전 뻔한 말 ${res.cutCount}개 · ${res.cutChars}자</span>`
     + `<span class="cf-arrow" aria-hidden="true">→</span>`
-    + `<div class="cf-col after"><span class="cf-tag">가위질 후</span><p class="cf-big">알맹이 ${res.surviveLines.length}줄 · ${keep}자</p><p class="cf-sub">‘${esc(res.core)}’ 만 남음</p></div>`;
+    + `<span class="cf-mini after">후 알맹이 ${res.surviveLines.length}줄 · ${keep}자` + (res.core ? ` · ‘${esc(res.core)}’` : '') + `</span>`;
+}
+
+/* ---------- v8 — 잘린 말 태그 옆 한 토막 근거 ---------- */
+function shortReason(p) {
+  const r = (p && p.reason) || {};
+  const d = r.detail || '';
+  if (r.kind === 'saturated') { const m = d.match(/\(([\d.]+)%\)/); return m ? ('포화 ' + m[1] + '%') : '포화 단어'; }
+  if (r.kind === 'brand') { const m = d.match(/(\d+)위/); return m ? ('상위 ' + m[1] + '위') : '상위 10곳'; }
+  if (r.kind === 'franchise') return '프랜차이즈만';
+  if (d.indexOf('질문 128개 중 0개') >= 0) return '질문 0/128';
+  const m1 = d.match(/이 업종 질문 (\d+)개 중 0개/);
+  if (m1) return '이 업종 0/' + m1[1];
+  return 'AI가 안 묻는 말';
 }
 
 function renderProof(res) {
@@ -258,16 +271,28 @@ function renderProof(res) {
 
   const cuts = res.pieces.filter((p) => p.kind === 'cut');
   if (!cuts.length) {
-    reasons.innerHTML = '<li class="sc-reason"><span class="no" aria-hidden="true">✓</span><span class="detail">' +
-      (empty ? '소개글을 붙여 넣으면 여기에 가위질의 이유가 하나씩 붙습니다.' : '가위질로 지울 뻔한 말이 없어요 — 이 문장은 이미 알맹이입니다.') + '</span></li>';
+    reasons.innerHTML = '<li class="sc-reason v8-rtag"><span class="no" aria-hidden="true">✓</span><span class="rt-main"><span class="detail">' +
+      (empty ? '소개글을 붙여 넣으면 여기에 가위질의 이유가 하나씩 붙습니다.' : '가위질로 지울 뻔한 말이 없어요 — 이 문장은 이미 알맹이입니다.') + '</span></span></li>';
   } else {
     reasons.innerHTML = cuts.map((p) => {
       const r = p.reason;
-      return `<li class="sc-reason"><span class="no" aria-hidden="true">${p.no}</span><span><span class="word">${esc(p.label)}</span><span class="detail">${esc(r.detail)}</span> <a class="src" href="${esc(r.link)}" target="_blank" rel="noopener" title="${esc(r.tip || r.detail)}">${esc(r.linkLabel)}</a></span></li>`;
+      const ll = r.linkLabel || '';
+      const qm = ll.match(/^GenRank\.com 원문:?\s*(.*?)\s*↗$/);
+      const qpart = qm ? qm[1] : '';
+      const tip = `${p.no}. ${p.label} — ${r.detail}`;
+      return `<li class="sc-reason v8-rtag" data-kind="${esc(r.kind || '')}">`
+        + `<span class="no" aria-hidden="true">${p.no}</span>`
+        + `<span class="rt-main"><b class="word">${esc(p.label)}</b><span class="why">${esc(shortReason(p))}</span></span>`
+        + `<a class="src" href="${esc(r.link)}" target="_blank" rel="noopener" title="${esc(tip)}">GenRank.com 원문<span class="src-q">${qpart ? ': ' + esc(qpart) : ''}</span> ↗</a></li>`;
     }).join('');
   }
 
   const cat = SD.cats[state.cat];
+  const psrc = $('proof-src');
+  if (psrc) {
+    psrc.href = cat.url || ('https://www.genrank.com/ko-kr/c/' + state.cat);
+    psrc.textContent = 'GenRank.com 원문: ' + (cat.short || '') + ' 질문 ' + (cat.questions || 0) + '개 ↗';
+  }
   if (empty) {
     keeps.innerHTML = '<li class="sc-keeps-empty">소개글을 붙여 넣으면 GenRank 활성 질문에 실제로 나오는 말이 초록 형광펜으로 남습니다.</li>';
   } else if (!res.keepLabels.length) {
@@ -281,7 +306,7 @@ function renderProof(res) {
     }).join('');
   }
   const sv = $('sc-survive');
-  if (sv) sv.textContent = res.surviveLines.length ? ('남은 줄 — ' + res.surviveLines.map((l) => '“' + l + '”').join(' · ')) : '남은 줄이 없어요';
+  if (sv) sv.textContent = res.surviveLines.length ? ('살아남은 핵심 ' + res.surviveLines.length + '줄 — ' + res.surviveLines.map((l) => '“' + l + '”').join(' · ')) : '남은 줄이 없어요';
   animateProof(res, empty);
   updateDelta(res, empty);
 }
@@ -333,7 +358,7 @@ function updateDelta(res, empty) {
     el.hidden = false;
   } else {
     el.className = 'sc-delta first';
-    el.innerHTML = '<span class="sd-k">이번 주 첫 측정</span> <span class="sd-v"><b>' + cur + '%</b></span> <span class="sd-t">이 기기에 저장해 두었다가, 다시 열면 ‘지난주 대비’ 변화를 보여 드려요</span>';
+    el.innerHTML = '<span class="sd-k">이번 주 첫 측정</span> <span class="sd-v"><b>' + cur + '%</b></span> <span class="sd-t">다음에 다시 오면 지난주와 비교해 드려요</span>';
     el.hidden = false;
   }
   clearTimeout(measureTimer);
@@ -350,7 +375,7 @@ function renderWeekBadge() {
   const dLeft = Math.round((Date.parse(nextWeek + 'T00:00:00Z') - Date.parse(todayKey + 'T00:00:00Z')) / 86400000);
   const elW = $('week-badge-wk'), elN = $('week-badge-next'), elD = $('week-badge-d'), elB = $('week-badge');
   if (elW) elW.textContent = metaWeek;
-  if (elN) elN.textContent = nextWeek;
+  if (elN) elN.textContent = nextWeek.slice(5);
   const due = curWeek > metaWeek || dLeft <= 0;
   if (elD) {
     elD.textContent = due ? (curWeek > metaWeek ? '새 측정 주 열림' : 'D-day') : ('(D-' + dLeft + ')');
@@ -363,11 +388,11 @@ function renderWeekBadge() {
   return { curWeek: curWeek, metaWeek: metaWeek, nextWeek: nextWeek, dLeft: dLeft };
 }
 
-/* ---------- 카테고리 칩 · 조건 예시 ---------- */
+/* ---------- 카테고리 칩 · 조건 칩 ---------- */
 function autoGrow() {
   const ta = $('bio-input'); if (!ta) return;
   ta.style.height = 'auto';
-  const h = Math.min(Math.max(ta.scrollHeight + 2, 72), 230);
+  const h = Math.min(Math.max(ta.scrollHeight + 2, 52), 130);
   ta.style.height = h + 'px';
 }
 function scrollChipIntoView() {
@@ -389,7 +414,7 @@ function renderPresets() {
   const cat = SD.cats[state.cat];
   const cur = $('inp-cond').value.trim();
   const todayCond = (TODAY.rec && TODAY.rec.condition) ? TODAY.rec.condition : '';
-  let html = '<span class="lbl">조건 예시</span>';
+  let html = '<span class="lbl">조건 칩</span>';
   if (todayCond) {
     html += `<button class="preset-chip today-chip" type="button" data-cond="${esc(todayCond)}" aria-pressed="${todayCond === cur ? 'true' : 'false'}">★ 오늘의 조건어 · ${esc(todayCond)}</button>`;
   }
@@ -782,19 +807,84 @@ function scheduleDraw() {
   drawTimer = setTimeout(() => { try { drawPNG(); } catch (e) {} }, 90);
 }
 
-function savePNG() {
+/* ---------- v8 — PNG 저장 + 저장 완료 미리보기 모달 ---------- */
+const PNG_FILE = { receipt: '소개글가위질_영수증_하단문구.png', card: '소개글가위질_명함_안내문.png' };
+const PNG_TITLE = { receipt: '영수증 PNG 저장 완료 ✓', card: '명함 뒷면 PNG 저장 완료 ✓' };
+const PNG_DIM = { receipt: '900×1200', card: '1440×810' };
+
+function setTab(kind) {
+  state.tab = kind;
+  document.querySelectorAll('.sc-tab').forEach((t) => t.setAttribute('aria-selected', t.dataset.tab === kind ? 'true' : 'false'));
+  const stage = $('png-stage');
+  const active = document.querySelector('.sc-tab[data-tab="' + kind + '"]');
+  if (stage && active) stage.setAttribute('aria-labelledby', active.id);
+  drawPNG();
+}
+function flashLabel(id, temp, ms) {
+  const el = $(id); if (!el) return;
+  if (!el.dataset.orig) el.dataset.orig = el.textContent;
+  el.textContent = temp;
+  const k = '_flash_' + id;
+  clearTimeout(flashLabel[k]);
+  flashLabel[k] = setTimeout(() => { el.textContent = el.dataset.orig; }, ms || 2400);
+}
+function openPngModal(kind, dataUrl) {
+  const m = $('png-modal'); if (!m) return;
+  const t = $('png-modal-title'); if (t) t.textContent = PNG_TITLE[kind];
+  const img = $('png-modal-img'); if (img) { img.src = dataUrl; img.alt = PNG_TITLE[kind] + ' 미리보기'; }
+  const meta = $('png-modal-meta'); if (meta) meta.textContent = PNG_FILE[kind] + ' · ' + PNG_DIM[kind] + ' · 저장 완료 ✓';
+  const again = $('png-modal-again'); if (again) again.dataset.kind = kind;
+  m.hidden = false;
+  const c = $('png-modal-close'); if (c) c.focus();
+}
+function closePngModal() {
+  const m = $('png-modal'); if (m) m.hidden = true;
+}
+function savePNGFile(kind, opts) {
+  opts = opts || {};
+  if (state.tab !== kind) setTab(kind); else drawPNG();
   const cv = $('png-canvas'); if (!cv) return;
-  const name = state.tab === 'receipt' ? '소개글가위질_영수증_하단문구.png' : '소개글가위질_명함_안내문.png';
+  const name = PNG_FILE[kind];
   const done = (blob) => {
     if (!blob) { toast('PNG 저장에 실패했어요 — 다시 눌러 주세요.'); return; }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-    toast('PNG 저장 — ' + name);
+    toast('저장 완료 ✓ — ' + name);
+    const st = $('v8-save-status');
+    if (st) { st.textContent = '저장 완료 ✓ — ' + name + ' (' + PNG_DIM[kind] + ')'; st.classList.add('on'); }
+    flashLabel(kind === 'receipt' ? 'btn-save-receipt-label' : 'btn-save-card-label', '저장 완료 ✓', 2400);
+    let dataUrl = '';
+    try { dataUrl = cv.toDataURL('image/png'); } catch (e) {}
+    if (dataUrl && !opts.noModal) openPngModal(kind, dataUrl);
   };
   if (cv.toBlob) cv.toBlob(done, 'image/png');
-  else { const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = name; a.click(); }
+  else done(null);
+}
+function savePNG() { savePNGFile(state.tab === 'card' ? 'card' : 'receipt'); }
+
+/* ---------- v8 — 잘라낸 문구 복사 ---------- */
+function cutCopyText() {
+  const res = state.lastRes || analyze(state.text, state.cat);
+  const cuts = res.pieces.filter((p) => p.kind === 'cut');
+  const L = [];
+  L.push('✂ 소개글 가위질 — 잘라낸 뻔한 말 ' + cuts.length + '개 (가위질 ' + res.cutPct + '%)');
+  cuts.forEach((p, i) => L.push((i + 1) + '. ' + p.label + ' — ' + shortReason(p)));
+  if (res.core) L.push('살아남은 알맹이: ' + res.core);
+  if (res.surviveLines.length) L.push('살아남은 줄: ' + res.surviveLines.join(' / '));
+  L.push('출처: GenRank.com · 측정 주 ' + META.week_start + ' · 방법론 v' + META.methodology_version);
+  return { text: L.join('\n'), cuts: cuts };
+}
+async function copyCuts() {
+  const r = cutCopyText();
+  if (!r.cuts.length) { toast('잘라낸 뻔한 말이 없어요 — 이미 알맹이 문장입니다'); return; }
+  const ok = await copyText(r.text);
+  if (ok) {
+    flashLabel('btn-copy-cut-label', '복사됨 ✓', 2400);
+    const st = $('v8-save-status'); if (st) { st.textContent = '복사됨 ✓ — 잘라낸 뻔한 말 ' + r.cuts.length + '개를 클립보드에 담았어요'; st.classList.add('on'); }
+    toast('복사됨 ✓ — 잘라낸 뻔한 말 ' + r.cuts.length + '개');
+  } else toast('복사가 막혔어요 — 잠시 후 다시 눌러 주세요');
 }
 
 /* =====================================================================
@@ -865,7 +955,7 @@ function hideWarning() { const el = $('live-warning'); if (!el) return; el.hidde
 function setStatusNote(txt) { const el = $('status-note'); if (el) el.textContent = txt; }
 
 function hideInteractiveForState(hide) {
-  ['sc-proof', 'sc-promise', 'sc-png'].forEach((id) => { const el = $(id); if (el) el.hidden = hide; });
+  ['sc-proof', 'sc-promise', 'sc-png', 'v8-actions'].forEach((id) => { const el = $(id); if (el) el.hidden = hide; });
 }
 function setDemoToggles(kind) {
   document.querySelectorAll('.ds-toggle').forEach((b) => {
@@ -1156,7 +1246,7 @@ function renderToday() {
   const rec = buildRec(state.cat, parts, TODAY.weather, TODAY.source, dong);
   TODAY.rec = rec; TODAY.parts = parts;
   const ctx = $('today-ctx'), cond = $('today-cond'), why = $('today-why'), badge = $('today-badge'), next = $('today-next');
-  if (ctx) ctx.textContent = '📍 ' + rec.ctx;
+  if (ctx) ctx.textContent = rec.ctx;
   if (cond) cond.textContent = '“' + rec.condition + '”';
   if (why) why.textContent = rec.why;
   if (badge) { badge.textContent = rec.badge; badge.classList.toggle('live', TODAY.source === 'live'); badge.classList.toggle('fallback', TODAY.source !== 'live'); }
@@ -1256,7 +1346,7 @@ function boot() {
   if (useDraft && draft.coreEdited && draft.core) $('inp-core').value = draft.core;
 
   // 정적 값
-  $('sc-week').textContent = META.week_start || '—';
+  const elWeek = $('sc-week'); if (elWeek) elWeek.textContent = META.week_start || '—';
   const pw = $('proof-week'); if (pw) pw.textContent = META.week_start || '—';
   $('foot-week').textContent = META.week_start || '—';
   $('foot-mv').textContent = 'v' + (META.methodology_version || '—');
@@ -1386,20 +1476,31 @@ function boot() {
   });
   // PNG 탭
   document.querySelectorAll('.sc-tab').forEach((tab) => {
-    tab.addEventListener('click', () => {
-      state.tab = tab.dataset.tab;
-      document.querySelectorAll('.sc-tab').forEach((t) => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
-      const stage = $('png-stage'); if (stage) stage.setAttribute('aria-labelledby', tab.id);
-      drawPNG();
-    });
+    tab.addEventListener('click', () => { setTab(tab.dataset.tab === 'card' ? 'card' : 'receipt'); });
   });
   $('btn-png').addEventListener('click', savePNG);
+  // v8 — 첫 화면 즉시 실행·저장 버튼 3종
+  const btnCopyCut = $('btn-copy-cut');
+  if (btnCopyCut) btnCopyCut.addEventListener('click', copyCuts);
+  const btnSaveReceipt = $('btn-save-receipt');
+  if (btnSaveReceipt) btnSaveReceipt.addEventListener('click', () => savePNGFile('receipt'));
+  const btnSaveCard = $('btn-save-card');
+  if (btnSaveCard) btnSaveCard.addEventListener('click', () => savePNGFile('card'));
+  // 저장 완료 미리보기 모달
+  const pmClose = $('png-modal-close'); if (pmClose) pmClose.addEventListener('click', closePngModal);
+  const pmClose2 = $('png-modal-close2'); if (pmClose2) pmClose2.addEventListener('click', closePngModal);
+  const pmAgain = $('png-modal-again'); if (pmAgain) pmAgain.addEventListener('click', () => { savePNGFile(pmAgain.dataset.kind === 'card' ? 'card' : 'receipt', { noModal: true }); });
+  const pngModalEl = $('png-modal'); if (pngModalEl) pngModalEl.addEventListener('click', (e) => { if (e.target === pngModalEl) closePngModal(); });
   // 주간 미션 모달
   $('mission-badge').addEventListener('click', openMission);
   $('mission-close').addEventListener('click', closeMission);
   $('mission-check').addEventListener('click', toggleMission);
   $('mission-modal').addEventListener('click', (e) => { if (e.target === $('mission-modal')) closeMission(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('mission-modal').hidden) closeMission(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (!$('mission-modal').hidden) closeMission();
+    else if ($('png-modal') && !$('png-modal').hidden) closePngModal();
+  });
 
   window.addEventListener('resize', () => { ['inp-dong', 'inp-core', 'inp-cond'].forEach((id) => { const el = $(id); if (el) fitInput(el); }); scheduleDraw(); });
   window.addEventListener('offline', () => showWarning(`<b>오프라인 상태입니다.</b> 내장 스냅샷(측정 주 ${esc(META.week_start)})으로 가위질은 그대로 됩니다.`));

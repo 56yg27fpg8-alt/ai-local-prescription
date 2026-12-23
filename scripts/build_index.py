@@ -137,6 +137,125 @@ def proof_html(sd: dict, cat_key: str, text: str) -> str:
 </div>'''
 
 
+def _short_reason(r: dict) -> str:
+    """v8 — 잘린 말 태그 옆에 붙는 한 토막 근거 (전체 문장은 title 툴팁에)."""
+    kind = r.get("kind")
+    detail = r.get("detail") or ""
+    if kind == "saturated":
+        m = re.search(r"\(([\d.]+)%\)", detail)
+        return ("포화 " + m.group(1) + "%") if m else "포화 단어"
+    if kind == "brand":
+        m = re.search(r"(\d+)위", detail)
+        return ("상위 " + m.group(1) + "위") if m else "상위 10곳"
+    if kind == "franchise":
+        return "프랜차이즈만"
+    if "질문 128개 중 0개" in detail:
+        return "질문 0/128"
+    m1 = re.search(r"이 업종 질문 (\d+)개 중 0개", detail)
+    if m1:
+        return f"이 업종 0/{m1.group(1)}"
+    return "AI가 안 묻는 말"
+
+
+def proof_html_v8(sd: dict, cat_key: str, text: str) -> str:
+    """8차 첫 화면 — 첫 HTML에 미리 심는 한눈 가위질 결과 (스크롤 0 안에 들어가는 컴팩트 판).
+
+    같은 규칙(SE.analyze) · 같은 수치 · 같은 GenRank.com 원문 링크를 씁니다.
+    c/·q/ 페이지는 기존 proof_html() 을 그대로 씁니다.
+    """
+    res = SE.analyze(text, cat_key, sd)
+    s = res["summary"]
+
+    if s["cut_count"] == 0:
+        stats = (f'<span class="big">가위질 0%</span><span class="sep">—</span>'
+                 f'<span class="muted">지울 뻔한 말이 없어요 · 남은 알맹이 {s["survive_count"]}줄</span>')
+    else:
+        stats = (f'<span class="big">가위질 {s["cut_pct"]}%</span><span class="sep">—</span>'
+                 f'<span class="muted">뻔한 말 {s["cut_count"]}개 제거</span><span class="sep">·</span>'
+                 f'<span class="muted">남은 알맹이 {s["survive_count"]}줄</span>')
+
+    keep_chars = max(0, s["total_chars"] - s["cut_chars"])
+    if s["cut_count"] > 0:
+        cf = (f'<span class="cf-mini before">가위질 전 뻔한 말 {s["cut_count"]}개 · {s["cut_chars"]}자</span>'
+              f'<span class="cf-arrow" aria-hidden="true">→</span>'
+              f'<span class="cf-mini after">후 알맹이 {s["survive_count"]}줄 · {keep_chars}자'
+              + (f' · ‘{esc(s["core"])}’' if s["core"] else '') + '</span>')
+    else:
+        cf = ''
+
+    manu = SE.manuscript_html(res["pieces"])
+
+    reasons = []
+    for p in res["cuts"]:
+        r = p["reason"]
+        tip = f'{p["no"]}. {p["label"]} — {r["detail"]}'
+        m = re.match(r"GenRank\.com 원문:?\s*(.*?)\s*↗$", r["link_label"])
+        qpart = (m.group(1) if m else "").strip()
+        reasons.append(
+            f'<li class="sc-reason v8-rtag" data-kind="{esc(r["kind"])}">'
+            f'<span class="no" aria-hidden="true">{p["no"]}</span>'
+            f'<span class="rt-main"><b class="word">{esc(p["label"])}</b>'
+            f'<span class="why">{esc(_short_reason(r))}</span></span>'
+            f'<a class="src" href="{esc(r["link"])}" target="_blank" rel="noopener" title="{esc(tip)}">'
+            f'GenRank.com 원문<span class="src-q">' + (f': {esc(qpart)}' if qpart else '') + '</span> ↗</a></li>'
+        )
+    reasons_html = "".join(reasons) if reasons else (
+        '<li class="sc-reason v8-rtag"><span class="no" aria-hidden="true">✓</span>'
+        '<span class="rt-main"><span class="detail">가위질로 지울 뻔한 말이 없어요 — 이 문장은 이미 알맹이입니다.</span></span></li>'
+    )
+
+    seen, keeps = set(), []
+    for p in res["keeps"]:
+        if p["label"] in seen:
+            continue
+        seen.add(p["label"])
+        k = p.get("term") or {}
+        qs = k.get("q") or []
+        if qs:
+            keeps.append(
+                f'<li><a class="sc-keep-item" href="{esc(qs[0]["u"])}" target="_blank" rel="noopener" '
+                f'title="GenRank 질문 원문: {esc(qs[0]["t"])}"><b>{esc(k["t"])}</b>'
+                f'<span class="kc">질문 {k["n"]}개</span><span class="arr" aria-hidden="true">↗</span></a></li>'
+            )
+        else:
+            keeps.append(f'<li class="sc-keep-item"><b>{esc(p["label"])}</b></li>')
+    keeps_html = "".join(keeps) if keeps else '<li class="sc-keeps-empty">소개글을 붙여 넣으면 GenRank 활성 질문에 실제로 나오는 말이 초록 형광펜으로 남습니다.</li>'
+
+    if s["survive_lines"]:
+        surv_html = (f'살아남은 핵심 {s["survive_count"]}줄 — '
+                     + " · ".join(f'“{esc(l)}”' for l in s["survive_lines"]))
+    else:
+        surv_html = "남은 줄이 없어요"
+
+    cat = sd["cats"][cat_key]
+    cat_url = cat.get("url") or f"https://www.genrank.com/ko-kr/c/{cat_key}"
+    proof_src = (f'<a class="v8-proof-src" id="proof-src" href="{esc(cat_url)}" target="_blank" rel="noopener">'
+                 f'GenRank.com 원문: {esc(cat.get("short", ""))} 질문 {cat.get("questions", 0)}개 ↗</a>')
+
+    return (
+        f'<div class="v8-proof-bar">'
+        f'<div class="sc-stats" id="sc-stats">{stats}</div>'
+        f'<div class="sc-contrast" id="sc-contrast" aria-label="가위질 전 → 후 대조">{cf}</div>'
+        f'<div class="sc-delta" id="sc-delta" hidden></div>'
+        f'{proof_src}'
+        f'</div>\n'
+        f'<div class="sc-manuscript" id="sc-manuscript" lang="ko">{manu}</div>\n'
+        f'<p class="v8-survive" id="sc-survive">{surv_html}</p>\n'
+        f'<ul class="sc-keeps v8-keeps" id="sc-keeps" aria-label="초록 형광펜 — AI가 실제로 묻는 말">{keeps_html}</ul>\n'
+        f'<ol id="sc-reasons" class="sc-reasons v8-reasons" aria-label="왜 잘랐나 — 가위질 근거">{reasons_html}</ol>'
+    )
+
+
+def cat_source_links_html(sd: dict) -> str:
+    """8차 — 첫 화면 1줄에 붙는 업종별 GenRank.com 원문 15곳 링크."""
+    out = []
+    for k, c in sd["cats"].items():
+        u = c.get("url") or f"https://www.genrank.com/ko-kr/c/{k}"
+        shortn = (c.get("short") or k).split("·")[0].strip()
+        out.append(f'<li><a href="{esc(u)}" target="_blank" rel="noopener">GenRank.com 원문: {esc(shortn)} ↗</a></li>')
+    return "".join(out)
+
+
 def presets_html(cat: dict, cur_cond: str = "") -> str:
     cur = cur_cond or cat.get("condition", "")
     out = []
@@ -300,6 +419,116 @@ def answers_html(ans: dict) -> str:
     )
 
 
+def compare_html(ans: dict, sd: dict) -> str:
+    """8차 — 한눈 비교 카드 (접지 않고 노출). 모든 수치는 data/answer_analysis.json 그대로."""
+    meta = ans["meta"]
+    ab = ans["askback"]
+    words = {w["key"]: w for w in ans["words"]}
+    basic = ans["basic_info"]
+    qside = ans["question_side"]
+    n_a = meta["answer_count"]
+    n_q = meta["question_count"]
+    w_price, w_resv = words["가격"], words["예약"]
+    w_hours, w_park = words["영업시간"], words["주차"]
+    w_best, w_kind = words["최고"], words["친절"]
+    w_seoul, w_jeonju = words["서울"], words["전주"]
+    q_side = {x["key"]: x for x in qside["words"]}
+    qi = basic["items"]
+
+    def qlink(url: str, txt: str, cls: str = "ans-link") -> str:
+        return f'<a class="{cls}" href="{esc(url)}" target="_blank" rel="noopener">{esc(_ansq(txt))}</a>'
+
+    # --- 카드 1: 되묻기만 한 답변 ---
+    model_li = []
+    for m in ab["by_model"]:
+        if m["askback"] > 0:
+            model_li.append(f'<li>{esc(model_ko(m["name"]))} <b>{m["askback"]}/{m["answers"]}편 · {m["pct"]}%</b></li>')
+    zero_names = [model_ko(m["name"]) for m in ab["by_model"] if m["askback"] == 0]
+    if zero_names:
+        model_li.append(f'<li class="zero">{esc(" · ".join(zero_names))} <b>0편</b></li>')
+    ex_html = []
+    for e in ab.get("examples") or []:
+        ex_html.append(
+            f'<blockquote><span class="ax-m">{esc(e["model_name"])} — {esc(e["category"])}</span>'
+            f'“{esc(e["response_excerpt"])}”<br>'
+            f'<a class="ax-q" href="{esc(e["question_url"])}" target="_blank" rel="noopener">{esc(_ansq(e["question"]))}</a></blockquote>'
+        )
+    tq_links = " · ".join(qlink(q["question_url"], q["question"]) for q in (ab.get("top_questions") or [])[:3])
+    cat_rows = "".join(
+        f'<li>{esc(c["category"])} <b>{c["askback"]}/{c["answers"]}편 · {c["pct"]}%</b></li>'
+        for c in (ab.get("by_category") or [])[:5]
+    )
+    card1 = f'''<article class="cmp-card pen" id="cmp-askback">
+  <p class="cmp-kicker">되묻기만 한 AI 답변</p>
+  <p class="cmp-big">{ab["askback_only"]}<small> / {n_a}편 · {ab["askback_pct"]}%</small></p>
+  <p class="cmp-body"><b>가게를 한 곳도 대지 않고 “어느 지역에서 찾으세요?”라고 되묻기만 한 답변.</b> 질문 {n_q}개 중 <b>{ab["questions_with_askback"]}개({ab["questions_with_askback_pct"]}%)</b>에서 최소 한 AI가 되물었고, 가게 이름 없이 기준만 안내한 <b>{ab["guide_only_answers"]}편({ab["guide_only_pct"]}%)</b>을 더하면 <b>{ab["no_entity_answers"]}편({ab["no_entity_pct"]}%)</b>이 가게를 한 곳도 대지 않았습니다 — 질문 {n_q}개 중 동네를 물은 질문은 <b>0개</b>.</p>
+  <ul class="cmp-models" aria-label="AI 모델별 되묻기만 한 답변 수">{''.join(model_li)}</ul>
+  <p class="cmp-links">{tq_links}</p>
+  <details class="ans-ex"><summary>되묻기만 한 답변 원문 {len(ex_html)}편 보기 (GenRank.com 응답 그대로)</summary>{''.join(ex_html)}</details>
+</article>'''
+
+    # --- 카드 2: AI 답변 768편에 나온 말 (가격·예약 vs 친절·최고) ---
+    SHORT_W = {"가격": "가격·요금", "예약": "예약", "영업시간": "영업시간", "주차": "주차", "최고": "최고", "친절": "친절"}
+    order = ["가격", "예약", "영업시간", "주차", "최고", "친절"]
+    max_pct = max([words[k]["pct"] for k in order if k in words] + [1.0])
+    bars = []
+    for k in order:
+        w = words.get(k)
+        if not w:
+            continue
+        w_pct = max(3.0, w["pct"] * 100.0 / max_pct)
+        exq = (w.get("question_links") or [{}])[0]
+        url = exq.get("question_url") or "https://www.genrank.com/ko-kr/c/services-education-art"
+        qtxt = exq.get("question") or "GenRank 질문"
+        low = " low" if w["pct"] <= 10 else ""
+        bars.append(
+            f'<a class="ans-wbar{low}" href="{esc(url)}" target="_blank" rel="noopener" title="GenRank.com 원문: {esc(qtxt)}">'
+            f'<span class="aw-w">{esc(SHORT_W.get(k, w["label"]))}</span>'
+            f'<span class="aw-track"><span class="aw-fill" style="width:{w_pct:.1f}%"></span></span>'
+            f'<span class="aw-n">{w["count"]}/{n_a} · {w["pct"]}%</span>'
+            f'<span class="aw-go">{esc(_ansq(qtxt, 20))}</span></a>'
+        )
+    card2 = f'''<article class="cmp-card wide" id="cmp-words">
+  <p class="cmp-kicker">AI 답변에 나온 말 — 형용사가 아니라 돈과 예약</p>
+  <p class="cmp-big">{w_price["pct"]}%<small> vs {w_kind["pct"]}%</small></p>
+  <p class="cmp-body">AI 답변 {n_a}편 원문에서 ‘가격·비용·요금’ <b>{w_price["count"]}편({w_price["pct"]}%)</b> · ‘예약’ <b>{w_resv["count"]}편({w_resv["pct"]}%)</b>인데, 소개글 단골 <b>‘친절’ {w_kind["count"]}편({w_kind["pct"]}%)</b> · ‘주차’ <b>{w_park["count"]}편({w_park["pct"]}%)</b> · ‘영업시간’ <b>{w_hours["count"]}편({w_hours["pct"]}%)</b>뿐입니다. 질문 {n_q}개에서 물은 수는 ‘가격’ {q_side["가격"]["questions"]}개({q_side["가격"]["pct"]}%)뿐이고 ‘예약’·‘영업시간’·‘주차’·‘최고’·‘친절’은 <b>0개(0.0%)</b> — ‘최고’ {q_side["최고"]["pct"]}%·‘친절’ {q_side["친절"]["pct"]}%는 질문 기준(답변에서는 ‘최고’ {w_best["count"]}편 {w_best["pct"]}% · ‘친절’ {w_kind["count"]}편 {w_kind["pct"]}%).</p>
+  <div class="ans-wbars" role="list" aria-label="AI 답변 768편에 나온 단어 빈도 — 막대를 누르면 GenRank.com 질문 원문">{''.join(bars)}</div>
+</article>'''
+
+    # --- 카드 3: 가게 기본 정보 4종 ---
+    item_txt = " · ".join(f'{esc(i["label"])} {i["count"]}편({i["pct"]}%)' for i in qi)
+    h_links = w_hours.get("question_links") or [{}]
+    p_links = w_park.get("question_links") or [{}]
+    ex_h = h_links[0] if h_links else {}
+    ex_p = (p_links[1] if len(p_links) > 1 else p_links[0]) if p_links else {}
+    card3 = f'''<article class="cmp-card" id="cmp-missing">
+  <p class="cmp-kicker">가게 기본 정보 누락</p>
+  <p class="cmp-big">{basic["none_count"]}<small> / {n_a}편 · {basic["none_pct"]}%</small></p>
+  <p class="cmp-body">AI 답변 {n_a}편 중 <b>{basic["any_count"]}편({basic["any_pct"]}%)</b>만 <b>영업시간·휴무 / 주차 / 전화 / 주소</b> 중 하나라도 말했습니다({item_txt}) — <b>{basic["none_count"]}편({basic["none_pct"]}%)</b>은 한 마디도 없습니다. ‘서울’은 {w_seoul["count"]}편({w_seoul["pct"]}%), ‘전주’는 {w_jeonju["count"]}편({w_jeonju["pct"]}%)이었습니다.</p>
+  <p class="cmp-links">{qlink(ex_h.get("question_url", ""), ex_h.get("question", "GenRank 질문"))} · {qlink(ex_p.get("question_url", ""), ex_p.get("question", "GenRank 질문"))}</p>
+</article>'''
+
+    qside_txt = " · ".join(f'‘{esc(x["key"])}’ {x["questions"]}개' for x in qside["words"])
+    foot = (
+        f'<p class="ans-foot">원문: GenRank.com <code>GET /questions/results?slugs=…&amp;language=ko</code> (25개씩 6회) → <code>data/answers_snapshot.json</code> '
+        f'(응답 {n_a}편 · ok {meta["ok_answers"]}편 · 수집 {esc(meta.get("fetched_at_kst") or meta["fetched_at"])} KST) → <code>scripts/analyze_answers.py</code> → <code>data/answer_analysis.json</code>. '
+        f'같은 단어를 질문 {qside["questions_total"]}개에서 물은 질문 수: {qside_txt} — ‘예약·주차·영업시간·최고·친절’은 질문에도 0개. '
+        f'측정 주 {esc(meta["week_start"])} · 방법론 v{esc(meta["methodology_version"])} · 출처: GenRank.com. 지어낸 수치 0개.</p>'
+    )
+
+    return (
+        f'<div class="v8-sechead">'
+        f'<h2 class="v8-sec-h" id="compare-title">AI 답변 {n_a}편 실측 — 한눈 비교</h2>'
+        f'<button id="mission-badge" class="mission-badge v8-mission" type="button" aria-haspopup="dialog" aria-controls="mission-modal" aria-label="이번 주 미션 열기">'
+        f'<span class="mb-k">이번 주 미션</span><span class="mb-v" id="mission-badge-text">1주차 0/1</span></button>'
+        f'</div>'
+        f'<p class="cmp-meta">GenRank.com 활성 질문 {n_q}개 × AI 6개({esc(" · ".join(model_ko(m["name"]) for m in meta["models"]))}) = 응답 {n_a}편 원문 전수 · 측정 주 {esc(meta["week_start"])} · 방법론 v{esc(meta["methodology_version"])} · 출처: GenRank.com</p>'
+        f'<div class="cmp-grid">{card1}{card3}{card2}</div>'
+        f'<details class="ans-ex"><summary>업종별 되묻기만 한 답변 많은 곳 5</summary><ul class="ans-models">{cat_rows}</ul></details>'
+        + foot
+    )
+
+
 def find_html(sd: dict) -> str:
     """data/scissors_data.json 의 discovery(실측)로 만드는 대비 카드.
 
@@ -366,7 +595,7 @@ def today_placeholders(rec: dict) -> dict:
     nxt = rec.get("next") or {}
     next_txt = (f'내일({nxt.get("date", "")} {nxt.get("weekday", "")})은 “{nxt.get("condition", "")}” — 날씨·요일이 바뀌면 조건어도 새로 바뀝니다.')
     return {
-        "@@TODAY_CTX@@": esc("📍 " + rec["ctx"]),
+        "@@TODAY_CTX@@": esc(rec["ctx"]),
         "@@TODAY_COND@@": esc(rec["condition"]),
         "@@TODAY_WHY@@": esc(rec["why"]),
         "@@TODAY_BADGE@@": esc(rec["badge"]),
@@ -544,10 +773,10 @@ def main() -> None:
     week_d_txt = f"(D-{d_left})" if d_left > 0 else ("D-day" if d_left == 0 else "새 측정 주")
     ev_body = evidence_html(data, an, sd, place)
     blocks = {
-        "@@SC_PROOF@@": proof_html(sd, default_cat, bio),
+        "@@SC_PROOF@@": proof_html_v8(sd, default_cat, bio),
         "@@FIND@@": find_html(sd),
-        "@@REVERSAL@@": (reversal_html(ans, sd) if ans else ""),
-        "@@ANSWERS@@": (answers_html(ans) if ans else ""),
+        "@@COMPARE@@": (compare_html(ans, sd) if ans else ""),
+        "@@CAT_SRC_LINKS@@": cat_source_links_html(sd),
     }
     for ph, block in blocks.items():
         if ph not in html_out:
@@ -570,7 +799,7 @@ def main() -> None:
         ("@@PRESETS@@", presets_html(cat, cond)),
         ("@@PNG_FALLBACK@@", png_fallback_html(sd, default_cat, bio, cond, rec)),
         ("@@WEEK@@", esc(sd["meta"]["week_start"])),
-        ("@@WEEK_NEXT@@", next_d.isoformat()),
+        ("@@WEEK_NEXT_SHORT@@", next_d.strftime("%m-%d")),
         ("@@WEEK_D@@", esc(week_d_txt)),
         ("@@MV@@", esc(sd["meta"]["methodology_version"])),
         *today_placeholders(rec).items(),
