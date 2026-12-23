@@ -1,0 +1,693 @@
+{
+ "note": "「소개글 가위질」 v9 3단 처방 엔진(보존·삭제·보완) 자동 검증용 실제 업종 소개글 30건. builds/scripts/test_v9_engine.py 가 Python·JS 엔진에 같은 문장을 넣어 깨진 조사 0건 · 사실 삭제 0건 · 허위 추가 0건을 확인한다.",
+ "cases": [
+  {
+   "id": "01-gukbap",
+   "industry": "식당(국밥)",
+   "text": "전주 경원동 40년 전통의 콩나물국밥 전문점입니다. 오전 7시부터 오후 8시까지 영업하며, 콩나물국밥 8,000원입니다. 주차 2대 가능합니다. 친절한 직원과 최고의 맛.",
+   "preserve": [
+    "40년 전통",
+    "전문점",
+    "오전 7시부터 오후 8시까지",
+    "8,000원",
+    "주차 2대 가능"
+   ],
+   "deleted": [
+    "최고의"
+   ],
+   "flagged": [
+    "친절한"
+   ],
+   "present": [
+    "place",
+    "price",
+    "hours",
+    "parking"
+   ],
+   "missing": [
+    "reservation"
+   ]
+  },
+  {
+   "id": "02-hospital",
+   "industry": "병원",
+   "text": "전문의 2명이 상주합니다. 최신 장비는 없지만 정직하게 진료합니다. 진료비 12,000원, 오전 9시~오후 6시, 주차 5대 가능.",
+   "preserve": [
+    "전문의 2명",
+    "최신 장비는 없지만",
+    "12,000원",
+    "오전 9시",
+    "오후 6시",
+    "주차 5대 가능"
+   ],
+   "deleted": [],
+   "flagged": [],
+   "present": [
+    "price",
+    "hours",
+    "parking"
+   ],
+   "missing": [
+    "place",
+    "reservation"
+   ]
+  },
+  {
+   "id": "03-art",
+   "industry": "미술학원",
+   "text": "20년 경력 원장이 1:1 맞춤으로 지도하는 입시미술 학원입니다. 상담은 무료이며 예약제입니다. 소수정예로 운영합니다.",
+   "preserve": [
+    "20년 경력",
+    "1:1 맞춤",
+    "상담은 무료",
+    "예약제",
+    "소수정예"
+   ],
+   "deleted": [],
+   "flagged": [],
+   "present": [
+    "price",
+    "reservation"
+   ],
+   "missing": [
+    "place",
+    "hours",
+    "parking"
+   ]
+  },
+  {
+   "id": "04-cafe",
+   "industry": "카페",
+   "text": "원두와 소금빵을 매일 아침 굽는 카페입니다. 아메리카노 4,500원, 오전 8시~오후 9시 영업합니다. 프리미엄 원두를 사용하며 주차 3대 가능합니다.",
+   "preserve": [
+    "4,500원",
+    "오전 8시",
+    "오후 9시",
+    "주차 3대 가능"
+   ],
+   "deleted": [
+    "프리미엄"
+   ],
+   "flagged": [],
+   "present": [
+    "price",
+    "hours",
+    "parking"
+   ],
+   "missing": [
+    "place",
+    "reservation"
+   ]
+  },
+  {
+   "id": "05-hair",
+   "industry": "미용실",
+   "text": "커트 25,000원, 펌 80,000원입니다. 오전 10시~오후 8시, 월요일 휴무. 네이버 예약 가능. 주차 3대. 최고의 실력파 원장이 압도적인 스타일을 선사합니다.",
+   "preserve": [
+    "25,000원",
+    "80,000원",
+    "오전 10시",
+    "오후 8시",
+    "휴무",
+    "주차 3대"
+   ],
+   "deleted": [
+    "최고의",
+    "압도적인"
+   ],
+   "flagged": [],
+   "present": [
+    "price",
+    "hours",
+    "reservation",
+    "parking"
+   ],
+   "missing": [
+    "place"
+   ]
+  },
+  {
+   "id": "06-dental",
+   "industry": "치과",
+   "text": "임플란트 120만 원부터입니다. 전문의 2명이 진료합니다. 오전 9시 30분~오후 6시 30분, 토요일 휴무. 예약제로 운영합니다. 주차 4대 가능.",
+   "preserve": [
+    "120만 원",
+    "전문의 2명",
+    "오전 9시",
+    "오후 6시",
+    "휴무",
+    "예약제",
+    "주차 4대 가능"
+   ],
+   "deleted": [],
+   "flagged": [],
+   "present": [
+    "price",
+    "hours",
+    "reservation",
+    "parking"
+   ],
+   "missing": [
+    "place"
+   ]
+  },
+  {
+   "id": "07-english",
+   "industry": "영어학원",
+   "text": "전주 삼례에서 15년째 운영하는 영어학원입니다. 원어민 강사 3명이 소수정예로 수업합니다. 월 수강료 250,000원, 오후 2시~오후 9시, 주차 5대 가능.",
+   "preserve": [
+    "15년째",
+    "강사 3명",
+    "소수정예",
+    "250,000원",
+    "오후 2시",
+    "오후 9시",
+    "주차 5대"
+   ],
+   "deleted": [],
+   "flagged": [],
+   "present": [
+    "place",
+    "price",
+    "hours",
+    "parking"
+   ],
+   "missing": [
+    "reservation"
+   ]
+  },
+  {
+   "id": "08-nail",
+   "industry": "네일샵",
+   "text": "젤네일 35,000원, 손톱 관리 15,000원. 예약제로 오전 11시~오후 8시 운영, 일요일 휴무. 프리미엄 케어로 정성을 다하는 마음을 담았습니다.",
+   "preserve": [
+    "35,000원",
+    "15,000원",
+    "예약제",
+    "오전 11시",
+    "오후 8시",
+    "휴무"
+   ],
+   "deleted": [
+    "프리미엄",
+    "정성을 다하는"
+   ],
+   "flagged": [],
+   "present": [
+    "price",
+    "hours",
+    "reservation"
+   ],
+   "missing": [
+    "place",
+    "parking"
+   ]
+  },
+  {
+   "id": "09-gym",
+   "industry": "헬스장",
+   "text": "24시간 연중무휴 헬스장입니다. 월 89,000원, 3개월 240,000원. 주차 20대 가능. 1:1 맞춤 PT를 운영합니다.",
+   "preserve": [
+    "24시간",
+    "연중무휴",
+    "89,000원",
+    "240,000원",
+    "주차 20대",
+    "1:1 맞춤"
+   ],
+   "deleted": [],
+   "flagged": [],
+   "present": [
+    "price",
+    "hours",
+    "parking"
+   ],
+   "missing": [
+    "place",
+    "reservation"
+   ]
+  },
+  {
+   "id": "10-yoga",
+   "industry": "요가·필라테스",
+   "text": "요가·필라테스 소수정예 8명 수업. 1회 15,000원, 10회 130,000원. 오전 6시~오후 10시 운영. 네이버 예약 가능.",
+   "preserve": [
+    "소수정예",
+    "8명",
+    "15,000원",
+    "130,000원",
+    "오전 6시",
+    "오후 10시"
+   ],
+   "deleted": [],
+   "flagged": [],
+   "present": [
+    "price",
+    "hours",
+    "reservation"
+   ],
+   "missing": [
+    "place",
+    "parking"
+   ]
+  },
+  {
+   "id": "11-vet",
+   "industry": "동물병원",
+   "text": "전문의 2명이 상주하는 동물병원입니다. 진찰료 15,000원, 오전 9시~오후 7시, 일요일 휴무. 주차 3대 가능.",
+   "preserve": [
+    "전문의 2명",
+    "15,000원",
+    "오전 9시",
+    "오후 7시",
+    "휴무",
+    "주차 3대 가능"
+   ],
+   "deleted": [],
+   "flagged": [],
+   "present": [
+    "price",
+    "hours",
+    "parking"
+   ],
+   "missing": [
+    "place",
+    "reservation"
+   ]
+  },
+  {
+   "id": "12-grooming",
+   "industry": "반려동물 미용",
+   "text": "소형견 미용 45,000원부터. 예약제, 오전 10시~오후 7시, 주차 2대. 최고의 미용사가 최선을 다하는 미용을 합니다.",
+   "preserve": [
+    "45,000원",
+    "예약제",
+    "오전 10시",
+    "오후 7시",
+    "주차 2대"
+   ],
+   "deleted": [
+    "최고의",
+    "최선을 다하는"
+   ],
+   "flagged": [],
+   "present": [
+    "price",
+    "hours",
+    "reservation",
+    "parking"
+   ],
+   "missing": [
+    "place"
+   ]
+  },
+  {
+   "id": "13-cleaning",
+   "industry": "청소업체",
+   "text": "입주 청소 250,000원부터, 오전 9시~오후 6시. 무료 견적 상담, 주차 2대 가능. 정성을 다하는 청소를 약속드립니다.",
+   "preserve": [
+    "250,000원",
+    "오전 9시",
+    "오후 6시",
+    "무료",
+    "주차 2대"
+   ],
+   "deleted": [
+    "정성을 다하는"
+   ],
+   "flagged": [
+    "약속드립니다"
+   ],
+   "present": [
+    "price",
+    "hours",
+    "parking"
+   ],
+   "missing": [
+    "place",
+    "reservation"
+   ]
+  },
+  {
+   "id": "14-remodel",
+   "industry": "인테리어",
+   "text": "30년 경력 시공팀이 1:1 맞춤으로 도면을 설계합니다. 상담은 무료, 실측 후 견적. 오전 9시~오후 7시, 주차 2대.",
+   "preserve": [
+    "30년 경력",
+    "1:1 맞춤",
+    "상담은 무료",
+    "오전 9시",
+    "오후 7시",
+    "주차 2대"
+   ],
+   "deleted": [],
+   "flagged": [],
+   "present": [
+    "price",
+    "hours",
+    "parking"
+   ],
+   "missing": [
+    "place",
+    "reservation"
+   ]
+  },
+  {
+   "id": "15-photo",
+   "industry": "사진관",
+   "text": "증명사진 10,000원, 오전 9시~오후 8시. 주말 예약 우선, 주차 2대 가능. 완벽한 보정으로 최상의 결과를 냅니다.",
+   "preserve": [
+    "10,000원",
+    "오전 9시",
+    "오후 8시",
+    "주차 2대"
+   ],
+   "deleted": [
+    "완벽한",
+    "최상의"
+   ],
+   "flagged": [],
+   "present": [
+    "price",
+    "hours",
+    "reservation",
+    "parking"
+   ],
+   "missing": [
+    "place"
+   ]
+  },
+  {
+   "id": "16-studycafe",
+   "industry": "스터디카페",
+   "text": "3시간 3,000원, 24시간 연중무휴입니다. 주차 4대 가능, 예약은 네이버 예약으로. 무조건 쾌적한 좌석을 보장합니다.",
+   "preserve": [
+    "3,000원",
+    "24시간",
+    "연중무휴",
+    "주차 4대"
+   ],
+   "deleted": [
+    "무조건"
+   ],
+   "flagged": [
+    "쾌적한",
+    "보장합니다"
+   ],
+   "present": [
+    "price",
+    "hours",
+    "reservation",
+    "parking"
+   ],
+   "missing": [
+    "place"
+   ]
+  },
+  {
+   "id": "17-fluff-flags",
+   "industry": "공통(과장 표현)",
+   "text": "유명한 맛집입니다. 전문적인 서비스로 모시겠습니다. 깨끗한 시설과 친절한 직원이 자랑입니다.",
+   "preserve": [],
+   "deleted": [],
+   "flagged": [
+    "유명한",
+    "맛집",
+    "전문적인",
+    "깨끗한",
+    "친절한"
+   ],
+   "present": [],
+   "missing": [
+    "place",
+    "price",
+    "hours",
+    "reservation",
+    "parking"
+   ]
+  },
+  {
+   "id": "18-short-keep",
+   "industry": "공통(문장 보호)",
+   "text": "최고의 맛!",
+   "preserve": [],
+   "deleted": [],
+   "flagged": [
+    "최고의"
+   ],
+   "present": [],
+   "missing": [
+    "place",
+    "price",
+    "hours",
+    "reservation",
+    "parking"
+   ],
+   "note": "빼면 ‘맛!’ 한 글자만 남아 문장이 깨짐 → 삭제하지 않고 근거 확인 권장"
+  },
+  {
+   "id": "19-sentence-start",
+   "industry": "공통(문장 시작)",
+   "text": "최고의 서비스!",
+   "preserve": [],
+   "deleted": [
+    "최고의"
+   ],
+   "flagged": [],
+   "present": [],
+   "missing": [
+    "place",
+    "price",
+    "hours",
+    "reservation",
+    "parking"
+   ]
+  },
+  {
+   "id": "20-mujogeon",
+   "industry": "공통(부사)",
+   "text": "무조건 성공합니다",
+   "preserve": [],
+   "deleted": [
+    "무조건"
+   ],
+   "flagged": [],
+   "present": [],
+   "missing": [
+    "place",
+    "price",
+    "hours",
+    "reservation",
+    "parking"
+   ]
+  },
+  {
+   "id": "21-predicate",
+   "industry": "공통(서술어)",
+   "text": "고객님께 항상 감사드립니다. 최선을 다하겠습니다.",
+   "preserve": [
+    "고객님께 항상 감사드립니다"
+   ],
+   "deleted": [],
+   "flagged": [
+    "최선을 다하겠습니다"
+   ],
+   "present": [],
+   "missing": [
+    "place",
+    "price",
+    "hours",
+    "reservation",
+    "parking"
+   ]
+  },
+  {
+   "id": "22-choeseon-adnominal",
+   "industry": "공통(관형어)",
+   "text": "최선을 다하는 서비스로 보답하겠습니다.",
+   "preserve": [],
+   "deleted": [
+    "최선을 다하는"
+   ],
+   "flagged": [],
+   "present": [],
+   "missing": [
+    "place",
+    "price",
+    "hours",
+    "reservation",
+    "parking"
+   ]
+  },
+  {
+   "id": "23-jeongseong-adnominal",
+   "industry": "공통(관형어)",
+   "text": "정성을 다하는 마음으로 모시겠습니다.",
+   "preserve": [],
+   "deleted": [
+    "정성을 다하는"
+   ],
+   "flagged": [],
+   "present": [],
+   "missing": [
+    "place",
+    "price",
+    "hours",
+    "reservation",
+    "parking"
+   ]
+  },
+  {
+   "id": "24-attached",
+   "industry": "공통(붙은 말)",
+   "text": "프리미엄급 서비스와 프리미엄이 있는 곳",
+   "preserve": [],
+   "deleted": [],
+   "flagged": [
+    "프리미엄"
+   ],
+   "present": [],
+   "missing": [
+    "place",
+    "price",
+    "hours",
+    "reservation",
+    "parking"
+   ],
+   "note": "뒤말·조사와 붙어 있어 삭제 금지"
+  },
+  {
+   "id": "25-choigogeup",
+   "industry": "공통(수식어 2개)",
+   "text": "최고급 원두와 최고의 향",
+   "preserve": [],
+   "deleted": [
+    "최고급",
+    "최고의"
+   ],
+   "flagged": [],
+   "present": [],
+   "missing": [
+    "place",
+    "price",
+    "hours",
+    "reservation",
+    "parking"
+   ]
+  },
+  {
+   "id": "26-traditional",
+   "industry": "공통(사실+감탄)",
+   "text": "40년 전통의 국밥집 최고!",
+   "preserve": [
+    "40년 전통"
+   ],
+   "deleted": [],
+   "flagged": [
+    "최고"
+   ],
+   "present": [],
+   "missing": [
+    "place",
+    "price",
+    "hours",
+    "reservation",
+    "parking"
+   ],
+   "note": "‘최고!’가 문장 끝 → 삭제 금지, ‘40년 전통’은 보존"
+  },
+  {
+   "id": "27-gangnam",
+   "industry": "공통(위치 감지)",
+   "text": "강남역 3번 출구 도보 2분. 1:1 맞춤 레슨, 무료 체험, 예약제.",
+   "preserve": [
+    "1:1 맞춤",
+    "무료",
+    "예약제"
+   ],
+   "deleted": [],
+   "flagged": [],
+   "present": [
+    "place",
+    "price",
+    "reservation"
+   ],
+   "missing": [
+    "hours",
+    "parking"
+   ]
+  },
+  {
+   "id": "28-class",
+   "industry": "학원(수업)",
+   "text": "수업료 월 30만 원, 소수정예 4명, 오후 2시~오후 9시, 예약제, 건물 1층.",
+   "preserve": [
+    "30만 원",
+    "소수정예",
+    "4명",
+    "오후 2시",
+    "오후 9시",
+    "예약제",
+    "1층"
+   ],
+   "deleted": [],
+   "flagged": [],
+   "present": [
+    "price",
+    "hours",
+    "reservation"
+   ],
+   "missing": [
+    "place",
+    "parking"
+   ]
+  },
+  {
+   "id": "29-noparking",
+   "industry": "공통(주차 불가)",
+   "text": "기본 커트 15,000원. 주차 불가. 오전 10시~오후 8시.",
+   "preserve": [
+    "15,000원",
+    "주차 불가",
+    "오전 10시",
+    "오후 8시"
+   ],
+   "deleted": [],
+   "flagged": [],
+   "present": [
+    "price",
+    "hours",
+    "parking"
+   ],
+   "missing": [
+    "place",
+    "reservation"
+   ]
+  },
+  {
+   "id": "30-art-flags",
+   "industry": "미술학원(과장)",
+   "text": "미대·예고 합격률 1위! 최고의 강사진과 체계적인 커리큘럼으로 책임집니다. 상담 문의 환영!",
+   "preserve": [],
+   "deleted": [
+    "최고의"
+   ],
+   "flagged": [
+    "1위",
+    "강사진",
+    "체계적인",
+    "커리큘럼으로",
+    "책임집니다",
+    "환영"
+   ],
+   "present": [],
+   "missing": [
+    "place",
+    "price",
+    "hours",
+    "reservation",
+    "parking"
+   ]
+  }
+ ]
+}
