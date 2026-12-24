@@ -1,27 +1,28 @@
 <script>
 /* =====================================================================
-   「소개글 가위질」 v9 — 데이터 + 3단 처방 엔진 (보존 · 삭제 · 보완)
+   「소개글 가위질」 v10 — 데이터 + 3단 처방 엔진 (보존 · 삭제 보류 · 보완)
    · scripts/v9_engine.py 와 같은 규칙 (scripts/test_v9_engine.py 가 30개 문장으로 대조)
    · 입력에 없는 말은 절대 만들지 않습니다. 빈칸은 사장님이 적은 값만 합칩니다.
    ===================================================================== */
-const V9_DATA = __V9_DATA__;
+const V10_DATA = __V10_DATA__;
 
-const V9 = (function () {
+const V10 = (function () {
   const FLAG_NOTE = '근거 확인 권장 — 숫자·기간·자격 같은 구체적 사실로 바꾸면 더 좋아요';
   const CUT_REASON = '근거 없는 최상급·과장 수식어 — 빼도 정보 손실이 없습니다';
 
+  // v10: 관형 수식어를 통째로 지우면 "케어로 마음을 담았습니다"처럼 문장이 깨지는 문제를 막기 위해
+  // 자동 삭제는 독립 부사(무조건)만. 관형 수식어는 RISKY_FLAG_TERMS로 "직접 다듬기 권장" 표시.
   const AUTO_CUT = [
-    { id: 'choigoui', label: '최고의', pat: '최고의' },
-    { id: 'choesangui', label: '최상의', pat: '최상의' },
-    { id: 'choigogeup', label: '최고급', pat: '최고급' },
-    { id: 'premium', label: '프리미엄', pat: '프리미엄' },
-    { id: 'mujogeon', label: '무조건', pat: '무조건' },
-    { id: 'wanbyeok', label: '완벽한', pat: '완벽(?:한|하게)' },
-    { id: 'apdojeok', label: '압도적', pat: '압도적(?:인|으로)?' },
-    { id: 'choeseonui', label: '최선의', pat: '최선의' },
-    { id: 'choeseon_dahaneun', label: '최선을 다하는', pat: '최선을\\s?다하는' },
-    { id: 'jeongseong_dahaneun', label: '정성을 다하는', pat: '정성을\\s?다하는' },
-    { id: 'choegoro', label: '최고로', pat: '최고로' }
+    { id: 'mujogeon', label: '무조건', pat: '무조건' }
+  ];
+
+  const REWRITE_NOTE = '직접 다듬기 권장 — 빼면 문장이 어색해질 수 있어 원문을 그대로 뒀어요';
+  const RISKY_FLAG_TERMS = [
+    ['최고의', '최고의'], ['최상의', '최상의'], ['최고급', '최고급'],
+    ['프리미엄', '프리미엄(?:급)?'], ['완벽한', '완벽(?:한|하게)'],
+    ['압도적', '압도적(?:인|으로)?'], ['최선의', '최선의'],
+    ['최선을 다하는', '최선을\\s?다하는'], ['정성을 다하는', '정성을\\s?다하는'],
+    ['최고로', '최고로']
   ];
 
   const FLAG_TERMS = [
@@ -75,11 +76,12 @@ const V9 = (function () {
   const CONCESSION_RE = /지만|으나|는데|며,|고,|;/;
   const CLAUSE_SPLIT_RE = /([.!?\n])/;
 
-  const SLOT_ORDER = ['place', 'price', 'hours', 'reservation', 'parking'];
+  const SLOT_ORDER = ['place', 'hours', 'price', 'menu', 'reservation', 'parking'];
   const SLOTS = {
     place: { label: '동네/위치', append: '위치', hint: '예: 전주 경원동', why: 'AI가 지역을 되물을 때 채워 줄 첫 정보' },
+    hours: { label: '영업시간·휴무', append: '영업시간', hint: '예: 오전 7시~오후 8시, 일요일 휴무', why: 'AI 답변 768편 중 ‘영업시간·휴무’ 언급은 65편(8.5%) — 연휴 전화가 먼저 묻는 정보' },
     price: { label: '대표 가격', append: '가격', hint: '예: 콩나물국밥 8,000원', why: 'AI 답변 43.4%에 ‘가격·비용’이 나옵니다' },
-    hours: { label: '영업시간/휴무', append: '영업시간', hint: '예: 오전 7시~오후 8시, 일요일 휴무', why: 'AI 답변 7.6%가 ‘영업시간’을 말합니다' },
+    menu: { label: '대표 메뉴·프로그램', append: '대표', hint: '예: 콩나물국밥, 입시미술 수업', why: '손님이 ‘무엇으로 유명한지’ 묻는 질문에 답할 첫 재료' },
     reservation: { label: '예약 방법', append: '예약', hint: '예: 전화 예약, 네이버 예약', why: 'AI 답변 26.2%에 ‘예약’이 나옵니다' },
     parking: { label: '주차', append: '주차', hint: '예: 주차 2대 가능', why: 'AI 답변 6.4%가 ‘주차’를 말합니다' }
   };
@@ -97,6 +99,7 @@ const V9 = (function () {
   const HOURS_RE = /(?:오전|오후|아침|저녁|새벽|밤)?\s?\d{1,2}\s?(?:시|:\d{2})|영업\s?시간|운영\s?시간|휴무|연중\s?무휴|매일\s?(?:영업|오픈)|브레이크\s?타임|라스트\s?오더|오픈\s?\d|24시간/;
   const RESV_RE = /예약|카톡|온라인\s?예약|네이버\s?예약|전화\s?예약|문자\s?예약/;
   const PARK_RE = /주차/;
+  const MENU_RE = /메뉴|대표|시그니처|커트|펌|염색|네일|젤|피부|관리|진료|검진|수술|치료|임플란트|수업|과정|프로그램|레슨|청소|인테리어|리모델링|촬영|사진|미용|목욕|국밥|파스타|스테이크|라멘|초밥|고기|빵|커피|아메리카노|라떼|미술|입시|드로잉|디자인|회화|기초|헬스|PT|요가|필라테스|스터디|독서실|증명사진|웨딩|프로필/;
 
   const TAIL_PARTICLES = '은는이가을를도만와과로서의에까터리랑나란';
   const BOUNDARY_BEFORE = " \t\n([{“\"'·-—/,:；;";
@@ -208,9 +211,10 @@ const V9 = (function () {
     const out = [], seen = [];
     const blocked = preserved.concat(autoOk);
     held.forEach((h) => seen.push(Object.assign({}, h)));
-    FLAG_TERMS.forEach(([label, pat]) => {
+    const terms = RISKY_FLAG_TERMS.map(([l, p]) => [l, p, REWRITE_NOTE]).concat(FLAG_TERMS.map(([l, p]) => [l, p, FLAG_NOTE]));
+    terms.forEach(([label, pat, note]) => {
       allMatches(pat, text).forEach((m) => {
-        const span = { start: m.start, end: m.end, text: m.text, label: label };
+        const span = { start: m.start, end: m.end, text: m.text, label: label, note: note };
         if (overlaps(span, blocked)) return;
         if (overlaps(span, out.concat(seen))) return;
         const seg = segmentFor(text, span.start, span.end);
@@ -277,7 +281,7 @@ const V9 = (function () {
       }
     }
     slots.place = { present: ev !== null, evidence: ev || '' };
-    [['price', PRICE_RE], ['hours', HOURS_RE], ['reservation', RESV_RE], ['parking', PARK_RE]].forEach(([k, rx]) => {
+    [['hours', HOURS_RE], ['price', PRICE_RE], ['menu', MENU_RE], ['reservation', RESV_RE], ['parking', PARK_RE]].forEach(([k, rx]) => {
       const m = rx.exec(text);
       slots[k] = { present: !!m, evidence: m ? m[0].trim() : '' };
     });
@@ -344,7 +348,7 @@ const V9 = (function () {
 
   return {
     analyze: analyze, completedWithSlots: completedWithSlots, SLOTS: SLOTS, SLOT_ORDER: SLOT_ORDER,
-    FLAG_NOTE: FLAG_NOTE, CUT_REASON: CUT_REASON
+    FLAG_NOTE: FLAG_NOTE, REWRITE_NOTE: REWRITE_NOTE, CUT_REASON: CUT_REASON
   };
 })();
-window.V9 = V9;
+window.V10 = V10;

@@ -1,4 +1,4 @@
-"""「소개글 가위질」 v9 — 보존 · 삭제 · 보완 3단 처방 엔진 (Python).
+"""「소개글 가위질」 v10 — 보존 · 삭제 보류 · 보완 3단 처방 엔진 (Python).
 
 src/part3c_app.js 의 V9.analyze() 와 같은 규칙입니다. 첫 HTML에 기본 예시 결과를
 미리 심고, 30개 실제 업종 문장 자동 검증(scripts/test_v9_engine.py)과
@@ -21,23 +21,30 @@ import re
 # ---------------------------------------------------------------------------
 # 1) 자동 삭제 — 근거 없는 과장·최상급 수식어만 (조사·어미까지 한 덩어리)
 # ---------------------------------------------------------------------------
+# v10: 관형 수식어(최고의 N·프리미엄 N·정성을 다하는 N)를 통째로 지우면
+# "케어로 마음을 담았습니다"처럼 문장이 깨진다는 지적을 반영해, 자동 삭제는
+# 문장에서 독립적으로 빠져도 안전한 부사(무조건 등)만 한다.
+# 관형 수식어는 아래 RISKY_FLAG_TERMS로 옮겨 원문을 그대로 두고 "직접 다듬기 권장"으로 표시한다.
 AUTO_CUT = [
-    {"id": "choigoui", "label": "최고의", "pat": r"최고의"},
-    {"id": "choesangui", "label": "최상의", "pat": r"최상의"},
-    {"id": "choigogeup", "label": "최고급", "pat": r"최고급"},
-    {"id": "premium", "label": "프리미엄", "pat": r"프리미엄"},
     {"id": "mujogeon", "label": "무조건", "pat": r"무조건"},
-    {"id": "wanbyeok", "label": "완벽한", "pat": r"완벽(?:한|하게)"},
-    {"id": "apdojeok", "label": "압도적", "pat": r"압도적(?:인|으로)?"},
-    {"id": "choeseonui", "label": "최선의", "pat": r"최선의"},
-    {"id": "choeseon_dahaneun", "label": "최선을 다하는", "pat": r"최선을\s?다하는"},
-    {"id": "jeongseong_dahaneun", "label": "정성을 다하는", "pat": r"정성을\s?다하는"},
-    {"id": "choegoro", "label": "최고로", "pat": r"최고로"},
 ]
 
 # 복수·과거형 어미로 남는 경우(문장 끝)는 자동 삭제 금지 → 아래 FLAG 에서 "근거 확인 권장".
 # 삭제 사유 (모두 같은 원칙 문구)
 CUT_REASON = "근거 없는 최상급·과장 수식어 — 빼도 정보 손실이 없습니다"
+REWRITE_NOTE = "직접 다듬기 권장 — 빼면 문장이 어색해질 수 있어 원문을 그대로 뒀어요"
+RISKY_FLAG_TERMS = [
+    ("최고의", r"최고의"),
+    ("최상의", r"최상의"),
+    ("최고급", r"최고급"),
+    ("프리미엄", r"프리미엄(?:급)?"),
+    ("완벽한", r"완벽(?:한|하게)"),
+    ("압도적", r"압도적(?:인|으로)?"),
+    ("최선의", r"최선의"),
+    ("최선을 다하는", r"최선을\s?다하는"),
+    ("정성을 다하는", r"정성을\s?다하는"),
+    ("최고로", r"최고로"),
+]
 
 # ---------------------------------------------------------------------------
 # 2) "근거 확인 권장" — 문맥에 따라 사실일 수 있어 원문을 그대로 두고 배지만
@@ -113,16 +120,18 @@ CONCESSION_RE = re.compile(r"지만|으나|는데|며,|고,|;")
 CLAUSE_SPLIT_RE = re.compile(r"([.!?\n])")
 
 # ---------------------------------------------------------------------------
-# 4) 빠진 알맹이 5대 슬롯 (동네/위치 · 대표 가격 · 영업시간/휴무 · 예약 방법 · 주차)
+# 4) 빠진 알맹이 6대 슬롯 (동네/위치 · 영업시간/휴무 · 대표 가격 · 대표 메뉴·프로그램 · 예약 방법 · 주차)
 # ---------------------------------------------------------------------------
-SLOT_ORDER = ["place", "price", "hours", "reservation", "parking"]
+SLOT_ORDER = ["place", "hours", "price", "menu", "reservation", "parking"]
 SLOTS = {
     "place": {"label": "동네/위치", "append": "위치", "hint": "예: 전주 경원동",
               "why": "AI가 지역을 되물을 때 채워 줄 첫 정보"},
+    "hours": {"label": "영업시간·휴무", "append": "영업시간", "hint": "예: 오전 7시~오후 8시, 일요일 휴무",
+              "why": "AI 답변 768편 중 ‘영업시간·휴무’ 언급은 65편(8.5%) — 연휴 전화가 먼저 묻는 정보"},
     "price": {"label": "대표 가격", "append": "가격", "hint": "예: 콩나물국밥 8,000원",
               "why": "AI 답변 43.4%에 ‘가격·비용’이 나옵니다"},
-    "hours": {"label": "영업시간/휴무", "append": "영업시간", "hint": "예: 오전 7시~오후 8시, 일요일 휴무",
-              "why": "AI 답변 7.6%가 ‘영업시간’을 말합니다"},
+    "menu": {"label": "대표 메뉴·프로그램", "append": "대표", "hint": "예: 콩나물국밥, 입시미술 수업",
+             "why": "손님이 ‘무엇으로 유명한지’ 묻는 질문에 답할 첫 재료"},
     "reservation": {"label": "예약 방법", "append": "예약", "hint": "예: 전화 예약, 네이버 예약",
                     "why": "AI 답변 26.2%에 ‘예약’이 나옵니다"},
     "parking": {"label": "주차", "append": "주차", "hint": "예: 주차 2대 가능",
@@ -159,6 +168,7 @@ _HOURS_RE = re.compile(r"(?:오전|오후|아침|저녁|새벽|밤)?\s?\d{1,2}\s
                        r"휴무|연중\s?무휴|매일\s?(?:영업|오픈)|브레이크\s?타임|라스트\s?오더|오픈\s?\d|24시간")
 _RESV_RE = re.compile(r"예약|카톡|온라인\s?예약|네이버\s?예약|전화\s?예약|문자\s?예약")
 _PARK_RE = re.compile(r"주차")
+_MENU_RE = re.compile(r"메뉴|대표|시그니처|커트|펌|염색|네일|젤|피부|관리|진료|검진|수술|치료|임플란트|수업|과정|프로그램|레슨|청소|인테리어|리모델링|촬영|사진|미용|목욕|국밥|파스타|스테이크|라멘|초밥|고기|빵|커피|아메리카노|라떼|미술|입시|드로잉|디자인|회화|기초|헬스|PT|요가|필라테스|스터디|독서실|증명사진|웨딩|프로필")
 
 _TAIL_PARTICLES = set("은는이가을를도만와과로서의에까터리랑나란")
 
@@ -305,11 +315,12 @@ def _flag_candidates(text: str, preserved: list[dict], auto_ok: list[dict], held
     # 삭제 보류(문장이 깨질 수 있어 원문 보존)를 먼저 플래그로 승격 → 더 긴 표면을 그대로 보여 준다
     for h in held:
         seen.append(dict(h))
-    for label, pat in FLAG_TERMS:
+    terms = [(lab, pat, REWRITE_NOTE) for lab, pat in RISKY_FLAG_TERMS] + [(lab, pat, FLAG_NOTE) for lab, pat in FLAG_TERMS]
+    for label, pat, note in terms:
         for m in re.finditer(pat, text):
             if m.end() <= m.start():
                 continue
-            span = {"start": m.start(), "end": m.end(), "text": m.group(0), "label": label}
+            span = {"start": m.start(), "end": m.end(), "text": m.group(0), "label": label, "note": note}
             if _overlaps(span, blocked):
                 continue
             # 같은 자리 중복 방지
@@ -387,7 +398,7 @@ def _slot_presence(text: str) -> dict:
             if ev:
                 break
     slots["place"] = {"present": ev is not None, "evidence": ev or ""}
-    for key, rx in (("price", _PRICE_RE), ("hours", _HOURS_RE), ("reservation", _RESV_RE), ("parking", _PARK_RE)):
+    for key, rx in (("hours", _HOURS_RE), ("price", _PRICE_RE), ("menu", _MENU_RE), ("reservation", _RESV_RE), ("parking", _PARK_RE)):
         m = rx.search(text)
         slots[key] = {"present": m is not None, "evidence": m.group(0).strip() if m else ""}
     return slots
